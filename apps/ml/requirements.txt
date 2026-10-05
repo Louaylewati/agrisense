@@ -1,0 +1,46 @@
+# AgriSense ML - direct dependencies
+#
+# Install torch FIRST from the CPU wheel index, otherwise pip pulls the
+# default PyPI build:
+#
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+#
+# Verified working versions are pinned in requirements-lock.txt.
+# Machine: Windows, Python 3.13.3, CPU-only (no CUDA device present).
+
+# --- deep learning ---
+torch==2.14.1
+torchvision==0.29.1
+
+# --- data / augmentation ---
+numpy==2.5.2
+pandas==3.0.6
+pillow==12.3.0
+albumentations==2.0.8
+opencv-python-headless==5.0.0.93
+
+# --- evaluation / metrics ---
+scikit-learn==1.9.1
+scipy==1.18.1
+
+# --- plotting (report figures) ---
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# --- notebook + misc ---
+jupyter==1.1.1
+notebook==7.6.3
+tqdm==4.70.1
+addict==2.4.0
+
+# --- dataset download ---
+kaggle==2.2.4
+
+# --- optional: local inference HTTP wrapper (see docs/CONTRACT.md) ---
+fastapi==0.142.2
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+
+# --- tests ---
+pytest==9.1.1
