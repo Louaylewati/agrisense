@@ -1,20 +1,4 @@
-"""Inference API: the contract the Django backend calls.
-
-Contract (see docs/CONTRACT.md):
-
-    predict(image) -> {
-        "predicted_class": "Rust",
-        "confidence": 0.94,
-        "class_id": 2,
-        "scores": {"Healthy": 0.03, "Powdery": 0.03, "Rust": 0.94},
-        "model_version": "...",
-        "arch": "efficientnet_b0",
-        "inference_ms": 41.2
-    }
-
-The model returns logits; softmax is applied here, exactly once.
-"""
-
+"""Inference API."""
 from __future__ import annotations
 
 import hashlib
@@ -28,8 +12,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
-from .config import ARTIFACTS_DIR, IMAGENET_MEAN, IMAGENET_STD
-from .utils import resolve_device
+from . import ARTIFACTS_DIR, IMAGENET_MEAN, IMAGENET_STD, resolve_device
 
 CHECKPOINT_NAME = "best_model.pt"
 META_NAME = "model_meta.json"
@@ -40,17 +23,17 @@ def _default_checkpoint() -> Path:
 
 
 def preprocess(image: Image.Image, image_size: int) -> torch.Tensor:
-    """PIL image -> normalised CHW float tensor. Mirrors training exactly."""
     if image.mode != "RGB":
         image = image.convert("RGB")
     image = image.resize((image_size, image_size), Image.BILINEAR)
     array = np.asarray(image, dtype=np.float32) / 255.0
-    array = (array - np.asarray(IMAGENET_MEAN, dtype=np.float32)) / np.asarray(IMAGENET_STD, dtype=np.float32)
+    mean = np.asarray(IMAGENET_MEAN, dtype=np.float32)
+    std = np.asarray(IMAGENET_STD, dtype=np.float32)
+    array = (array - mean) / std
     return torch.from_numpy(np.transpose(array, (2, 0, 1))).unsqueeze(0)
 
 
 def to_pil(image) -> Image.Image:
-    """Accept bytes, a path, a PIL image or a numpy array."""
     if isinstance(image, Image.Image):
         return image
     if isinstance(image, (bytes, bytearray, memoryview)):
@@ -64,7 +47,6 @@ def to_pil(image) -> Image.Image:
 
 @lru_cache(maxsize=4)
 def load_model(checkpoint: str | None = None, device: str = "cpu"):
-    """Load and cache the model. Called once per process, not per request."""
     from .models import create_model
 
     path = Path(checkpoint) if checkpoint else _default_checkpoint()
@@ -79,8 +61,12 @@ def load_model(checkpoint: str | None = None, device: str = "cpu"):
     arch = payload["arch"]
     class_names = list(payload["class_names"])
 
-    model = create_model(arch=arch, num_classes=len(class_names), dropout=0.0,
-                         unfreeze=payload.get("unfreeze", "last_stage"))
+    model = create_model(
+        arch=arch,
+        num_classes=len(class_names),
+        dropout=0.0,
+        unfreeze=payload.get("unfreeze", "last_stage"),
+    )
     model.load_state_dict(payload["state_dict"])
     model.eval().to(resolved)
 
@@ -105,7 +91,6 @@ def _derive_version(path: Path) -> str:
 
 
 def predict(image, checkpoint: str | None = None, device: str = "cpu") -> dict:
-    """Classify one image. This is the function the backend calls."""
     model, meta, resolved = load_model(checkpoint, device)
     pil = ImageOps.exif_transpose(to_pil(image))
 
@@ -133,7 +118,6 @@ def predict(image, checkpoint: str | None = None, device: str = "cpu") -> dict:
 
 
 def predict_ensemble(images: list, checkpoints: list[str], device: str = "cpu") -> dict:
-    """Average softmax scores across several checkpoints."""
     if len(images) != len(checkpoints):
         raise ValueError("images and checkpoints must be the same length")
 
@@ -157,7 +141,6 @@ def predict_ensemble(images: list, checkpoints: list[str], device: str = "cpu") 
 
 
 def warmup(checkpoint: str | None = None, device: str = "cpu") -> dict:
-    """Load the model and time one dummy pass, to measure cold-start latency."""
     model, meta, resolved = load_model(checkpoint, device)
     dummy = torch.zeros(1, 3, meta["image_size"], meta["image_size"])
     with torch.no_grad():

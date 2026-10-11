@@ -1,39 +1,92 @@
-﻿# AgriSense ML - Simple Leaf Disease Classifier
+﻿# AgriSense ML - Leaf Disease Classifier
 
-Simple, clean ML module to classify leaf images into 3 classes: Healthy, Powdery, Rust.
+Simple ML pipeline that classifies leaf images into 3 classes: **Healthy**, **Powdery**, **Rust**.
+
+## Structure
+
+```
+apps/ml/
+  src/
+    __init__.py    # shared config + helper functions
+    data.py        # load and prepare data
+    models.py      # define the model
+    train.py       # train and save the model, evaluate a checkpoint
+    infer.py       # predict the class of an image
+  scripts/
+    get_data.py    # download/prepare the dataset
+    evaluate.py    # evaluate the trained model
+  tests/           # essential tests
+  artifacts/       # trained model (best_model.pt)
+  data/            # dataset (train/val/test)
+```
 
 ## Classes
 - Healthy (0)
 - Powdery (1)
 - Rust (2)
 
-## Structure
-- src/data.py - Data loading & preprocessing
-- src/models.py - Model definition
-- src/train.py - Training logic
-- src/infer.py - Prediction API
-- src/config.py, utils.py, evaluate.py - Support files
-- scripts/ - Train/eval/data utilities
-- tests/ - 23 tests
-- artifacts/best_model.pt - Trained model
+## Setup
 
-## Quick Start
-`powershell
+```powershell
 cd apps\ml
+.\venv\Scripts\Activate.ps1      # or use .\venv\Scripts\python.exe directly
+pip install -r requirements.txt
+```
+
+## Run tests
+
+```powershell
 .\venv\Scripts\python.exe -m pytest tests -q
-.\venv\Scripts\python.exe scripts\smoke_contract.py --json
-`
+```
 
-## Backend API
-`python
+## Get the data (only if `data/train` is missing)
+
+Needs Kaggle credentials (see `scripts/get_data.py` for details).
+
+```powershell
+.\venv\Scripts\python.exe scripts\get_data.py
+```
+
+## Train
+
+```powershell
+# writes outputs/runs/<run-name>/best.pt, then copies it to artifacts/best_model.pt
+.\venv\Scripts\python.exe -m src.train --run-name my_run --epochs 30 --promote
+```
+
+Useful flags: `--arch {resnet34,efficientnet_b0,mobilenet_v2}`, `--unfreeze {none,last_stage,all}`,
+`--image-size`, `--batch-size`, `--data-root`.
+
+## Evaluate
+
+```powershell
+.\venv\Scripts\python.exe scripts\evaluate.py --split test
+```
+
+Writes a classification report, confusion matrix, confidence histogram and a
+misclassified-samples grid to `outputs/eval_test/`.
+
+## Predict
+
+```python
 from src.infer import predict
-result = predict(image_bytes)
-`
 
-## Real Model
-- Model: real_effnet-20261006 (EfficientNet-B0)
-- Val accuracy: ~98.3%
-- Trained on Kaggle dataset (rashikrahmanpritom/plant-disease-recognition-dataset)
-- Classes: Healthy/Powdery/Rust (1322/60/150)
+result = predict("leaf.jpg")          # also accepts bytes or a PIL image
+# {
+#   "predicted_class": "Rust", "confidence": 0.94, "class_id": 2,
+#   "scores": {...}, "model_version": "...", "arch": "efficientnet_b0",
+#   "inference_ms": 41.2
+# }
+```
 
-All 23 tests pass. API contract preserved for backend compatibility.
+The backend can also import it from `predict_api.py`:
+
+```python
+from predict_api import predict
+```
+
+## Model
+- EfficientNet-B0 fine-tuned on the Kaggle plant-disease dataset
+  (`rashikrahmanpritom/plant-disease-recognition-dataset`).
+- Test accuracy ≈ 0.97 on Healthy/Powdery/Rust.
+- Saved at `artifacts/best_model.pt` (override with `predict(image, checkpoint=...)`).

@@ -1,42 +1,13 @@
-"""Model factory with explicit freeze / unfreeze control.
-
-Two things this module guarantees that the baseline notebook did not:
-
-  1. The classifier head is a bare nn.Linear. Softmax is applied only at
-     inference, because CrossEntropyLoss expects logits.
-  2. Frozen backbones keep BatchNorm in eval mode even when the parent module
-     is in train mode, so running statistics never drift on a small dataset.
-"""
-
+"""Model definitions."""
 from __future__ import annotations
 
 import torch
 import torch.nn as nn
 from torchvision import models
 
-from .config import CLASSES
+from . import CLASSES
 
-
-class LeafClassifier(nn.Module):
-    """Backbone + dropout + linear head. Returns logits, never probabilities."""
-
-    def __init__(self, backbone: nn.Module, head: nn.Module, freeze_bn: bool) -> None:
-        super().__init__()
-        self.backbone = backbone
-        self.head = head
-        self.freeze_bn = freeze_bn
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        features = self.backbone(x)
-        return self.head(features)
-
-    def train(self, mode: bool = True) -> "LeafClassifier":
-        super().train(mode)
-        if self.freeze_bn and mode:
-            for module in self.backbone.modules():
-                if isinstance(module, nn.modules.batchnorm._BatchNorm):
-                    module.eval()
-        return self
+ARCHITECTURES = {}
 
 
 def _resnet34(num_classes: int, dropout: float):
@@ -60,17 +31,34 @@ def _mobilenet_v2(num_classes: int, dropout: float):
     return net, head, ("features.16", "features.17")
 
 
-ARCHITECTURES = {
-    "resnet34": _resnet34,
-    "efficientnet_b0": _efficientnet_b0,
-    "mobilenet_v2": _mobilenet_v2,
-}
+ARCHITECTURES["resnet34"] = _resnet34
+ARCHITECTURES["efficientnet_b0"] = _efficientnet_b0
+ARCHITECTURES["mobilenet_v2"] = _mobilenet_v2
 
 UNFREEZE_MODES = ("none", "last_stage", "all")
 
 
+class LeafClassifier(nn.Module):
+    def __init__(self, backbone: nn.Module, head: nn.Module, freeze_bn: bool) -> None:
+        super().__init__()
+        self.backbone = backbone
+        self.head = head
+        self.freeze_bn = freeze_bn
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.head(self.backbone(x))
+
+    def train(self, mode: bool = True) -> "LeafClassifier":
+        super().train(mode)
+        if self.freeze_bn and mode:
+            for module in self.backbone.modules():
+                if isinstance(module, nn.modules.batchnorm._BatchNorm):
+                    module.eval()
+        return self
+
+
 def _resolve_module(model: nn.Module, dotted: str) -> nn.Module | None:
-    target: nn.Module = model
+    target = model
     for part in dotted.split("."):
         if part.isdigit():
             target = target[int(part)]
@@ -83,8 +71,8 @@ def _resolve_module(model: nn.Module, dotted: str) -> nn.Module | None:
 
 def _set_requires_grad(modules: list[nn.Module], flag: bool) -> None:
     for module in modules:
-        for parameter in module.parameters():
-            parameter.requires_grad = flag
+        for p in module.parameters():
+            p.requires_grad = flag
 
 
 def create_model(
@@ -93,13 +81,6 @@ def create_model(
     dropout: float = 0.3,
     unfreeze: str = "last_stage",
 ) -> LeafClassifier:
-    """Build a pretrained backbone with a fresh linear head.
-
-    unfreeze:
-      "none"       head only (linear probe)
-      "last_stage" head plus the top of the backbone, with BatchNorm frozen
-      "all"        everything trainable
-    """
     if arch not in ARCHITECTURES:
         raise ValueError(f"unknown arch '{arch}'. Available: {sorted(ARCHITECTURES)}")
     if unfreeze not in UNFREEZE_MODES:
@@ -121,13 +102,10 @@ def create_model(
         _set_requires_grad([backbone], False)
         _set_requires_grad([head], True)
         freeze_bn = True
-
     return LeafClassifier(backbone=backbone, head=head, freeze_bn=freeze_bn)
 
 
 def split_param_groups(model: LeafClassifier) -> tuple[list[nn.Parameter], list[nn.Parameter]]:
-    """Head parameters and trainable backbone parameters, kept separate so the
-    optimizer can apply a lower learning rate to the backbone."""
     head = list(model.head.parameters())
     backbone = [p for p in model.backbone.parameters() if p.requires_grad]
     return head, backbone

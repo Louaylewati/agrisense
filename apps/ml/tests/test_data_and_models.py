@@ -10,10 +10,10 @@ import torch
 import torch.nn as nn
 from PIL import Image
 
-from src.config import CLASSES, LABEL_TO_IDX, TrainConfig
+from src import CLASSES, LABEL_TO_IDX, TrainConfig
 from src.data import LeafDataset, build_transform, collate_fn
-from src.evaluate import compute_metrics
 from src.models import create_model, describe, split_param_groups
+from src.train import compute_metrics
 
 
 @pytest.fixture(scope="module")
@@ -142,32 +142,3 @@ def test_train_config_roundtrips_to_dict():
     assert payload["class_names"] == list(CLASSES)
     assert payload["norm_mean"] == [0.485, 0.456, 0.406]
     assert payload["image_size"] == 96
-
-
-def test_fold_loaders_are_stratified(tiny_dataset):
-    from src.data import build_fold_loaders
-
-    cfg = TrainConfig(image_size=32, batch_size=4)
-    total_samples = 9 * 3 + 6 * 3
-    seen_indices: list[int] = []
-
-    for fold in range(3):
-        loaders = build_fold_loaders(
-            cfg, tiny_dataset / "train", tiny_dataset / "val", n_splits=3, fold=fold
-        )
-        train_ds = loaders["train"].dataset
-        val_ds = loaders["val"].dataset
-
-        assert len(train_ds) + len(val_ds) == total_samples
-        assert not set(train_ds.indices) & set(val_ds.indices), "train and val must not overlap"
-        counts = loaders["counts"]["val_fold"]
-        assert set(counts) == set(CLASSES)
-        assert max(counts.values()) - min(counts.values()) <= 1, "folds must be stratified"
-        seen_indices.extend(val_ds.indices)
-
-        batch = next(iter(loaders["val"]))
-        assert batch["images"].shape[1:] == (3, 32, 32)
-        assert batch["images"].shape[0] == len(batch["paths"])
-
-    assert sorted(seen_indices) == list(range(total_samples)), \
-        "every sample is validated exactly once across folds"

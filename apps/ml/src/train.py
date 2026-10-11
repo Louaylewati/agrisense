@@ -1,12 +1,7 @@
-"""Training loop: discriminative learning rates, OneCycle schedule, early stopping.
-
-Each run is addressed by a run directory under outputs/runs/<run_name>/ holding
-the best checkpoint, the resolved config and a history JSON.
-"""
-
+"""Train and save the model, and evaluate a saved checkpoint."""
 from __future__ import annotations
 
-import json
+import argparse
 import math
 import time
 from dataclasses import dataclass, field
@@ -15,12 +10,23 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
+from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix, f1_score, precision_recall_fscore_support
 from torch.optim.lr_scheduler import OneCycleLR
 
-from .config import OUTPUTS_DIR, TrainConfig
+from . import (
+    ARTIFACTS_DIR,
+    DATA_ROOT,
+    OUTPUTS_DIR,
+    TrainConfig,
+    configure_runtime,
+    count_parameters,
+    default_paths,
+    resolve_device,
+    seed_everything,
+    write_json,
+)
 from .data import build_loaders
 from .models import create_model, describe, split_param_groups
-from .utils import configure_runtime, count_parameters, resolve_device, seed_everything, write_json
 
 
 @dataclass
@@ -78,10 +84,6 @@ def _run_dir(run_name: str, base: Path | None = None) -> Path:
     return path
 
 
-def _accuracy(logits: torch.Tensor, targets: torch.Tensor) -> float:
-    return (logits.argmax(dim=1) == targets).float().mean().item()
-
-
 def train_one_epoch(model, loader, criterion, optimizer, scheduler, device, grad_clip, channels_last):
     model.train()
     loss_sum = 0.0
@@ -118,20 +120,17 @@ def evaluate_accuracy(model, loader, criterion, device, channels_last) -> tuple[
     loss_sum = 0.0
     correct = 0
     total = 0
-
     for batch in loader:
         images = batch["images"].to(device, non_blocking=True)
         labels = batch["labels"].to(device, non_blocking=True)
         if channels_last:
             images = images.contiguous(memory_format=torch.channels_last)
-
         logits = model(images)
         loss = criterion(logits, labels)
         batch_size = labels.size(0)
         loss_sum += loss.item() * batch_size
         correct += (logits.argmax(dim=1) == labels).sum().item()
         total += batch_size
-
     return loss_sum / total, correct / total
 
 
@@ -270,7 +269,7 @@ def train_from_directories(
     test_dir: Path | None = None,
     verbose: bool = True,
 ) -> TrainResult:
-    """Convenience wrapper: build loaders from directories, then train."""
+    """Build loaders from directories, train, and optionally evaluate the test split."""
     loaders = build_loaders(cfg, train_dir, val_dir, test_dir)
     if verbose:
         print(f"dataset sizes: train={len(loaders['datasets']['train'])} "
@@ -280,8 +279,175 @@ def train_from_directories(
     result = train(cfg, loaders["train"], loaders["val"], run_name=cfg.run_name, verbose=verbose)
     result.extra = {"counts": loaders["counts"]}
     if test_dir is not None:
-        from .evaluate import evaluate_checkpoint
-        result.test_metrics = evaluate_checkpoint(
-            result.checkpoint, loaders["test"], device="auto"
-        )
+        result.test_metrics = evaluate_checkpoint(result.checkpoint, loaders["test"])
     return result
+
+
+@torch.no_grad()
+def collect_predictions(model, loader, device=None) -> dict:
+    """Run the model over a loader and gather everything needed for metrics."""
+    device = _as_device(device)
+    model.eval().to(device)
+
+    all_true: list[int] = []
+    all_pred: list[int] = []
+    all_conf: list[float] = []
+    all_paths: list[str] = []
+
+    for batch in loader:
+        images = batch["images"].to(device, non_blocking=True)
+        labels = batch["labels"]
+        logits = model(images)
+        probabilities = torch.softmax(logits, dim=1)
+        confidence, predictions = probabilities.max(dim=1)
+        all_true.extend(labels.tolist())
+        all_pred.extend(predictions.tolist())
+        all_conf.extend(confidence.tolist())
+        all_paths.extend(batch["paths"])
+
+    return {
+        "y_true": np.asarray(all_true),
+        "y_pred": np.asarray(all_pred),
+        "confidence": np.asarray(all_conf),
+        "paths": all_paths,
+    }
+
+
+def compute_metrics(collected: dict, class_names: list[str]) -> dict:
+    y_true = collected["y_true"]
+    y_pred = collected["y_pred"]
+    cm = confusion_matrix(y_true, y_pred, labels=list(range(len(class_names))))
+    precision, recall, f1, support = precision_recall_fscore_support(
+        y_true, y_pred, labels=list(range(len(class_names))), zero_division=0
+    )
+    per_class = {
+        class_names[i]: {
+            "precision": round(float(precision[i]), 4),
+            "recall": round(float(recall[i]), 4),
+            "f1": round(float(f1[i]), 4),
+            "support": int(support[i]),
+        }
+        for i in range(len(class_names))
+    }
+    return {
+        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
+        "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 4),
+        "weighted_f1": round(float(f1_score(y_true, y_pred, average="weighted", zero_division=0)), 4),
+        "cohen_kappa": round(float(cohen_kappa_score(y_true, y_pred)), 4),
+        "n_samples": int(len(y_true)),
+        "confusion_matrix": cm.tolist(),
+        "per_class": per_class,
+        "mean_confidence": round(float(np.mean(collected["confidence"])), 4),
+    }
+
+
+def evaluate_model(model, loader, class_names: list[str], device=None) -> tuple[dict, dict]:
+    collected = collect_predictions(model, loader, device)
+    metrics = compute_metrics(collected, class_names)
+    return metrics, collected
+
+
+def _as_device(device) -> torch.device:
+    if device is None or isinstance(device, str):
+        return resolve_device(device)
+    return device
+
+
+def load_checkpoint(path: Path | str, device=None) -> tuple[torch.nn.Module, dict]:
+    """Rebuild the model from a checkpoint and load its weights."""
+    resolved = _as_device(device)
+    payload = torch.load(path, map_location="cpu", weights_only=False)
+    model = create_model(
+        arch=payload["arch"],
+        num_classes=len(payload["class_names"]),
+        dropout=0.0,
+        unfreeze=payload.get("unfreeze", "last_stage"),
+    )
+    model.load_state_dict(payload["state_dict"])
+    model.eval().to(resolved)
+    return model, payload
+
+
+def evaluate_checkpoint(path: Path | str, loader, device=None) -> dict:
+    configure_runtime()
+    model, payload = load_checkpoint(path, device)
+    metrics, _ = evaluate_model(model, loader, payload["class_names"], _as_device(device))
+    metrics["checkpoint_epoch"] = payload.get("epoch")
+    return metrics
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Train the leaf disease classifier.")
+    parser.add_argument("--data-root", default=str(DATA_ROOT))
+    parser.add_argument("--run-name", default="run")
+    parser.add_argument("--arch", default="efficientnet_b0",
+                        choices=["resnet34", "efficientnet_b0", "mobilenet_v2"])
+    parser.add_argument("--unfreeze", default="last_stage", choices=["none", "last_stage", "all"])
+    parser.add_argument("--image-size", type=int, default=128)
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--patience", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--backbone-lr", type=float, default=1e-4)
+    parser.add_argument("--weight-decay", type=float, default=1e-4)
+    parser.add_argument("--dropout", type=float, default=0.3)
+    parser.add_argument("--num-workers", type=int, default=0)
+    parser.add_argument("--device", default="auto")
+    parser.add_argument("--no-cache", action="store_true", help="read images from disk each time")
+    parser.add_argument("--no-test", action="store_true", help="skip test evaluation")
+    parser.add_argument("--promote", action="store_true",
+                        help="copy the best checkpoint to artifacts/best_model.pt for inference")
+    parser.add_argument("--quiet", action="store_true")
+    args = parser.parse_args(argv)
+
+    cfg = TrainConfig(
+        arch=args.arch,
+        unfreeze=args.unfreeze,
+        image_size=args.image_size,
+        batch_size=args.batch_size,
+        epochs=args.epochs,
+        patience=args.patience,
+        seed=args.seed,
+        lr=args.lr,
+        backbone_lr=args.backbone_lr,
+        weight_decay=args.weight_decay,
+        dropout=args.dropout,
+        num_workers=args.num_workers,
+        use_cache=not args.no_cache,
+        run_name=args.run_name,
+    )
+
+    paths = default_paths(args.data_root)
+    train_dir = paths.resolve("train")
+    val_dir = paths.resolve("val")
+    test_dir = None if args.no_test else paths.resolve("test")
+
+    print(f"data root : {paths.root}")
+    print(f"  train   : {train_dir}")
+    print(f"  val     : {val_dir}")
+    print(f"  test    : {test_dir if test_dir else '(skipped)'}")
+
+    result = train_from_directories(cfg, train_dir, val_dir, test_dir, verbose=not args.quiet)
+    write_json(Path(result.run_dir) / "result.json", result.to_dict())
+
+    if result.test_metrics:
+        metrics = result.test_metrics
+        print("\n=== TEST METRICS ===")
+        print(f"accuracy    : {metrics['accuracy']:.4f}")
+        print(f"macro F1    : {metrics['macro_f1']:.4f}")
+        print(f"weighted F1 : {metrics['weighted_f1']:.4f}")
+        print(f"kappa       : {metrics['cohen_kappa']:.4f}")
+
+    if args.promote:
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+        promote = ARTIFACTS_DIR / "best_model.pt"
+        torch.save(torch.load(result.checkpoint, map_location="cpu", weights_only=False), promote)
+        print(f"promoted   : {promote}")
+
+    print(f"\ncheckpoint : {result.checkpoint}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

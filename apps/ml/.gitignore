@@ -29,7 +29,6 @@ results/
 
 # prediction logs feed the human-in-the-loop workflow; keep them local.
 *.csv
-!docs/prediction_log_schema.csv
 
 # --- notebooks ---
 .ipynb_checkpoints/

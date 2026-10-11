@@ -1,11 +1,4 @@
-"""Dataset construction, augmentation pipelines and dataloader factories.
-
-Design rules enforced here:
-  * class ids come from the sorted class-name list in config, never os.listdir
-  * augmentation is applied to the training split only
-  * decoded images are cached in RAM when the split is small enough
-"""
-
+"""Load and prepare the dataset."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -16,20 +9,15 @@ import numpy as np
 import torch
 from albumentations.pytorch.transforms import ToTensorV2
 from PIL import Image, ImageOps
-from sklearn.model_selection import StratifiedKFold
 from torch.utils.data import DataLoader, Dataset
 
-from .config import CACHE_LIMIT_BYTES, IMAGENET_MEAN, IMAGENET_STD, TrainConfig
-from .utils import seed_everything
+from . import CACHE_LIMIT_BYTES, IMAGENET_MEAN, IMAGENET_STD, TrainConfig, seed_everything
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
 def build_transform(image_size: int, training: bool) -> A.Compose:
-    """Deterministic eval pipeline, or the augmented training pipeline.
-
-    albumentations 2.x requires RandomResizedCrop size as a tuple.
-    """
+    """Deterministic eval pipeline, or the augmented training pipeline."""
     if not training:
         return A.Compose([
             A.Resize(height=image_size, width=image_size),
@@ -59,7 +47,6 @@ def build_transform(image_size: int, training: bool) -> A.Compose:
 
 
 def collate_fn(batch: list[dict]) -> dict:
-    """Stack tensors directly instead of round-tripping through Python lists."""
     return {
         "images": torch.stack([item["image"] for item in batch]),
         "labels": torch.tensor([item["label"] for item in batch], dtype=torch.long),
@@ -141,30 +128,6 @@ class LeafDataset(Dataset):
         return counts
 
 
-class SubsetWithTransform(Dataset):
-    """Re-wrap a base dataset with a different transform (used for CV folds)."""
-
-    def __init__(self, base: LeafDataset, indices: Sequence[int], training: bool) -> None:
-        self.base = base
-        self.indices = list(indices)
-        self.transform = build_transform(base.image_size, training)
-
-    def __len__(self) -> int:
-        return len(self.indices)
-
-    def __getitem__(self, index: int) -> dict:
-        source_index = self.indices[index]
-        item = self.base[source_index]
-        array = self.base.cache[source_index] if self.base.cache is not None \
-            else self.base._decode_resized(Path(item["path"]))
-        item["image"] = self.transform(image=array)["image"]
-        return item
-
-    @property
-    def targets(self) -> list[int]:
-        return [self.base.targets[i] for i in self.indices]
-
-
 def make_loader(
     dataset: Dataset,
     batch_size: int,
@@ -216,58 +179,3 @@ def build_loaders(
         loaders["counts"]["test"] = test_ds.class_counts()
 
     return loaders
-
-
-def build_fold_loaders(cfg: TrainConfig, train_dir: Path, val_dir: Path, n_splits: int, fold: int):
-    """Stratified k-fold over train+val combined, for a reliable val estimate."""
-    seed_everything(cfg.seed)
-    classes = cfg.resolved_classes()
-
-    train_pool = LeafDataset(train_dir, cfg.image_size, classes, training=False, cache=cfg.use_cache)
-    val_pool = LeafDataset(val_dir, cfg.image_size, classes, training=False, cache=cfg.use_cache)
-    combined = torch.utils.data.ConcatDataset([train_pool, val_pool])
-    targets = list(train_pool.targets) + list(val_pool.targets)
-    samples = list(train_pool.samples) + list(val_pool.samples)
-
-    splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=cfg.seed)
-    splits = list(splitter.split(np.zeros(len(targets)), np.asarray(targets)))
-    if not 0 <= fold < n_splits:
-        raise ValueError(f"fold must be in [0, {n_splits - 1}], got {fold}")
-    train_idx, val_idx = splits[fold]
-
-    merged = _MergedPool(samples, cfg.image_size, classes, cfg.use_cache)
-    train_ds = SubsetWithTransform(merged, train_idx, training=True)
-    val_ds = SubsetWithTransform(merged, val_idx, training=False)
-
-    return {
-        "train": make_loader(train_ds, cfg.batch_size, True, cfg.num_workers, cfg.seed),
-        "val": make_loader(val_ds, cfg.batch_size * 2, False, cfg.num_workers, cfg.seed),
-        "counts": {
-            "train_fold": _counts(train_ds.targets, classes),
-            "val_fold": _counts(val_ds.targets, classes),
-        },
-        "fold": fold,
-        "n_splits": n_splits,
-    }
-
-
-class _MergedPool(LeafDataset):
-    """A LeafDataset over the concatenated train+val file list."""
-
-    def __init__(self, samples, image_size, class_names, cache):
-        self.root = Path("<merged>")
-        self.image_size = image_size
-        self.class_names = tuple(class_names)
-        self.class_to_idx = {name: i for i, name in enumerate(self.class_names)}
-        self.training = False
-        self.transform = build_transform(image_size, training=False)
-        self.samples = samples
-        self.targets = [label for _, label in samples]
-        self.cache = [self._decode_resized(path) for path, _ in samples] if cache else None
-
-
-def _counts(targets: Sequence[int], class_names: Sequence[str]) -> dict[str, int]:
-    counts = {name: 0 for name in class_names}
-    for label in targets:
-        counts[class_names[label]] += 1
-    return counts

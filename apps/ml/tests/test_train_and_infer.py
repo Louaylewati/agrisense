@@ -9,7 +9,7 @@ import pytest
 import torch
 from PIL import Image
 
-from src.config import CLASSES, TrainConfig
+from src import CLASSES, TrainConfig
 from src.data import build_loaders
 from src.infer import predict, preprocess, to_pil
 from src.train import train
