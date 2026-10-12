@@ -194,7 +194,7 @@ def main() -> None:
 
     shutil.rmtree(RAW, ignore_errors=True)
     print(f"\ndone. cleaned up {RAW}")
-    print("next: python scripts/check_env.py  then  jupyter lab")
+    print("next: python -m src.train --promote   (or demo: python -m streamlit run app.py)")
 
 
 if __name__ == "__main__":

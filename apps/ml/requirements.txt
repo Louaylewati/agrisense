@@ -28,5 +28,8 @@ seaborn==0.13.2
 # --- dataset download ---
 kaggle==2.2.4
 
+# --- demo interface (app.py) ---
+streamlit==1.65.0
+
 # --- tests ---
 pytest==9.1.1
