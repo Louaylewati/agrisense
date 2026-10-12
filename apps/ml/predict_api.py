@@ -1,0 +1,3 @@
+﻿from src.infer import predict, warmup, predict_ensemble
+# Simple API for backend
+__all__ = ['predict', 'warmup', 'predict_ensemble']

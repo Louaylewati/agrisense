@@ -1,0 +1,58 @@
+# --- virtualenv ---
+venv/
+.venv/
+env/
+
+# --- dataset (never commit: ~1.3 GB) ---
+# NOTE: use data/* not data/ - git will not descend into an excluded
+# directory, so "!data/.gitkeep" would never match.
+data/*
+!data/.gitkeep
+
+# --- trained weights & exported models ---
+artifacts/
+outputs/
+*.pt
+*.pth
+*.h5
+*.ckpt
+*.onnx
+*.tflite
+*.safetensors
+*.pkl
+*.joblib
+
+# --- experiment logs / result tables ---
+logs/
+results/
+*.log
+
+# prediction logs feed the human-in-the-loop workflow; keep them local.
+*.csv
+
+# --- notebooks ---
+.ipynb_checkpoints/
+*.ipynb.metadata
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb/
+build/
+dist/
+
+# --- editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- secrets: never commit Kaggle or cloud credentials ---
+kaggle.json
+access_token
+.env
+*.pem
