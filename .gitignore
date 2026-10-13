@@ -27,19 +27,41 @@ yarn-debug.log*
 yarn-error.log*
 
 # Angular build output and caches
-/dist/
-/out-tsc/
-/.angular/
+**/dist/
+**/tmp/
+**/out-tsc/
+**/bazel-out/
+**/.angular/cache/
 
 # Test and coverage output
 .coverage
 .coverage.*
 htmlcov/
-coverage/
+**/coverage/
 .pytest_cache/
+
+# Frontend tooling
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+**/.vscode/*
+!**/.vscode/settings.json
+!**/.vscode/tasks.json
+!**/.vscode/launch.json
+!**/.vscode/extensions.json
+!**/.vscode/mcp.json
+**/.history/
+.sass-cache/
+connect.lock
+libpeerconnection.log
+testem.log
+**/typings/
+__screenshots__/
 
 # Editors and operating systems
 .idea/
-.vscode/
 .DS_Store
 Thumbs.db
