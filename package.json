@@ -1,0 +1,24 @@
+{
+  "name": "agrisense",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Louaylewati/agrisense.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Louaylewati/agrisense/issues"
+  },
+  "homepage": "https://github.com/Louaylewati/agrisense#readme",
+  "devDependencies": {
+    "turbo": "^2.11.4"
+  }
+}

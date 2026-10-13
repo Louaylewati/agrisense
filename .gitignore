@@ -1,0 +1,67 @@
+.env
+
+# Environment variables
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# Django and local databases
+*.sqlite3
+*.sqlite3-journal
+/staticfiles/
+/media/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Angular build output and caches
+**/dist/
+**/tmp/
+**/out-tsc/
+**/bazel-out/
+**/.angular/cache/
+
+# Test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+**/coverage/
+.pytest_cache/
+
+# Frontend tooling
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+**/.vscode/*
+!**/.vscode/settings.json
+!**/.vscode/tasks.json
+!**/.vscode/launch.json
+!**/.vscode/extensions.json
+!**/.vscode/mcp.json
+**/.history/
+.sass-cache/
+connect.lock
+libpeerconnection.log
+testem.log
+**/typings/
+__screenshots__/
+
+# Editors and operating systems
+.idea/
+.DS_Store
+Thumbs.db
