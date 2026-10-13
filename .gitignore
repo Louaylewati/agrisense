@@ -1,0 +1,45 @@
+.env
+
+# Environment variables
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# Django and local databases
+*.sqlite3
+*.sqlite3-journal
+/staticfiles/
+/media/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Angular build output and caches
+/dist/
+/out-tsc/
+/.angular/
+
+# Test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+.pytest_cache/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
