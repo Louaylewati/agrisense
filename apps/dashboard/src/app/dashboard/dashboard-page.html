@@ -1,0 +1,90 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">CROP HEALTH OVERVIEW</span>
+    <h1>Dashboard</h1>
+    <p>What farmers are sending, what the model finds, and how often agronomists agree with it.</p>
+  </div>
+  <div class="heading-actions">
+    <button class="secondary-button" type="button" (click)="exportTrainingSet()" [disabled]="isExporting()">
+      {{ isExporting() ? 'Preparing…' : 'Export training set (CSV)' }}
+    </button>
+    <a class="primary-button link-button" routerLink="/review">Open review queue →</a>
+  </div>
+</section>
+
+<form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="load()">
+  <label class="field">
+    <span>From</span>
+    <input type="date" formControlName="submitted_after" />
+  </label>
+  <label class="field">
+    <span>To</span>
+    <input type="date" formControlName="submitted_before" />
+  </label>
+  <label class="field">
+    <span>Crop</span>
+    <select formControlName="crop">
+      <option [ngValue]="null">All crops</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>Region</span>
+    <select formControlName="region">
+      <option [ngValue]="null">All regions</option>
+      @for (region of regions(); track region.id) { <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option> }
+    </select>
+  </label>
+  <button class="primary-button" type="submit" [disabled]="isLoading()">Apply</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+
+@if (stats(); as data) {
+  <div class="metrics-grid">
+    <article class="metric-card"><span>Submissions</span><strong>{{ data.total }}</strong></article>
+    <article class="metric-card">
+      <span>Awaiting review</span><strong>{{ data.by_status.diagnosed }}</strong>
+      @if (data.by_status.submitted) { <small>{{ data.by_status.submitted }} still need the model</small> }
+    </article>
+    <article class="metric-card">
+      <span>Model agreement</span>
+      <strong>{{ data.model_agreement === null ? '—' : (data.model_agreement * 100 | number: '1.0-0') + '%' }}</strong>
+      <small>across {{ data.reviewed }} reviewed</small>
+    </article>
+    <article class="metric-card">
+      <span>Average confidence</span>
+      <strong>{{ data.average_confidence === null ? '—' : (data.average_confidence * 100 | number: '1.0-0') + '%' }}</strong>
+    </article>
+  </div>
+
+  <div class="chart-grid">
+    <section class="panel chart-panel wide">
+      <div class="section-heading"><div><span class="eyebrow">TREND</span><h2>Submissions per day</h2></div></div>
+      <div class="chart-box"><canvas baseChart type="line" [data]="trendChart()" [options]="lineOptions"></canvas></div>
+    </section>
+    <section class="panel chart-panel">
+      <div class="section-heading"><div><span class="eyebrow">DIAGNOSES</span><h2>By verified label</h2></div></div>
+      @if (data.by_label.length) {
+        <div class="chart-box"><canvas baseChart type="bar" [data]="labelChart()" [options]="barOptions"></canvas></div>
+      } @else { <p class="empty-state">No diagnoses in this period.</p> }
+    </section>
+    <section class="panel chart-panel">
+      <div class="section-heading"><div><span class="eyebrow">CROPS</span><h2>Submissions by crop</h2></div></div>
+      @if (data.by_crop.length) {
+        <div class="chart-box"><canvas baseChart type="bar" [data]="cropChart()" [options]="barOptions"></canvas></div>
+      } @else { <p class="empty-state">No submissions in this period.</p> }
+    </section>
+  </div>
+
+  <section class="panel status-strip">
+    @for (status of statuses; track status.value) {
+      <a routerLink="/review" [queryParams]="{ status: status.value }">
+        <app-status-badge [status]="status.value" />
+        <strong>{{ data.by_status[status.value] }}</strong>
+      </a>
+    }
+  </section>
+} @else if (isLoading()) {
+  <p class="empty-state">Loading dashboard…</p>
+}

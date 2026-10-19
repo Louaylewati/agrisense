@@ -24,6 +24,8 @@ django-csp==4.0
 django-filter==26.2
 djangorestframework==3.18.1
 djangorestframework_simplejwt==5.5.1
+torch==2.14.1
+torchvision==0.29.1
 drf-spectacular==0.30.0
 factory_boy==3.3.3
 Faker==40.42.0
@@ -51,6 +53,7 @@ msgpack==1.2.3
 packageurl-python==0.17.6
 packaging==26.3
 pillow==12.3.0
+numpy==2.5.2
 pip-requirements-parser==32.0.1
 pip_api==0.0.35
 pip_audit==2.10.1

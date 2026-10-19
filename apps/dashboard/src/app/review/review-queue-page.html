@@ -1,0 +1,84 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">AGRONOMIST REVIEW</span>
+    <h1>Review queue</h1>
+    <p>Open a submission to confirm or correct the model's diagnosis. Low-confidence cases are the ones most worth your time.</p>
+  </div>
+  <button class="secondary-button" type="button" (click)="load()" [disabled]="isLoading()">Refresh</button>
+</section>
+
+<form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="applyFilters()">
+  <label class="field">
+    <span>Status</span>
+    <select formControlName="status">
+      <option value="">All</option>
+      @for (option of statuses; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    <span>Crop</span>
+    <select formControlName="crop">
+      <option [ngValue]="null">All crops</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>Predicted class</span>
+    <select formControlName="predicted_class">
+      <option value="">Any</option>
+      @for (disease of diseases(); track disease.id) { <option [value]="disease.name">{{ disease.name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>Sort</span>
+    <select formControlName="ordering">
+      <option value="submitted_at">Oldest first</option>
+      <option value="-submitted_at">Newest first</option>
+      <option value="diagnosis__confidence">Lowest confidence first</option>
+    </select>
+  </label>
+  <label class="field grow">
+    <span>Search</span>
+    <input type="search" formControlName="search" placeholder="Farmer, crop or notes" />
+  </label>
+  <button class="primary-button" type="submit">Apply</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+<section class="panel admin-table-panel">
+  @if (isLoading()) {
+    <p class="empty-state">Loading submissions…</p>
+  } @else if (!page().results.length) {
+    <p class="empty-state">Nothing matches these filters. The queue is clear.</p>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Photo</th><th>#</th><th>Farmer</th><th>Crop</th><th>Prediction</th><th>Confidence</th><th>Status</th><th>Submitted</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (submission of page().results; track submission.id) {
+            <tr>
+              <td><img class="table-thumb" [src]="submission.image" alt="" loading="lazy" /></td>
+              <td>{{ submission.id }}</td>
+              <td>{{ submission.farmer_name }}</td>
+              <td>{{ submission.crop_name }}</td>
+              <td>{{ submission.diagnosis?.predicted_class ?? '—' }}</td>
+              <td>
+                @if (submission.diagnosis; as diagnosis) {
+                  <span [class.low-confidence]="diagnosis.confidence < 0.6">{{ diagnosis.confidence * 100 | number: '1.0-0' }}%</span>
+                } @else { — }
+              </td>
+              <td><app-status-badge [status]="submission.status" /></td>
+              <td>{{ submission.submitted_at | date: 'mediumDate' }}</td>
+              <td><a class="secondary-button link-button" routerLink="/submissions/{{ submission.id }}">{{ submission.status === 'diagnosed' ? 'Review' : 'Open' }} →</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="pageNumber()" [count]="page().count" (pageChange)="goTo($event)" />
+  }
+</section>

@@ -1,0 +1,60 @@
+<main class="auth-layout">
+  <section class="welcome-panel" aria-label="AgriSense introduction">
+    <a class="brand" routerLink="/login" aria-label="AgriSense home">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <span>Agri<span class="brand-light">Sense</span></span>
+    </a>
+    <div class="welcome-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> GROW WITH CONFIDENCE</span>
+      <h1>Good things<br />grow <em>together.</em></h1>
+      <p>Your fields, your insights, your next great harvest. Bring your farm into focus with AgriSense.</p>
+      <div class="field-art" aria-hidden="true">
+        <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+        <div class="field-lines"></div>
+        <div class="plant plant-one"><span></span><span></span></div>
+        <div class="plant plant-two"><span></span><span></span></div>
+        <div class="plant plant-three"><span></span><span></span></div>
+      </div>
+    </div>
+    <div class="welcome-foot"><span class="foot-line"></span><span>Smarter farming starts here</span></div>
+  </section>
+  <section class="form-panel" aria-label="Sign in">
+    <a class="mobile-brand brand" routerLink="/login">🌱 <span>Agri<span class="brand-light">Sense</span></span></a>
+    <div class="auth-card">
+      <div class="form-heading">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>Sign in to your account</h2>
+        <p class="card-intro">Pick up where you left off and see what’s growing.</p>
+      </div>
+      <p class="auth-switch">New to AgriSense? <a routerLink="/signup">Create an account</a></p>
+      @if (auth.initializationError(); as error) {
+        <div class="form-alert" role="alert">{{ error }}</div>
+      }
+      @if (feedback()) {
+        <div class="form-alert" role="alert">{{ feedback() }}</div>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>Username or email</span>
+          <input type="text" formControlName="identifier" placeholder="you@example.com" autocomplete="username" autocapitalize="none" required />
+          @if (form.controls.identifier.touched && form.controls.identifier.hasError('required')) {
+            <small class="field-error">Enter your username or email.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" formControlName="password" placeholder="Enter your password" autocomplete="current-password" required />
+          @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+            <small class="field-error">Enter your password.</small>
+          }
+        </label>
+        <button class="primary-button" type="submit" [disabled]="form.invalid || isSubmitting()">
+          {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
+          @if (!isSubmitting()) { <span aria-hidden="true">→</span> }
+        </button>
+      </form>
+      <p class="form-note"><span class="lock-icon" aria-hidden="true">◆</span>Your information is encrypted and kept private.</p>
+    </div>
+    <footer class="form-footer">© 2026 AgriSense <span>·</span> Growing a better tomorrow</footer>
+  </section>
+</main>

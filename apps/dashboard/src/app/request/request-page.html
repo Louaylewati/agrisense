@@ -1,0 +1,78 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">CROP HEALTH</span>
+    <h1>Request a diagnosis</h1>
+    <p>Photograph one affected leaf against a plain background, tag the crop and location, and the model will diagnose it in seconds.</p>
+  </div>
+</section>
+
+<div class="profile-grid">
+  <section class="panel request-panel">
+    @if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+    <form [formGroup]="form" (ngSubmit)="submitRequest(fileInput)" novalidate>
+      <div class="field-row">
+        <label class="field">
+          <span>Crop</span>
+          <select formControlName="crop" required>
+            <option [ngValue]="null" disabled>Choose a crop</option>
+            @for (crop of crops(); track crop.id) {
+              <option [ngValue]="crop.id">{{ crop.name }}</option>
+            }
+          </select>
+          @if (form.controls.crop.touched && form.controls.crop.invalid) {
+            <small class="field-error">Choose the crop in the photo.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Region (optional)</span>
+          <select formControlName="region">
+            <option [ngValue]="null">Not specified</option>
+            @for (region of regions(); track region.id) {
+              <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="field">
+        <span>Field location (optional)</span>
+        <div class="location-row">
+          <button class="secondary-button" type="button" (click)="locate()" [disabled]="isLocating()">
+            {{ isLocating() ? 'Locating…' : location() ? 'Update location' : 'Use my location' }}
+          </button>
+          @if (location(); as point) {
+            <small class="file-name">{{ point.latitude | number: '1.4-4' }}, {{ point.longitude | number: '1.4-4' }}
+              · <button class="text-button" type="button" (click)="location.set(null)">Remove</button></small>
+          }
+        </div>
+      </div>
+      <label class="field">
+        <span>What have you noticed? (optional)</span>
+        <textarea formControlName="description" rows="4" maxlength="5000" placeholder="Spots, colour changes, when it started, how much of the field is affected…"></textarea>
+      </label>
+      <label class="field">
+        <span>Leaf photo (JPEG, PNG or WebP, max 5 MB)</span>
+        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" capture="environment" (change)="selectImage($event)" required />
+      </label>
+      @if (preview(); as src) {
+        <img class="diagnosis-image" [src]="src" alt="Selected leaf photo" />
+      }
+      <button class="primary-button" type="submit" [disabled]="form.invalid || !selectedFile() || isSubmitting()">
+        {{ isSubmitting() ? 'Diagnosing…' : 'Submit for diagnosis' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <span class="eyebrow">RESULT</span>
+    @if (result(); as submission) {
+      <div class="diagnosis-card-heading">
+        <h2>{{ submission.crop_name }} · request #{{ submission.id }}</h2>
+        <app-status-badge [status]="submission.status" />
+      </div>
+      <app-diagnosis-summary [submission]="submission" />
+      <p class="pending-note">An agronomist will confirm or correct this result. <a routerLink="/history">Follow it in My submissions</a>.</p>
+    } @else {
+      <p class="pending-note">Your diagnosis will appear here as soon as you submit a photo.</p>
+    }
+  </section>
+</div>

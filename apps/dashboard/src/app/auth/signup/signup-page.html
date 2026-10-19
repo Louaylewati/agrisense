@@ -1,0 +1,87 @@
+<main class="auth-layout">
+  <section class="welcome-panel" aria-label="AgriSense introduction">
+    <a class="brand" routerLink="/signup" aria-label="AgriSense home">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <span>Agri<span class="brand-light">Sense</span></span>
+    </a>
+    <div class="welcome-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> GROW WITH CONFIDENCE</span>
+      <h1>Good things<br />grow <em>together.</em></h1>
+      <p>Your fields, your insights, your next great harvest. Bring your farm into focus with AgriSense.</p>
+      <div class="field-art" aria-hidden="true">
+        <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+        <div class="field-lines"></div>
+        <div class="plant plant-one"><span></span><span></span></div>
+        <div class="plant plant-two"><span></span><span></span></div>
+        <div class="plant plant-three"><span></span><span></span></div>
+      </div>
+    </div>
+    <div class="welcome-foot"><span class="foot-line"></span><span>Smarter farming starts here</span></div>
+  </section>
+  <section class="form-panel" aria-label="Create an account">
+    <a class="mobile-brand brand" routerLink="/signup">🌱 <span>Agri<span class="brand-light">Sense</span></span></a>
+    <div class="auth-card">
+      <div class="form-heading">
+        <span class="eyebrow">YOUR FARMING JOURNEY</span>
+        <h2>Create your account</h2>
+        <p class="card-intro">A few details and you’ll be ready to grow with AgriSense.</p>
+      </div>
+      <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+      @if (feedback()) { <div class="form-alert" role="alert">{{ feedback() }}</div> }
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>Your name</span>
+          <input type="text" formControlName="first_name" placeholder="e.g. Alex Morgan" autocomplete="name" required />
+          @if (form.controls.first_name.touched && form.controls.first_name.hasError('required')) {
+            <small class="field-error">Enter your name.</small>
+          }
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Username</span>
+            <input type="text" formControlName="username" placeholder="Choose a username" autocomplete="username" autocapitalize="none" required />
+            @if (form.controls.username.touched && form.controls.username.invalid) {
+              <small class="field-error">Choose a username up to 150 characters.</small>
+            }
+          </label>
+          <label class="field">
+            <span>I’m joining as</span>
+            <select formControlName="role" aria-label="Account role">
+              <option value="farmer">Farmer</option>
+              <option value="agronomist">Agronomist</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Email address</span>
+          <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" required />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">Enter a valid email address.</small>
+          }
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Password</span>
+            <input type="password" formControlName="password" placeholder="At least 12 characters" autocomplete="new-password" required />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <small class="field-error">Use at least 12 characters.</small>
+            }
+          </label>
+          <label class="field">
+            <span>Confirm password</span>
+            <input type="password" formControlName="confirmPassword" placeholder="Repeat password" autocomplete="new-password" required />
+            @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+              <small class="field-error">Passwords don’t match.</small>
+            }
+          </label>
+        </div>
+        <button class="primary-button" type="submit" [disabled]="form.invalid || isSubmitting()">
+          {{ isSubmitting() ? 'Creating account…' : 'Create account' }}
+          @if (!isSubmitting()) { <span aria-hidden="true">→</span> }
+        </button>
+      </form>
+      <p class="form-note"><span class="lock-icon" aria-hidden="true">◆</span>Your information is encrypted and kept private.</p>
+    </div>
+    <footer class="form-footer">© 2026 AgriSense <span>·</span> Growing a better tomorrow</footer>
+  </section>
+</main>

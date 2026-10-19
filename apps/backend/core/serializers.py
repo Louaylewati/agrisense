@@ -1,0 +1,168 @@
+from rest_framework import serializers
+
+from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
+
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+
+
+class CropSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Crop
+        fields = ("id", "name", "category")
+
+
+class RegionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Region
+        fields = ("id", "name", "country")
+
+
+class DiseaseSerializer(serializers.ModelSerializer):
+    crops = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Crop.objects.all(),
+        required=False,
+    )
+
+    class Meta:
+        model = Disease
+        fields = ("id", "name", "advice", "crops")
+
+
+class CorrectionSerializer(serializers.ModelSerializer):
+    corrected_class_name = serializers.CharField(source="corrected_class.name", read_only=True)
+    agronomist_name = serializers.SerializerMethodField()
+    confirms_prediction = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Correction
+        fields = (
+            "id",
+            "corrected_class",
+            "corrected_class_name",
+            "confirms_prediction",
+            "notes",
+            "agronomist",
+            "agronomist_name",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_agronomist_name(self, correction):
+        return correction.agronomist.get_full_name() or correction.agronomist.username
+
+
+class DiagnosisSerializer(serializers.ModelSerializer):
+    correction = CorrectionSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = Diagnosis
+        fields = (
+            "id",
+            "predicted_class",
+            "disease",
+            "confidence",
+            "scores",
+            "advice",
+            "model_version",
+            "inference_ms",
+            "created_at",
+            "correction",
+        )
+        read_only_fields = fields
+
+
+class SubmissionSerializer(serializers.ModelSerializer):
+    farmer_name = serializers.SerializerMethodField()
+    crop_name = serializers.CharField(source="crop.name", read_only=True)
+    region_name = serializers.SerializerMethodField()
+    diagnosis = serializers.SerializerMethodField()
+    verified_label = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Submission
+        fields = (
+            "id",
+            "farmer",
+            "farmer_name",
+            "crop",
+            "crop_name",
+            "region",
+            "region_name",
+            "image",
+            "description",
+            "latitude",
+            "longitude",
+            "status",
+            "prediction_error",
+            "diagnosis",
+            "verified_label",
+            "submitted_at",
+            "updated_at",
+            "closed_at",
+        )
+        read_only_fields = (
+            "id",
+            "farmer",
+            "farmer_name",
+            "crop_name",
+            "region_name",
+            "status",
+            "prediction_error",
+            "diagnosis",
+            "verified_label",
+            "submitted_at",
+            "updated_at",
+            "closed_at",
+        )
+        extra_kwargs = {"image": {"required": True, "allow_empty_file": False}}
+
+    def get_farmer_name(self, submission):
+        return submission.farmer.get_full_name() or submission.farmer.username
+
+    def get_region_name(self, submission):
+        return str(submission.region) if submission.region else None
+
+    def get_diagnosis(self, submission):
+        diagnosis = getattr(submission, "diagnosis", None)
+        return DiagnosisSerializer(diagnosis, context=self.context).data if diagnosis else None
+
+    def get_verified_label(self, submission):
+        diagnosis = getattr(submission, "diagnosis", None)
+        correction = getattr(diagnosis, "correction", None) if diagnosis else None
+        return correction.corrected_class.name if correction else None
+
+    def validate_image(self, image):
+        # Business rule 5: images only, at most 5 MB.
+        if image.size > MAX_IMAGE_BYTES:
+            raise serializers.ValidationError("Image must be 5 MB or smaller.")
+        if getattr(image, "content_type", None) not in ALLOWED_IMAGE_TYPES:
+            raise serializers.ValidationError("Upload a JPEG, PNG, or WebP image.")
+        return image
+
+    def validate(self, attrs):
+        if self.context["request"].user.role != "farmer":
+            raise serializers.ValidationError(
+                {"detail": "Only farmer accounts can submit photos for diagnosis."}
+            )
+        has_latitude = attrs.get("latitude") is not None
+        has_longitude = attrs.get("longitude") is not None
+        if has_latitude != has_longitude:
+            raise serializers.ValidationError(
+                {"latitude": "Provide both latitude and longitude, or neither."}
+            )
+        return attrs
+
+
+class PredictionResultSerializer(serializers.Serializer):
+    predicted_class = serializers.CharField(max_length=100)
+    confidence = serializers.FloatField(min_value=0, max_value=1)
+    model_version = serializers.CharField(max_length=100)
+    scores = serializers.DictField(child=serializers.FloatField(), required=False)
+    inference_ms = serializers.FloatField(required=False, allow_null=True)
+
+
+class ReviewSerializer(serializers.Serializer):
+    corrected_class = serializers.PrimaryKeyRelatedField(queryset=Disease.objects.all())
+    notes = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")

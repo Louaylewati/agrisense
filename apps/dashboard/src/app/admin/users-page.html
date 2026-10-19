@@ -1,0 +1,64 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Users</h1>
+    <p>Change what people can do, or deactivate accounts that should no longer sign in.</p>
+  </div>
+</section>
+
+<form class="filter-bar panel" (ngSubmit)="goTo(1)">
+  <label class="field">
+    <span>Role</span>
+    <select name="role" [value]="role()" (change)="role.set($any($event.target).value); goTo(1)">
+      <option value="">All roles</option>
+      @for (option of roles; track option) { <option [value]="option">{{ option }}</option> }
+    </select>
+  </label>
+  <label class="field grow">
+    <span>Search</span>
+    <input type="search" name="search" [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Username, name or email" />
+  </label>
+  <button class="primary-button" type="submit">Search</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+<section class="panel admin-table-panel">
+  @if (isLoading()) {
+    <p class="empty-state">Loading users…</p>
+  } @else if (!page().results.length) {
+    <p class="empty-state">No users match.</p>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Joined</th><th>Last sign-in</th></tr></thead>
+        <tbody>
+          @for (user of page().results; track user.id) {
+            <tr [class.inactive-row]="!user.is_active">
+              <td>{{ user.username }}@if (user.id === auth.user()?.id) { <small> (you)</small> }</td>
+              <td>{{ user.first_name }} {{ user.last_name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <select class="compact-select" [attr.aria-label]="'Role for ' + user.username" [value]="user.role"
+                  [disabled]="savingId() === user.id || user.id === auth.user()?.id"
+                  (change)="update(user, { role: $any($event.target).value })">
+                  @for (option of roles; track option) { <option [value]="option">{{ option }}</option> }
+                </select>
+              </td>
+              <td>
+                <label class="toggle">
+                  <input type="checkbox" [checked]="user.is_active"
+                    [disabled]="savingId() === user.id || user.id === auth.user()?.id"
+                    (change)="update(user, { is_active: $any($event.target).checked })" />
+                  <span>{{ user.is_active ? 'Active' : 'Inactive' }}</span>
+                </label>
+              </td>
+              <td>{{ user.date_joined | date: 'mediumDate' }}</td>
+              <td>{{ user.last_login ? (user.last_login | date: 'medium') : 'Never' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="pageNumber()" [count]="page().count" (pageChange)="goTo($event)" />
+  }
+</section>

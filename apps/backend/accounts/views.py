@@ -1,3 +1,250 @@
-from django.shortcuts import render
+from django.conf import settings
+from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.middleware.csrf import get_token
+from rest_framework import generics, serializers, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
-# Create your views here.
+from .models import User
+from .permissions import IsAdmin
+
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "email", "first_name", "role")
+
+
+class RegistrationSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    email = serializers.EmailField()
+    first_name = serializers.CharField(max_length=150)
+    role = serializers.ChoiceField(
+        choices=(
+            (User.Role.FARMER, "Farmer"),
+            (User.Role.AGRONOMIST, "Agronomist"),
+        )
+    )
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_username(self, value):
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError("This username is already taken.")
+        return value
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.messages) from error
+        return value
+
+    def create(self, validated_data):
+        return User.objects.create_user(**validated_data)
+
+
+class LoginSerializer(serializers.Serializer):
+    identifier = serializers.CharField()
+    password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+        style={"input_type": "password"},
+    )
+
+
+def set_auth_cookies(response, user):
+    refresh = RefreshToken.for_user(user)
+    cookie_options = {
+        "httponly": True,
+        "secure": not settings.DEBUG,
+        "samesite": "Lax",
+        "path": "/",
+    }
+    response.set_cookie(
+        "access",
+        str(refresh.access_token),
+        max_age=int(api_settings.ACCESS_TOKEN_LIFETIME.total_seconds()),
+        **cookie_options,
+    )
+    response.set_cookie(
+        "refresh",
+        str(refresh),
+        max_age=int(api_settings.REFRESH_TOKEN_LIFETIME.total_seconds()),
+        **cookie_options,
+    )
+
+
+def clear_auth_cookies(response):
+    response.delete_cookie("access", path="/", samesite="Lax")
+    response.delete_cookie("refresh", path="/", samesite="Lax")
+
+
+class CsrfCookieView(APIView):
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def get(self, request):
+        get_token(request)
+        return Response({"detail": "CSRF cookie set."})
+
+
+class RegistrationView(APIView):
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = RegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        response = Response(
+            PublicUserSerializer(user).data,
+            status=status.HTTP_201_CREATED,
+        )
+        get_token(request)
+        set_auth_cookies(response, user)
+        return response
+
+
+class LoginView(APIView):
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        identifier = serializer.validated_data["identifier"]
+        username = identifier
+        if "@" in identifier:
+            account = User.objects.filter(email__iexact=identifier).only("username").first()
+            if account is not None:
+                username = account.username
+
+        # django-axes flags lockouts on the underlying HttpRequest, not DRF's wrapper.
+        user = authenticate(
+            request._request,
+            username=username,
+            password=serializer.validated_data["password"],
+        )
+        if getattr(request._request, "axes_locked_out", False):
+            return Response(
+                {"detail": "Too many failed sign-in attempts. Try again in one hour."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        if user is None:
+            return Response(
+                {"detail": "Invalid username/email or password."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        response = Response(PublicUserSerializer(user).data)
+        get_token(request)
+        set_auth_cookies(response, user)
+        return response
+
+
+class CurrentUserView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request):
+        return Response(PublicUserSerializer(request.user).data)
+
+
+class RefreshView(APIView):
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        raw_refresh = request.COOKIES.get("refresh")
+        if not raw_refresh:
+            return Response(
+                {"detail": "Authentication required."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        try:
+            old_refresh = RefreshToken(raw_refresh)
+            user_id = old_refresh[api_settings.USER_ID_CLAIM]
+            user = User.objects.get(pk=user_id, is_active=True)
+        except (TokenError, User.DoesNotExist, KeyError):
+            response = Response(
+                {"detail": "Session expired. Please sign in again."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+            clear_auth_cookies(response)
+            return response
+
+        old_refresh.blacklist()
+        response = Response(PublicUserSerializer(user).data)
+        set_auth_cookies(response, user)
+        return response
+
+
+class LogoutView(APIView):
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        raw_refresh = request.COOKIES.get("refresh")
+        if raw_refresh:
+            try:
+                RefreshToken(raw_refresh).blacklist()
+            except TokenError:
+                pass
+
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        clear_auth_cookies(response)
+        return response
+
+
+class ManagedUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "username",
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "is_active",
+            "date_joined",
+            "last_login",
+        )
+        read_only_fields = ("id", "username", "email", "date_joined", "last_login")
+
+    def validate(self, attrs):
+        if self.instance == self.context["request"].user and (
+            attrs.get("role", self.instance.role) != User.Role.ADMIN
+            or attrs.get("is_active", True) is False
+        ):
+            raise serializers.ValidationError(
+                {"detail": "You cannot remove your own admin access or deactivate yourself."}
+            )
+        return attrs
+
+
+class UserListView(generics.ListAPIView):
+    permission_classes = (IsAdmin,)
+    serializer_class = ManagedUserSerializer
+    queryset = User.objects.order_by("username")
+    filterset_fields = ("role", "is_active")
+    search_fields = ("username", "email", "first_name", "last_name")
+    ordering_fields = ("username", "date_joined", "last_login")
+
+
+class UserDetailView(generics.RetrieveUpdateAPIView):
+    permission_classes = (IsAdmin,)
+    serializer_class = ManagedUserSerializer
+    queryset = User.objects.all()
+    http_method_names = ("get", "patch", "head", "options")
