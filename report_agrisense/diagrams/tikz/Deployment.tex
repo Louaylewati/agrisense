@@ -1,0 +1,23 @@
+\begin{tikzpicture}
+% Clients
+\node[comp=3.2cm] (MOB) at (0,2.2) {\stereo{device}\textbf{Farmer phone}\\Flutter application};
+\node[comp=3.2cm] (BR)  at (0,-1.6) {\stereo{device}\textbf{Workstation}\\Web browser};
+% Docker host
+\node[comp=3.6cm] (NG) at (5.6,0.3) {\stereo{container}\textbf{dashboard}\\nginx, Angular build\\port 8080};
+\node[comp=3.6cm] (API) at (10.6,2.0) {\stereo{container}\textbf{backend}\\Django REST API\\gunicorn};
+\node[comp=3.6cm] (WK)  at (10.6,-1.4) {\stereo{container}\textbf{worker}\\manage.py db\_worker\\PyTorch model};
+\node[seqdb, minimum width=2.6cm, minimum height=1.5cm] (DB) at (15.6,0.3) {\stereo{container}\textbf{db}\\PostgreSQL 17};
+\node[device, text width=3cm] (MED) at (13.4,-4.4) {\stereo{volume}media\\(photos)};
+\node[device, text width=3cm] (CK)  at (8.6,-4.4) {\stereo{read-only mount}best\_model.pt};
+\node[pkg, fit=(NG)(API)(WK)(DB)(MED)(CK), inner sep=0.45cm,
+      label={[anchor=north west, font=\scriptsize\bfseries]north west:\guillemotleft execution environment\guillemotright{} Docker host (Docker Compose)}] {};
+\draw[flow] (MOB) -- node[above, sloped, font=\scriptsize]{HTTPS / REST} (NG);
+\draw[flow] (BR) -- node[below, sloped, font=\scriptsize]{HTTPS} (NG);
+\draw[flow] (NG) -- node[below right, font=\scriptsize, align=left]{/api, /admin,\\/media, /static} (API);
+\draw[flow] (API) -- node[above, sloped, font=\scriptsize]{SQL} (DB);
+\draw[flow] (WK) -- node[below, sloped, font=\scriptsize]{task queue} (DB);
+\draw[flow] (API.south east) to[out=-60, in=90] (MED.north);
+\draw[flow] (WK) -- (MED);
+\draw[dep] (API.south west) to[out=-120, in=90] node[left, font=\scriptsize]{loads} (CK.north);
+\draw[dep] (WK) -- (CK);
+\end{tikzpicture}

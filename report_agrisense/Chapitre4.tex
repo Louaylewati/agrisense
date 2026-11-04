@@ -1,0 +1,165 @@
+\chapter{Sprint 2: Automatic Diagnosis and Review Dashboard}
+
+\section{Introduction}
+After the foundations of Sprint 1, the second sprint (28 October -- 10 November 2026) connects the model to the API and gives agronomists and administrators their working tool. At the end of this sprint, the complete loop \textit{Submit $\rightarrow$ Diagnose $\rightarrow$ Review $\rightarrow$ Close} works on the web. The functionalities included in this sprint are:
+\begin{itemize}
+    \item Automatic diagnosis of every new submission by a background worker
+    \item The review queue, the confirmation or correction of a diagnosis and the closing of a case
+    \item Trends, map, model performance and training-set export
+    \item User management and audit log for the administrator
+    \item English and Arabic interface
+    \item Containers and continuous integration
+\end{itemize}
+
+\section{Sprint 2 Backlog}
+\begin{center}
+\small
+\begin{longtable}{|p{4.6cm}|p{10cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endhead
+US7 -- As a farmer, my submission is diagnosed automatically &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Wrap the model in \texttt{core/inference.py} behind the \texttt{predict\_api} facade, loaded once and cached
+    \item Write the \texttt{predict\_submission} task with the Django tasks framework and a database queue
+    \item Enqueue the task when a submission is created; run the \texttt{db\_worker} process
+    \item Lock the submission row so that the worker and a manual re-run cannot both diagnose it
+    \item Retry with a growing delay while the checkpoint is missing; record the error on the submission
+\end{itemize} \\
+\hline
+US8, US9 -- As an agronomist, I can review, correct and close &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Add filters (status, crop, region, disease, date range) and ordering with django-filter
+    \item Expose \texttt{POST /api/submissions/\{id\}/review/} creating the correction and advancing to \textit{Reviewed}
+    \item Expose \texttt{POST /api/submissions/\{id\}/close/}
+    \item Build the review queue page, the submission detail page and the status badges
+\end{itemize} \\
+\hline
+US10 -- As an agronomist, I can re-run the model &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Expose \texttt{POST /api/submissions/\{id\}/prediction/}; answer 503 when the model is unavailable
+\end{itemize} \\
+\hline
+US11 to US14 -- As an agronomist, I can follow trends, the map and the model &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Expose \texttt{stats/} (counts per status, crop, disease and week, average confidence)
+    \item Expose \texttt{map/} with the located submissions; display them with Leaflet
+    \item Expose \texttt{model-performance/}: confusion matrix and agreement rate against verified labels, per confidence band and per model version
+    \item Expose \texttt{training-set/} as a CSV of closed cases with their verified label
+    \item Build the dashboard page with Chart.js and the shared filters
+\end{itemize} \\
+\hline
+US15 -- As an admin, I can manage users and read the audit log &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Expose \texttt{/api/users/} (list, change role, activate or deactivate)
+    \item Expose \texttt{/api/audit-log/} with the actor and the changed fields
+    \item Build the Users and Audit log pages
+\end{itemize} \\
+\hline
+US16 -- As a user, I can use the dashboard in English or Arabic &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Write the \texttt{en.ts} and \texttt{ar.ts} dictionaries and a translate pipe
+    \item Switch to right-to-left layout in Arabic; fail the build when a key is missing
+\end{itemize} \\
+\hline
+TS1 -- Containers and continuous integration &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Write the Dockerfiles and the Compose file (PostgreSQL, API, worker, nginx dashboard)
+    \item Write the GitHub Actions workflow: Ruff, Bandit, migrations check, tests on PostgreSQL with an 80\% coverage gate, pip-audit, dashboard build and tests, npm audit, Docker build
+\end{itemize} \\
+\hline
+\caption{Sprint 2 backlog}
+\label{tab:sprint2_backlog}
+\end{longtable}
+\end{center}
+
+\umlfig{Sprint2_UseCase}{Sprint 2 use case diagram}{fig:sprint2_usecase}
+
+\subsection{Textual Description of the ``Review a diagnosis'' Use Case}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.5cm}|p{11cm}|}
+\hline
+\textbf{Use case} & Review a diagnosis \\ \hline
+\textbf{Actor} & Agronomist (or Admin) \\ \hline
+\textbf{Pre-condition} & The agronomist is authenticated; the submission has the status \textit{Diagnosed} \\ \hline
+\textbf{Post-condition} & A correction is stored, the submission has the status \textit{Reviewed}, and the change is in the audit log \\ \hline
+\textbf{Main scenario} &
+1. The agronomist opens a submission from the review queue. \newline
+2. The system shows the photo, the location, the predicted class, the confidence and the per-class scores. \newline
+3. The agronomist selects the verified disease (the predicted one to confirm, another one to correct) and adds notes. \newline
+4. The system stores the correction and advances the status. \\ \hline
+\textbf{Alternative scenarios} &
+4a. The submission is not \textit{Diagnosed} (not yet diagnosed, or already reviewed): the system refuses the transition (BR4). \newline
+4b. The diagnosis already has a correction: the system refuses a second one (BR3). \newline
+4c. The user is a farmer: the system answers 403 (BR2). \\ \hline
+\end{tabular}
+\caption{Textual description of the ``Review a diagnosis'' use case}
+\label{tab:uc_review}
+\end{table}
+
+\newpage
+\section{Conception}
+
+\subsection{Class Diagram}
+Figure~\ref{fig:sprint2_class} shows the classes added in this sprint around the domain model: the workflow views protected by \texttt{IsAgronomist}, the analytics views, the prediction task with the inference module and the model facade, and the administration views protected by \texttt{IsAdmin}.
+
+\umlfig[90]{Sprint2_Class}{Sprint 2 class diagram}{fig:sprint2_class}
+
+\subsection{Sequence Diagrams}
+
+\subsubsection{Automatic Diagnosis Sequence}
+The diagnosis is decoupled from the upload:
+\begin{enumerate}
+    \item The API stores the submission and enqueues \texttt{predict\_submission} in the same transaction, then answers 201 at once.
+    \item The worker picks the task, reads the photo and calls \texttt{predict\_leaf\_image()}, which delegates to the model.
+    \item The result is validated, matched to a \texttt{Disease} to copy its advice text, and stored as a \texttt{Diagnosis} inside a transaction that locks the submission row.
+    \item If the submission is no longer \textit{Submitted} (an agronomist re-ran the model first), the worker stops without creating a second diagnosis.
+    \item If the model is unavailable, the error is recorded on the submission and the task is enqueued again later, up to a maximum number of attempts.
+\end{enumerate}
+
+\umlfig{Sprint2_Predict_Sequence}{Automatic diagnosis sequence diagram}{fig:sprint2_predict}
+
+\subsubsection{Review Diagnosis Sequence}
+The review endpoint checks the role, loads the submission with its diagnosis, creates the correction and advances the status in one transaction. The audit log records both changes with the agronomist as actor.
+
+\umlfig{Sprint2_Review_Sequence}{Review diagnosis sequence diagram}{fig:sprint2_review}
+
+\section{Realization}
+This section presents the interfaces delivered at the end of Sprint 2.
+
+\subsection{Authentication}
+\screenshot[0.85]{login.png}{Sign-in interface}
+\screenshot[0.85]{signup.png}{Sign-up interface}
+
+\subsection{Farmer Pages}
+Until the mobile application is available, farmers can also use the web dashboard.
+\screenshot{request.png}{New request: photo, crop, region and location}
+\screenshot{history.png}{My submissions}
+
+\subsection{Agronomist Pages}
+\screenshot{dashboard.png}{Dashboard: trends and filters}
+\screenshot{review_queue.png}{Review queue}
+\screenshot{submission_detail.png}{Submission review: diagnosis and correction}
+\screenshot{map.png}{Map of submissions}
+\screenshot{model_performance.png}{Model performance against verified labels}
+
+\subsection{Administration}
+\screenshot{users.png}{User management}
+\screenshot{audit_log.png}{Audit log}
+
+\subsection{Arabic Interface}
+\screenshot{dashboard_ar.png}{Dashboard in Arabic (right to left)}
+
+\section{Sprint Review}
+The increment was demonstrated through the complete loop on the web: a farmer submits a photo, the worker diagnoses it within seconds, an agronomist corrects the diagnosis and closes the case, and the case appears in the training-set export. The test suite covers each business rule, the workflow, the statistics, the audit log and the permissions, and the continuous integration runs on every pull request. \todo{add the problems met during the sprint and how they were solved}
+
+\section{Conclusion}
+Sprint 2 delivered the automatic diagnosis and the review dashboard, so that the full diagnosis loop works end to end on the web. In the next chapter, we focus on Sprint 3, dedicated to the farmer mobile application.

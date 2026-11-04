@@ -1,0 +1,30 @@
+\begin{tikzpicture}
+\node[uc] (RQ) at (5.2,13.0) {Review the queue};
+\node[uc] (CC) at (5.2,11.7) {Confirm or correct\\a diagnosis};
+\node[uc] (CL) at (5.2,10.4) {Close a case};
+\node[uc] (P)  at (5.2,9.1)  {Re-run the model};
+\node[uc] (TR) at (5.2,7.8)  {View trends};
+\node[uc] (MP) at (5.2,6.5)  {View the map of cases};
+\node[uc] (PF) at (5.2,5.2)  {View model performance};
+\node[uc] (EX) at (5.2,3.9)  {Export the training set};
+\node[uc] (LG) at (5.2,2.6)  {Switch language\\(English / Arabic)};
+\node[uc] (MU) at (5.2,1.0)  {Manage users};
+\node[uc] (AL) at (5.2,-0.3) {Read the audit log};
+\node[uc] (FI) at (10.9,13.0) {Filter submissions};
+\node[uc] (RC) at (10.9,11.05) {Record the change\\in the audit log};
+\node[uc] (D)  at (10.9,9.1)  {Diagnose a\\new submission};
+\coordinate (top) at (8.0,13.9);
+\node[sysbox, fit=(RQ)(AL)(FI)(top),
+      label={[anchor=north, font=\small\bfseries, yshift=-3pt]north:Sprint 2: Diagnosis \& Review Dashboard}] {};
+\pic (AG) at (0.6,8.1) {actor=Agronomist};
+\pic (AD) at (0.6,0.3) {actor=Admin};
+\pic (W)  at (15.1,8.9) {actor={Prediction\\worker}};
+\foreach \u in {RQ,CC,CL,P,TR,MP,PF,EX,LG} \draw[assoc] (AG-r) -- (\u.west);
+\foreach \u in {MU,AL} \draw[assoc] (AD-r) -- (\u.west);
+\draw[gen] (AD-t) -- (0.6,7.05);
+\draw[assoc] (W-l) -- (D.east);
+\draw[incl] (FI) -- node[above]{\ext} (RQ);
+\draw[incl] (CC.east) -- node[above, sloped]{\inc} (RC);
+\draw[incl] (CL.east) -- node[below, sloped]{\inc} (RC);
+\draw[incl] (P) -- node[above]{\inc} (D);
+\end{tikzpicture}

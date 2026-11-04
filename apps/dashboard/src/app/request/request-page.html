@@ -1,0 +1,82 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'request.eyebrow' | t }}</span>
+    <h1>{{ 'request.title' | t }}</h1>
+    <p>{{ 'request.intro' | t }}</p>
+  </div>
+</section>
+
+<div class="profile-grid">
+  <section class="panel request-panel">
+    @if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+    <form [formGroup]="form" (ngSubmit)="submitRequest(fileInput)" novalidate>
+      <div class="field-row">
+        <label class="field">
+          <span>{{ 'common.crop' | t }}</span>
+          <select formControlName="crop" required>
+            <option [ngValue]="null" disabled>{{ 'request.chooseCrop' | t }}</option>
+            @for (crop of crops(); track crop.id) {
+              <option [ngValue]="crop.id">{{ crop.name | name }}</option>
+            }
+          </select>
+          @if (form.controls.crop.touched && form.controls.crop.invalid) {
+            <small class="field-error">{{ 'request.cropRequired' | t }}</small>
+          }
+        </label>
+        <label class="field">
+          <span>{{ 'request.region' | t }}</span>
+          <select formControlName="region">
+            <option [ngValue]="null">{{ 'request.notSpecified' | t }}</option>
+            @for (region of regions(); track region.id) {
+              <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="field">
+        <span>{{ 'request.location' | t }}</span>
+        <small class="field-hint">{{ 'request.locationHint' | t }}</small>
+        <div class="location-row">
+          <button class="secondary-button" type="button" (click)="locate()" [disabled]="isLocating()">
+            {{ (isLocating() ? 'request.locating' : 'request.useMyLocation') | t }}
+          </button>
+          @if (location(); as point) {
+            <small class="file-name">{{ point.latitude | number: '1.4-4' }}, {{ point.longitude | number: '1.4-4' }}
+              · <button class="text-button" type="button" (click)="location.set(null)">{{ 'common.remove' | t }}</button></small>
+          } @else {
+            <small class="file-name">{{ 'request.noLocation' | t }}</small>
+          }
+        </div>
+        <app-location-picker [(location)]="location" />
+      </div>
+      <label class="field">
+        <span>{{ 'request.noticed' | t }}</span>
+        <textarea formControlName="description" rows="4" maxlength="5000" [placeholder]="'request.noticedPlaceholder' | t"></textarea>
+      </label>
+      <label class="field">
+        <span>{{ 'request.photo' | t }}</span>
+        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" capture="environment" (change)="selectImage($event)" required />
+      </label>
+      @if (preview(); as src) {
+        <img class="diagnosis-image" [src]="src" [alt]="'request.selectedPhoto' | t" />
+      }
+      <button class="primary-button" type="submit" [disabled]="form.invalid || !selectedFile() || isSubmitting()">
+        {{ (isSubmitting() ? 'request.uploading' : 'request.submit') | t }}
+      </button>
+    </form>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <span class="eyebrow">{{ 'request.result' | t }}</span>
+    @if (result(); as submission) {
+      <div class="diagnosis-card-heading">
+        <h2>{{ submission.crop_name | name }} · {{ 'common.requestNumber' | t: { id: submission.id } }}</h2>
+        <app-status-badge [status]="submission.status" />
+      </div>
+      <app-diagnosis-summary [submission]="submission" />
+      <p class="pending-note">{{ 'request.followUp' | t }} <a routerLink="/history">{{ 'request.followUpLink' | t }}</a></p>
+    } @else {
+      <p class="pending-note">{{ 'request.placeholder' | t }}</p>
+    }
+  </section>
+</div>

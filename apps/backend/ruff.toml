@@ -1,0 +1,6 @@
+line-length = 100
+extend-exclude = ["migrations", "venv"]
+
+[lint]
+# Django's `class Meta` attributes and DRF `extra_kwargs` are declarative, not shared mutable state.
+ignore = ["RUF012"]

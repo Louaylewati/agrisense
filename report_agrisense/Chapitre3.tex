@@ -1,0 +1,203 @@
+\chapter{Sprint 1: Foundations: Authentication, Submissions and Model Baseline}
+
+\section{Introduction}
+After clarifying the overall requirements of the project, we now examine the first sprint (14 October -- 27 October 2026). Its goal is to lay the foundations of the platform on both sides of the team: the domain model, secure authentication and the submission endpoints of the API, and a first trained model that the API can call. The functionalities included in this sprint are:
+\begin{itemize}
+    \item Account creation, login with cookies, token refresh and logout
+    \item Photo submission with crop, region and location
+    \item Listing of the farmer's own submissions
+    \item Training and evaluation of the baseline leaf classifier
+    \item Audit log of changes to the domain data
+\end{itemize}
+
+\section{Sprint 1 Backlog}
+The backlog of Sprint 1 is presented in Table~\ref{tab:sprint1_backlog}.
+
+\begin{center}
+\small
+\begin{longtable}{|p{4.6cm}|p{10cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endhead
+US1 -- As a visitor, I can create a farmer or agronomist account &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Set up the monorepo (Turborepo, Django project, shared npm scripts)
+    \item Create the custom \texttt{User} model with the \texttt{farmer}, \texttt{agronomist} and \texttt{admin} roles
+    \item Expose \texttt{POST /api/auth/register/}; refuse the admin role at sign-up
+    \item Configure Argon2 hashing and the 12-character password validator
+\end{itemize} \\
+\hline
+US2 -- As a user, I can log in securely, stay signed in and log out &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Integrate Simple JWT: 10-minute access token, rotating refresh token with blacklist
+    \item Write the tokens in \texttt{HttpOnly} cookies and check the CSRF token on cookie requests
+    \item Expose \texttt{csrf/}, \texttt{login/}, \texttt{me/}, \texttt{refresh/} and \texttt{logout/} endpoints
+    \item Accept a username or an e-mail address as identifier
+    \item Lock the account for one hour after five failures with django-axes (BR6)
+    \item Add request throttling and the security headers (CSP, HSTS, nosniff, frame-deny)
+    \item Create the admin account at startup with the \texttt{bootstrap\_admin} command
+\end{itemize} \\
+\hline
+US3 -- As a farmer, I can submit a leaf photo &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Create the \texttt{Crop}, \texttt{Region}, \texttt{Disease} (many-to-many with \texttt{Crop}), \texttt{Submission}, \texttt{Diagnosis} and \texttt{Correction} models
+    \item Seed the crops and the three disease classes with their advice text in a data migration
+    \item Expose \texttt{POST /api/submissions/} (multipart) with crop, region, latitude and longitude
+    \item Validate the image type and the 5 MB limit (BR5) and the coordinate ranges
+\end{itemize} \\
+\hline
+US4 -- As a farmer, I can list my own submissions &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Filter the query set by role so that a farmer only sees their own data (BR1)
+    \item Expose the list and detail endpoints with the nested diagnosis and correction
+    \item Write the \texttt{IsAgronomist} and \texttt{IsAdmin} permission classes (BR2)
+\end{itemize} \\
+\hline
+US5 -- As the team, we have a leaf classifier &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Download the dataset and split it into train, validation and test sets; check for duplicates across splits
+    \item Fine-tune an ImageNet-pretrained EfficientNet-B0 in two phases (frozen backbone, then last block unfrozen)
+    \item Evaluate with accuracy, macro F1, Cohen's kappa and a confusion matrix
+    \item Expose the inference contract \texttt{predict(image)} $\rightarrow$ \texttt{\{predicted\_class, confidence, scores, model\_version\}}
+\end{itemize} \\
+\hline
+US6 -- Every change is recorded &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Register \texttt{Submission}, \texttt{Diagnosis} and \texttt{Correction} with django-auditlog
+\end{itemize} \\
+\hline
+\caption{Sprint 1 backlog}
+\label{tab:sprint1_backlog}
+\end{longtable}
+\end{center}
+
+\umlfig{Sprint1_UseCase}{Sprint 1 use case diagram}{fig:sprint1_usecase}
+
+\subsection{Textual Description of the ``Log in'' Use Case}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.5cm}|p{11cm}|}
+\hline
+\textbf{Use case} & Log in \\ \hline
+\textbf{Actor} & Any user (Farmer, Agronomist, Admin) \\ \hline
+\textbf{Pre-condition} & The user has an active account \\ \hline
+\textbf{Post-condition} & The user is authenticated and redirected to the home page of their role \\ \hline
+\textbf{Main scenario} &
+1. The user opens the sign-in page and enters a username or e-mail and a password. \newline
+2. The system checks the credentials. \newline
+3. The system writes an access token and a refresh token in HttpOnly cookies. \newline
+4. The application loads the user profile and opens the home page of the role. \\ \hline
+\textbf{Alternative scenarios} &
+2a. Wrong identifier or password: the message ``Invalid username/email or password'' is displayed. \newline
+2b. Fifth failure in a row: the account is locked for one hour and the system answers ``Too many failed sign-in attempts''. \\ \hline
+\end{tabular}
+\caption{Textual description of the ``Log in'' use case}
+\label{tab:uc_login}
+\end{table}
+
+\subsection{Textual Description of the ``Submit a photo'' Use Case}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3.5cm}|p{11cm}|}
+\hline
+\textbf{Use case} & Submit a photo \\ \hline
+\textbf{Actor} & Farmer \\ \hline
+\textbf{Pre-condition} & The farmer is authenticated \\ \hline
+\textbf{Post-condition} & A submission with status \textit{Submitted} is stored and linked to the farmer \\ \hline
+\textbf{Main scenario} &
+1. The farmer chooses a photo, the crop, the region and the location. \newline
+2. The system checks the image type, its size and the coordinates. \newline
+3. The system stores the photo and the submission and answers with the created submission. \\ \hline
+\textbf{Alternative scenarios} &
+2a. The file is not an image or is larger than 5 MB: the submission is refused with an explicit message. \newline
+2b. The coordinates are out of range: the submission is refused. \\ \hline
+\end{tabular}
+\caption{Textual description of the ``Submit a photo'' use case}
+\label{tab:uc_submit}
+\end{table}
+
+\newpage
+\section{Conception}
+The conception phase is crucial for understanding the system architecture and planning implementation effectively. It anticipates potential issues, reduces development costs and ensures a high-quality product.
+
+\subsection{Class Diagram}
+Figure~\ref{fig:sprint1_class} shows the classes created in this sprint: the authentication views and the custom user with its role, the submission endpoint and its serializer, and the domain model (crop, region, disease and the submission chain). The \texttt{Diagnosis} and \texttt{Correction} tables are created in this sprint but only filled from Sprint 2.
+
+\umlfig{Sprint1_Class}{Sprint 1 class diagram}{fig:sprint1_class}
+
+\subsection{Sequence Diagrams}
+
+\subsubsection{Login Sequence}
+When a user submits the sign-in form, the authentication process is the following:
+\begin{enumerate}
+    \item The Angular application first calls \texttt{GET /api/auth/csrf/}, which sets the CSRF cookie.
+    \item The sign-in page sends the identifier and the password to \texttt{POST /api/auth/login/} with the CSRF token in a header.
+    \item If the identifier contains ``@'', the view looks up the matching username; it then calls Django's \texttt{authenticate()}, which goes through django-axes.
+    \item If axes reports a lockout, the API answers 429; if the credentials are wrong, it answers 401 with a generic message, so that an attacker cannot know whether the account exists.
+    \item Otherwise, the API writes the access and refresh tokens in \texttt{HttpOnly} cookies and returns the public profile of the user.
+    \item The Angular authentication service stores the profile in a signal and redirects the user to the home page of their role. When the access token expires, an HTTP interceptor calls \texttt{refresh/} once and replays the request.
+\end{enumerate}
+
+\umlfig{Sprint1_Login_Sequence}{Login sequence diagram}{fig:sprint1_login_sequence}
+
+\subsubsection{Submit Photo Sequence}
+The farmer sends the photo and its metadata in one multipart request. The serializer validates the image and the coordinates, the view attaches the authenticated farmer, and the submission is stored with the status \textit{Submitted}. The audit log records the creation.
+
+\umlfig{Sprint1_SubmitPhoto_Sequence}{Submit photo sequence diagram}{fig:sprint1_submit}
+
+\subsection{Model Baseline}
+The classifier uses transfer learning \cite{efficientnet}: an EfficientNet-B0 pretrained on ImageNet is first trained with a frozen backbone so that only the new classification head learns, then its last block is unfrozen so that it adapts to leaf textures. The public dataset \cite{dataset} contains 1\,532 images of three classes (Table~\ref{tab:dataset}). Images are resized to 128$\times$128 pixels and the training runs on a CPU with a fixed seed for reproducibility.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Split} & \textbf{Images} & \textbf{Healthy} & \textbf{Powdery} & \textbf{Rust} \\
+\hline
+Train & 1\,322 & 458 & 430 & 434 \\ \hline
+Validation & 60 & 20 & 20 & 20 \\ \hline
+Test & 150 & 50 & 50 & 50 \\ \hline
+\end{tabular}
+\caption{Dataset splits}
+\label{tab:dataset}
+\end{table}
+
+On the test set, the baseline reaches an accuracy of 97.33\% (146 of 150 images), a macro F1 score of 0.9733 and a Cohen's kappa of 0.96. Table~\ref{tab:confusion} shows that the four errors are spread across the classes.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\rowcolor[gray]{0.85}\textbf{True \textbackslash{} Predicted} & \textbf{Healthy} & \textbf{Powdery} & \textbf{Rust} \\
+\hline
+Healthy & 50 & 0 & 0 \\ \hline
+Powdery & 1 & 48 & 1 \\ \hline
+Rust & 1 & 1 & 48 \\ \hline
+\end{tabular}
+\caption{Confusion matrix of the baseline on the test set}
+\label{tab:confusion}
+\end{table}
+
+\section{Realization}
+This section presents the result of Sprint 1. At this stage the API is used through its OpenAPI schema and the Django administration; the dashboard pages that use it are delivered in Sprint 2.
+
+\screenshot{django_admin.png}{Django administration: crops, regions and diseases}
+
+\section{Sprint Review}
+At the end of the sprint, the increment was demonstrated: a user could create an account, log in through cookies and submit a photo, and the model could classify a leaf photo with a confidence score. During the sprint, the team also agreed the inference contract, so that the backend could integrate the model in the next sprint without depending on its internals. \todo{add the problems met during the sprint and how they were solved}
+
+\section{Conclusion}
+This chapter covered Sprint 1, which delivered the security foundation, the domain model and the first trained model. In the next chapter, we focus on Sprint 2, dedicated to the automatic diagnosis and the review dashboard.

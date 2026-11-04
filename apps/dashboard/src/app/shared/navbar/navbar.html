@@ -1,0 +1,40 @@
+<header class="site-header">
+  <a class="site-brand" routerLink="/" [attr.aria-label]="'nav.home' | t">
+    <span aria-hidden="true">🌱</span> <bdi dir="ltr">Agri<span>Sense</span></bdi>
+  </a>
+  <nav [attr.aria-label]="'nav.main' | t">
+    @switch (auth.user()?.role) {
+      @case ('farmer') {
+        <a routerLink="/request" routerLinkActive="active">{{ 'nav.request' | t }}</a>
+        <a routerLink="/history" routerLinkActive="active">{{ 'nav.history' | t }}</a>
+      }
+      @case ('agronomist') {
+        <a routerLink="/dashboard" routerLinkActive="active">{{ 'nav.dashboard' | t }}</a>
+        <a routerLink="/review" routerLinkActive="active">{{ 'nav.review' | t }}</a>
+        <a routerLink="/map" routerLinkActive="active">{{ 'nav.map' | t }}</a>
+        <a routerLink="/model" routerLinkActive="active">{{ 'nav.model' | t }}</a>
+      }
+      @case ('admin') {
+        <a routerLink="/dashboard" routerLinkActive="active">{{ 'nav.dashboard' | t }}</a>
+        <a routerLink="/review" routerLinkActive="active">{{ 'nav.review' | t }}</a>
+        <a routerLink="/map" routerLinkActive="active">{{ 'nav.map' | t }}</a>
+        <a routerLink="/model" routerLinkActive="active">{{ 'nav.model' | t }}</a>
+        <a routerLink="/users" routerLinkActive="active">{{ 'nav.users' | t }}</a>
+        <a routerLink="/audit-log" routerLinkActive="active">{{ 'nav.auditLog' | t }}</a>
+      }
+    }
+    <a routerLink="/profile" routerLinkActive="active">{{ 'nav.profile' | t }}</a>
+  </nav>
+  <div class="site-account">
+    <app-language-switch />
+    @if (auth.user(); as user) {
+      <span class="account-name">{{ user.first_name || user.username }} · <span class="role-tag">{{ user.role | role }}</span></span>
+    }
+    <button type="button" (click)="logout()" [disabled]="isSubmitting()">
+      {{ (isSubmitting() ? 'nav.signingOut' : 'nav.logout') | t }}
+    </button>
+  </div>
+  @if (feedback(); as error) {
+    <p class="navbar-error" role="alert">{{ error }}</p>
+  }
+</header>

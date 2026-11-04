@@ -1,0 +1,72 @@
+<main class="auth-layout">
+  <section class="welcome-panel" [attr.aria-label]="'auth.introLabel' | t">
+    <a class="brand" routerLink="/login" [attr.aria-label]="'nav.home' | t">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <span>Agri<span class="brand-light">Sense</span></span>
+    </a>
+    <div class="welcome-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ 'auth.welcomeEyebrow' | t }}</span>
+      <h1>{{ 'auth.welcomeTitle1' | t }}<br />{{ 'auth.welcomeTitle2' | t }} <em>{{ 'auth.welcomeTitle3' | t }}</em></h1>
+      <p>{{ 'auth.welcomeBody' | t }}</p>
+      <div class="field-art" aria-hidden="true">
+        <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+        <div class="field-lines"></div>
+        <div class="plant plant-one"><span></span><span></span></div>
+        <div class="plant plant-two"><span></span><span></span></div>
+        <div class="plant plant-three"><span></span><span></span></div>
+      </div>
+    </div>
+    <div class="welcome-foot"><span class="foot-line"></span><span>{{ 'auth.welcomeFoot' | t }}</span></div>
+  </section>
+  <section class="form-panel" [attr.aria-label]="'auth.signIn' | t">
+    <app-language-switch />
+    <a class="mobile-brand brand" routerLink="/login">🌱 <span>Agri<span class="brand-light">Sense</span></span></a>
+    <div class="auth-card">
+      <div class="form-heading">
+        <span class="eyebrow">{{ 'login.eyebrow' | t }}</span>
+        <h2>{{ 'login.title' | t }}</h2>
+        <p class="card-intro">{{ 'login.intro' | t }}</p>
+      </div>
+      <p class="auth-switch">{{ 'login.newHere' | t }} <a routerLink="/signup">{{ 'login.createAccount' | t }}</a></p>
+      @if (auth.initializationError(); as error) {
+        <div class="form-alert" role="alert">{{ error }}</div>
+      }
+      @if (feedback()) {
+        <div class="form-alert" role="alert">{{ feedback() }}</div>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>{{ 'login.identifier' | t }}</span>
+          <input type="text" formControlName="identifier" [placeholder]="'login.identifierPlaceholder' | t" autocomplete="username" autocapitalize="none" required />
+          @if (form.controls.identifier.touched && form.controls.identifier.hasError('required')) {
+            <small class="field-error">{{ 'login.identifierRequired' | t }}</small>
+          }
+        </label>
+        <label class="field">
+          <span>{{ 'auth.password' | t }}</span>
+          <input type="password" formControlName="password" [placeholder]="'login.passwordPlaceholder' | t" autocomplete="current-password" required />
+          @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+            <small class="field-error">{{ 'login.passwordRequired' | t }}</small>
+          }
+        </label>
+        <button class="primary-button" type="submit" [disabled]="form.invalid || isSubmitting()">
+          {{ (isSubmitting() ? 'login.signingIn' : 'auth.signIn') | t }}
+          @if (!isSubmitting()) { <span class="forward-arrow" aria-hidden="true">→</span> }
+        </button>
+      </form>
+      @if (devAccounts().length) {
+        <div class="dev-credentials-list">
+          @for (account of devAccounts(); track account.role) {
+            <button class="dev-credentials" type="button" (click)="useDevAccount(account)">
+              <span class="dev-credentials-label">{{ 'login.devAccount' | t: { role: (account.role | role) } }}</span>
+              <span class="dev-credentials-value">{{ account.identifier }} / {{ account.password }}</span>
+              <span class="dev-credentials-action">{{ 'login.devFill' | t }}</span>
+            </button>
+          }
+        </div>
+      }
+      <p class="form-note"><span class="lock-icon" aria-hidden="true">◆</span>{{ 'auth.privacyNote' | t }}</p>
+    </div>
+    <footer class="form-footer">© 2026 AgriSense <span>·</span> {{ 'auth.footer' | t }}</footer>
+  </section>
+</main>

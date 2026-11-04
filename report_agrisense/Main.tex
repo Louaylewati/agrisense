@@ -1,0 +1,102 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+
+\usepackage[pdftex]{graphicx}
+\usepackage{setspace}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{colortbl}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{pgfgantt}
+\usepackage{adjustbox}
+\input{diagrams/uml}
+
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
+\graphicspath{{img/}}
+\setlength{\emergencystretch}{3em}
+
+%----------------------------------------------------------------------------------------
+%	PLACEHOLDERS: replace before submitting
+%----------------------------------------------------------------------------------------
+\newcommand{\teammate}{Rayen Dakhli}
+
+% Red note for parts still to write. Remove every \todo before the final version.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
+
+%----------------------------------------------------------------------------------------
+%	RECURRENT HELPERS
+%----------------------------------------------------------------------------------------
+% Screenshot from img/screens; draws a placeholder box while the file does not exist yet.
+\newcommand{\screenshot}[3][0.95]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{img/screens/#2}%
+    {\fbox{\includegraphics[width=#1\textwidth]{screens/#2}}}%
+    {\fbox{\parbox[c][5cm][c]{#1\textwidth}{\centering\textcolor{red}{Screenshot to add: \texttt{\detokenize{img/screens/#2}}}}}}
+  \caption{#3}
+  \label{fig:#2}
+  \end{figure}}
+
+% UML diagram from img; draws a placeholder box until diagrams/render.sh has produced the PNG.
+\newcommand{\diagram}[4][\textwidth]{%
+  \begin{figure}[H]
+  \centering
+  \IfFileExists{img/#2.png}%
+    {\includegraphics[width=#1,height=0.8\textheight,keepaspectratio]{#2.png}}%
+    {\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering\textcolor{red}{Diagram to render: \texttt{\detokenize{diagrams/#2.puml}}}}}}
+  \caption{#3}
+  \label{#4}
+  \end{figure}}
+
+% Row of the tools table; the icon is optional (img/tools/<name>).
+\newcommand{\toolrow}[3]{%
+  \makebox[1.2cm][c]{\IfFileExists{img/tools/#1}{\raisebox{-0.5\height}{\includegraphics[height=0.8cm]{tools/#1}}}{}} &
+  \textbf{#2:} #3 \\ \hline}
+
+\pagestyle{fancy}
+\fancyhead[L]{}
+\fancyhead[C]{}
+\fancyhead[R]{\nouppercase\rightmark}
+\fancyfoot[L]{}
+\fancyfoot[C]{}
+\fancyfoot[R]{\textbf{\thepage}}
+
+\begin{document}
+
+\include{garde_fin}
+
+\newpage
+\pagenumbering{roman}
+\include{Remerciements}
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+\include{Introduction}
+\include{Chapitre1}
+\include{Chapitre2}
+\include{Chapitre3}
+\include{Chapitre4}
+\include{Chapitre5}
+\include{Chapitre6}
+\include{Chapitre7}
+\include{Conclusion}
+\include{Bib}
+\include{Annexe1}
+
+\end{document}

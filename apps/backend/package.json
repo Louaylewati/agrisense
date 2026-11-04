@@ -1,0 +1,11 @@
+{
+  "name": "@agrisense/backend",
+  "private": true,
+  "scripts": {
+    "migrate": "venv/bin/python manage.py migrate",
+    "dev": "venv/bin/python manage.py bootstrap_admin && venv/bin/python manage.py runserver 0.0.0.0:8000",
+    "worker": "venv/bin/python manage.py db_worker",
+    "build": "venv/bin/python manage.py check",
+    "test": "venv/bin/python manage.py test"
+  }
+}

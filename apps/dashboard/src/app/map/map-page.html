@@ -1,0 +1,96 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'map.eyebrow' | t }}</span>
+    <h1>{{ 'nav.map' | t }}</h1>
+    <p>{{ 'map.intro' | t }}</p>
+  </div>
+</section>
+
+<form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="load()">
+  <label class="field">
+    <span>{{ 'common.from' | t }}</span>
+    <input type="date" formControlName="submitted_after" />
+  </label>
+  <label class="field">
+    <span>{{ 'common.to' | t }}</span>
+    <input type="date" formControlName="submitted_before" />
+  </label>
+  <label class="field">
+    <span>{{ 'common.crop' | t }}</span>
+    <select formControlName="crop">
+      <option [ngValue]="null">{{ 'common.allCrops' | t }}</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name | name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'common.region' | t }}</span>
+    <select formControlName="region">
+      <option [ngValue]="null">{{ 'common.allRegions' | t }}</option>
+      @for (region of regions(); track region.id) { <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'common.status' | t }}</span>
+    <select formControlName="status">
+      <option value="">{{ 'common.allStatuses' | t }}</option>
+      @for (status of statuses; track status[0]) { <option [value]="status[0]">{{ status[1] }}</option> }
+    </select>
+  </label>
+  <button class="primary-button" type="submit" [disabled]="isLoading()">{{ 'common.apply' | t }}</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+
+<section class="panel map-panel">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">{{ 'map.cases' | t }}</span>
+      <h2>
+        @if (data(); as result) {
+          {{ 'map.total' | t: { count: result.total } }}
+        } @else { {{ 'map.located' | t }} }
+      </h2>
+    </div>
+    <ul class="map-legend" [attr.aria-label]="'map.legend' | t">
+      @for (item of legend(); track item.label) {
+        <li>
+          <span class="legend-dot" [class.hollow]="item.hollow" [style.--dot]="item.color" aria-hidden="true"></span>
+          {{ item.name }} <strong>{{ item.count | number }}</strong>
+        </li>
+      }
+    </ul>
+  </div>
+  @if (data()?.truncated) {
+    <p class="pending-note">{{ 'map.truncated' | t: { count: data()!.points.length } }}</p>
+  }
+  <div class="map-canvas" #map role="region" [attr.aria-label]="'map.mapLabel' | t"></div>
+  @if (data() && !data()!.points.length) {
+    <p class="empty-state">{{ 'map.empty' | t }}</p>
+  }
+</section>
+
+@if (regionTable().rows.length) {
+  <section class="panel admin-table-panel">
+    <div class="section-heading"><div><span class="eyebrow">{{ 'common.tableView' | t }}</span><h2>{{ 'map.byRegion' | t }}</h2></div></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'common.region' | t }}</th>
+            @for (header of regionTable().headers; track $index) { <th class="numeric">{{ header }}</th> }
+            <th class="numeric">{{ 'common.total' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of regionTable().rows; track row.region) {
+            <tr>
+              <td>{{ row.region }}</td>
+              @for (count of row.counts; track $index) { <td class="numeric">{{ count ? (count | number) : '—' }}</td> }
+              <td class="numeric"><strong>{{ row.total | number }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

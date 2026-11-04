@@ -1,0 +1,92 @@
+<a class="back-link" [routerLink]="isReviewer() ? '/review' : '/history'"><span class="back-arrow" aria-hidden="true">←</span> {{ (isReviewer() ? 'detail.backToQueue' : 'detail.backToHistory') | t }}</a>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+@if (submission(); as item) {
+  <section class="content-heading">
+    <div>
+      <span class="eyebrow">{{ 'detail.eyebrow' | t: { id: item.id } }} · {{ item.crop_name | name }}</span>
+      <h1>{{ (item.verified_label ?? item.diagnosis?.predicted_class | name) || ('detail.awaitingDiagnosis' | t) }}</h1>
+      <p>{{ 'detail.sentBy' | t: { name: item.farmer_name, date: (item.submitted_at | date: 'medium') ?? '' } }}</p>
+    </div>
+    <app-status-badge [status]="item.status" />
+  </section>
+
+  <ol class="status-steps" [attr.aria-label]="'detail.progress' | t">
+    @for (step of steps; track step.status; let index = $index) {
+      <li [class.done]="index <= stepIndex()" [class.current]="index === stepIndex()">{{ step.label }}</li>
+    }
+  </ol>
+
+  <div class="verification-columns">
+    <section class="panel">
+      <img class="detail-image" [src]="item.image" [alt]="'common.leafPhotoFor' | t: { id: item.id }" />
+      <dl class="account-details">
+        <div><dt>{{ 'common.crop' | t }}</dt><dd>{{ item.crop_name | name }}</dd></div>
+        <div><dt>{{ 'common.region' | t }}</dt><dd>{{ item.region_name ?? ('request.notSpecified' | t) }}</dd></div>
+        <div>
+          <dt>{{ 'detail.location' | t }}</dt>
+          <dd>
+            @if (item.latitude && item.longitude) {
+              <a [href]="mapUrl(item)" target="_blank" rel="noopener noreferrer">{{ item.latitude }}, {{ item.longitude }} ↗</a>
+            } @else { {{ 'detail.notShared' | t }} }
+          </dd>
+        </div>
+        @if (item.closed_at) { <div><dt>{{ 'status.closed' | t }}</dt><dd>{{ item.closed_at | date: 'medium' }}</dd></div> }
+      </dl>
+      @if (item.description) {
+        <h3>{{ 'detail.farmerNotes' | t }}</h3>
+        <p class="diagnosis-description">{{ item.description }}</p>
+      }
+    </section>
+
+    <section class="panel">
+      <app-diagnosis-summary [submission]="item" />
+
+      @if (isReviewer()) {
+        @switch (item.status) {
+          @case ('submitted') {
+            @if (!awaitingModel(item)) {
+              <div class="review-controls">
+                <p class="pending-note">{{ 'detail.modelFailed' | t }}</p>
+                <button class="secondary-button" type="button" [disabled]="isBusy()" (click)="rerun(item)">
+                  {{ (isBusy() ? 'detail.running' : 'detail.rerun') | t }}
+                </button>
+              </div>
+            }
+          }
+          @case ('diagnosed') {
+            <form class="review-controls" [formGroup]="review" (ngSubmit)="submitReview(item)">
+              <label class="field">
+                <span>{{ 'detail.verifiedDiagnosis' | t }}</span>
+                <select formControlName="corrected_class">
+                  @for (disease of diseases(); track disease.id) {
+                    <option [ngValue]="disease.id">{{ disease.name | name }}@if (disease.name === item.diagnosis?.predicted_class) { {{ 'detail.modelsPrediction' | t }} }</option>
+                  }
+                </select>
+              </label>
+              <label class="field">
+                <span>{{ 'detail.notes' | t }}</span>
+                <textarea formControlName="notes" rows="3" maxlength="5000" [placeholder]="'detail.notesPlaceholder' | t"></textarea>
+              </label>
+              <div class="review-actions">
+                <button class="primary-button" type="submit" [disabled]="isBusy() || review.invalid">
+                  {{ (isBusy() ? 'common.saving' : confirmsPrediction(item) ? 'detail.confirm' : 'detail.saveCorrection') | t }}
+                </button>
+              </div>
+            </form>
+          }
+          @case ('reviewed') {
+            <div class="review-controls">
+              <p class="pending-note">{{ 'detail.closeNote' | t }}</p>
+              <button class="primary-button" type="button" [disabled]="isBusy()" (click)="close(item)">
+                {{ (isBusy() ? 'detail.closing' : 'detail.close') | t }}
+              </button>
+            </div>
+          }
+        }
+      }
+    </section>
+  </div>
+} @else if (!error()) {
+  <p class="empty-state">{{ 'detail.loading' | t }}</p>
+}

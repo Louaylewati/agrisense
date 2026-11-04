@@ -1,0 +1,30 @@
+\begin{tikzpicture}
+% API layer
+\umlclass{RV}{(0,0)}{RegistrationView}{}{post(username, email,\\\hspace*{1em}password, role)}
+\umlclass{LV}{(3.9,0)}{LoginView}{}{post(identifier, password)}
+\umlclass{OV}{(7.8,0)}{LogoutView}{}{post()}
+\umlclass[4.2cm]{SV}{(12.8,0)}{SubmissionListCreateView}{}{get\_queryset()\\create(request)}
+\umlclass[3.8cm]{SS}{(12.8,-3.6)}{SubmissionSerializer}{MAX\_IMAGE\_BYTES = 5 MB}{validate\_image(image)\\validate(attrs)}
+% Domain
+\umlclass[3.8cm]{U}{(3.9,-3.8)}{User}{username : string\\email : string\\role : farmer $|$ agronomist\\\hspace*{1em}$|$ admin}{save()}
+\umlclass[3.8cm]{S}{(8.4,-8.2)}{Submission}{image : file\\latitude : decimal\\longitude : decimal\\status : string\\submitted\_at : datetime}{advance\_to(status)}
+\umlclass[3.6cm]{D}{(13.2,-8.2)}{Diagnosis}{predicted\_class : string\\confidence : float\\model\_version : string}{}
+\umlclass{DI}{(-1.8,-13)}{Disease}{name : string\\advice : text}{}
+\umlclass{C}{(3.9,-13)}{Crop}{name : string\\category : string}{}
+\umlclass{RG}{(8.4,-13)}{Region}{name : string\\country : string}{}
+\umlclass[3.6cm]{CO}{(13.2,-13)}{Correction}{notes : text\\created\_at : datetime}{}
+
+\draw[dep] (RV) -- node[left, pos=0.4]{\guillemotleft create\guillemotright} (U);
+\draw[dep] (LV) -- node[right]{authenticate} (U);
+\draw[dep] (OV) -- (U);
+\draw[dep] (SV) -- (SS);
+\draw[dep] (SS) -- node[right]{\guillemotleft create\guillemotright} (S);
+\draw[link] (U) -- node[pos=0.1, above right, mult]{1} node[pos=0.88, above right, mult]{0..*}
+                   node[midway, below left, mult]{farmer} (S);
+\draw[link] (S) -- node[pos=0.12, above, mult]{1} node[pos=0.85, above, mult]{0..1} (D);
+\draw[link] (D) -- node[pos=0.12, right, mult]{1} node[pos=0.85, right, mult]{0..1} (CO);
+\draw[link] (RG) -- node[pos=0.15, right, mult]{0..1} node[pos=0.85, right, mult]{0..*} (S);
+\draw[link] (C) -- node[pos=0.12, above left, mult]{1} node[pos=0.88, above left, mult]{0..*} (S);
+\draw[link] (DI) -- node[pos=0.15, above, mult]{0..*} node[pos=0.85, above, mult]{0..*} (C);
+\draw[link] (U.west) -- ++(-6.0,0) |- node[pos=0.75, below, mult]{agronomist} (13.2,-15.2) -- (CO.south);
+\end{tikzpicture}

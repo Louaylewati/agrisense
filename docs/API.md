@@ -1,0 +1,137 @@
+# AgriSense API contract
+
+Base URL in development: `http://localhost:8000/api` (the Angular dev server proxies `/api` and
+`/media` on port 4200 to the same place). The machine-readable OpenAPI schema is at
+`GET /api/schema/`.
+
+All bodies are JSON unless noted. Lists are paginated 20 per page as
+`{count, next, previous, results}` and accept `?page=N`. Errors come back as
+`{"detail": "..."}` or `{"<field>": ["..."]}`.
+
+## Authentication (all clients, including Flutter)
+
+Auth uses **httpOnly cookies**, not bearer tokens:
+
+1. `GET /auth/csrf/` sets the `csrftoken` cookie.
+2. `POST /auth/login/` with `{identifier, password}` (`identifier` is username or email) sets the
+   `access` (10 minutes) and `refresh` (1 day, rotating) cookies and returns the user.
+3. On every `POST`/`PATCH`, send header `X-CSRFToken: <value of the csrftoken cookie>`.
+4. When a call returns `401`, `POST /auth/refresh/` once and replay the call. If refresh also
+   returns `401`, send the user to sign in. Refresh tokens are single use, so don't run two
+   refreshes in parallel.
+
+A Flutter client needs a persistent cookie jar (for example `dio` with `dio_cookie_manager` and
+`cookie_jar`) and an interceptor that copies `csrftoken` into the `X-CSRFToken` header.
+
+| Method | Path | Body | Notes |
+| --- | --- | --- | --- |
+| GET | `/auth/csrf/` | | Sets `csrftoken` |
+| POST | `/auth/register/` | `{username, email, first_name, role: "farmer"\|"agronomist", password}` | Password at least 12 characters; signs the user in |
+| POST | `/auth/login/` | `{identifier, password}` | `401` bad credentials, `429` after 5 failures (1 hour lock) |
+| GET | `/auth/me/` | | Current user |
+| POST | `/auth/refresh/` | `{}` | Rotates cookies, returns user |
+| POST | `/auth/logout/` | `{}` | `204`, clears cookies |
+
+User object: `{id, username, email, first_name, role: "farmer"|"agronomist"|"admin"}`.
+
+## Reference data (any signed-in user; admins can POST)
+
+Unpaginated arrays.
+
+| Path | Item |
+| --- | --- |
+| `GET /crops/` | `{id, name, category}` |
+| `GET /regions/` | `{id, name, country}` |
+| `GET /diseases/` | `{id, name, advice, crops: [crop ids]}`. The names match the model's classes: `Healthy`, `Powdery`, `Rust` |
+
+## Submissions
+
+Status only moves forward, one step at a time:
+`submitted → diagnosed → reviewed → closed`.
+
+### Farmer: submit a photo
+
+`POST /submissions/` as **multipart/form-data**:
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `image` | yes | JPEG, PNG or WebP, at most 5 MB |
+| `crop` | yes | Crop id |
+| `region` | no | Region id |
+| `latitude`, `longitude` | no | Send both or neither; up to 6 decimal places |
+| `description` | no | At most 5000 characters |
+
+The response is `201` as soon as the photo is saved, with status `submitted` and no
+`diagnosis`: the model runs in a background worker. Poll `GET /submissions/{id}/` (every 2 s
+works well) until one of these happens:
+
+- status `diagnosed` with a `diagnosis` object: the model ran.
+- status still `submitted` but `prediction_error` set: the model was unavailable. The worker
+  retries on its own (5 attempts, backing off from 2 to 8 minutes) and clears the error when it
+  succeeds; an agronomist can also re-run it from the dashboard.
+
+### Reading submissions
+
+- `GET /submissions/` lists them. Farmers only ever see their own.
+- `GET /submissions/{id}/` returns one. A farmer gets `404` for anyone else's.
+- Filters: `status`, `crop`, `region`, `farmer`, `predicted_class`,
+  `submitted_after=YYYY-MM-DD`, `submitted_before=YYYY-MM-DD`, `min_confidence`,
+  `max_confidence`, `search`, `ordering` (`submitted_at`, `-submitted_at`,
+  `diagnosis__confidence`, …).
+
+Submission object:
+
+```json
+{
+  "id": 1, "farmer": 4, "farmer_name": "Amina", "crop": 1, "crop_name": "Bean",
+  "region": 1, "region_name": "Nabeul, Tunisia",
+  "image": "http://localhost:8000/media/submissions/2026/10/leaf.png",
+  "description": "brown spots", "latitude": "36.456100", "longitude": "10.737600",
+  "status": "reviewed", "prediction_error": "",
+  "diagnosis": {
+    "id": 1, "predicted_class": "Rust", "disease": 3, "confidence": 0.91,
+    "scores": {"Healthy": 0.03, "Powdery": 0.06, "Rust": 0.91},
+    "advice": "Rust: remove and destroy infected leaves…",
+    "model_version": "best_model-20261011-7b3b5f9e", "inference_ms": 74.3,
+    "created_at": "…",
+    "correction": {
+      "id": 1, "corrected_class": 2, "corrected_class_name": "Powdery",
+      "confirms_prediction": false, "notes": "White coating, not rust.",
+      "agronomist": 2, "agronomist_name": "Dr Ben Ali", "created_at": "…"
+    }
+  },
+  "verified_label": "Powdery",
+  "submitted_at": "…", "updated_at": "…", "closed_at": null
+}
+```
+
+`diagnosis` is `null` until the model has run. `correction` and `verified_label` are `null`
+until an agronomist has reviewed it. Show the farmer `verified_label` when it is present, and
+otherwise `diagnosis.predicted_class`.
+
+### Agronomist and admin actions
+
+| Method | Path | Body | Allowed when |
+| --- | --- | --- | --- |
+| POST | `/submissions/{id}/prediction/` | `{}` | status `submitted`; `503` if the model is still down |
+| POST | `/submissions/{id}/review/` | `{corrected_class: disease id, notes?}` | status `diagnosed`; send the predicted disease's id to confirm |
+| POST | `/submissions/{id}/close/` | `{}` | status `reviewed` |
+| GET | `/stats/` | | Same filters as the list; counts, 30-day trend, model agreement |
+| GET | `/map/` | | Same filters as the list; located submissions as `{points, total, truncated}` (2000 most recent). Each point: `id, latitude, longitude, status, label` (verified label, else prediction, else `null`), `verified, confidence, crop_name, region_name, submitted_at` |
+| GET | `/model-performance/` | | Same filters; over reviewed cases: `accuracy, macro_f1, classes, matrix` (rows verified, columns predicted), `per_class` precision/recall/F1, agreement `by_model_version`, `by_confidence` band and `weekly` |
+| GET | `/training-set/` | | CSV of closed cases with verified labels, for retraining |
+
+## Admin only
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/users/` | Filters `role`, `is_active`, `search` |
+| PATCH | `/users/{id}/` | `{role?, is_active?}`; admins cannot demote or deactivate themselves |
+| GET | `/audit-log/` | Changes to submissions, diagnoses and corrections; filter `content_type__model`, `search` |
+
+## Inference contract (ML side)
+
+The backend calls `predict(image_bytes)` from `apps/ml/predict_api.py` and expects at least
+`{predicted_class, confidence, model_version}`, plus optionally `scores` and `inference_ms`.
+`predicted_class` should match a `Disease.name`, so that advice text and corrections line up.
+The trained checkpoint must be at `apps/ml/artifacts/best_model.pt`.

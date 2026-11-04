@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\umlclass{CA}{(0,0)}{CaptureScreen}{}{send()}
+\umlclass{QS}{(7.8,0)}{OfflineQueueScreen}{}{retry(item)\\remove(item)}
+\umlclass[3.6cm]{SR}{(0,-3.8)}{SubmissionRepository}{}{submit(draft)\\upload(item) : Submission}
+\umlclass[3.6cm]{OQ}{(7.8,-3.8)}{OfflineQueue}{}{enqueue(draft)\\pending() : List\\markSent(item)\\markFailed(item, error)}
+\umlclass{LD}{(12.2,-3.8)}{LocalDatabase}{file : sqlite}{insert(row)\\update(row)\\query(table)}
+\umlclass{AC}{(0,-8.4)}{ApiClient}{}{postMultipart(path, fields)}
+\umlclass[3.6cm]{SY}{(3.95,-8.4)}{SyncService}{running : boolean}{start()\\syncAll()\\scheduleRetry(item)}
+\umlclass[3.8cm]{PS}{(8.6,-8.8)}{PendingSubmission}{localId : string\\imagePath : string\\cropId, regionId : int\\latitude, longitude : double\\createdAt : DateTime\\attempts : int\\state : pending $|$ sending\\\hspace*{1em}$|$ failed}{}
+\umlclass{CM}{(3.95,-12.4)}{ConnectivityMonitor}{}{onStatusChanged() :\\\hspace*{1em}Stream$<$bool$>$}
+
+\draw[dep] (CA) -- (SR);
+\draw[dep] (QS) -- (OQ);
+\draw[dep] (SR) -- node[above]{enqueue when offline} (OQ);
+\draw[dep] (SR) -- (AC);
+\draw[dep] (OQ) -- (LD);
+\draw[compose] (OQ) -- node[pos=0.2, right, mult]{1} node[pos=0.85, right, mult]{0..*} (PS);
+\draw[dep] (SY) -- node[above, sloped]{upload(item)} (SR);
+\draw[dep] (SY) -- node[above, sloped]{pending()} (OQ);
+\draw[dep] (SY) -- node[right]{listens} (CM);
+\end{tikzpicture}

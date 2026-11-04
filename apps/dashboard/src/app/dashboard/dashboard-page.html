@@ -1,0 +1,90 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'dashboard.eyebrow' | t }}</span>
+    <h1>{{ 'nav.dashboard' | t }}</h1>
+    <p>{{ 'dashboard.intro' | t }}</p>
+  </div>
+  <div class="heading-actions">
+    <button class="secondary-button" type="button" (click)="exportTrainingSet()" [disabled]="isExporting()">
+      {{ (isExporting() ? 'dashboard.preparing' : 'dashboard.export') | t }}
+    </button>
+    <a class="primary-button link-button" routerLink="/review">{{ 'dashboard.openQueue' | t }} <span class="forward-arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="load()">
+  <label class="field">
+    <span>{{ 'common.from' | t }}</span>
+    <input type="date" formControlName="submitted_after" />
+  </label>
+  <label class="field">
+    <span>{{ 'common.to' | t }}</span>
+    <input type="date" formControlName="submitted_before" />
+  </label>
+  <label class="field">
+    <span>{{ 'common.crop' | t }}</span>
+    <select formControlName="crop">
+      <option [ngValue]="null">{{ 'common.allCrops' | t }}</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name | name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'common.region' | t }}</span>
+    <select formControlName="region">
+      <option [ngValue]="null">{{ 'common.allRegions' | t }}</option>
+      @for (region of regions(); track region.id) { <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option> }
+    </select>
+  </label>
+  <button class="primary-button" type="submit" [disabled]="isLoading()">{{ 'common.apply' | t }}</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+
+@if (stats(); as data) {
+  <div class="metrics-grid">
+    <article class="metric-card"><span>{{ 'dashboard.submissions' | t }}</span><strong>{{ data.total | number }}</strong></article>
+    <article class="metric-card">
+      <span>{{ 'status.diagnosed' | t }}</span><strong>{{ data.by_status.diagnosed | number }}</strong>
+      @if (data.by_status.submitted) { <small>{{ 'dashboard.needModel' | t: { count: data.by_status.submitted } }}</small> }
+    </article>
+    <article class="metric-card">
+      <span>{{ 'dashboard.agreement' | t }}</span>
+      <strong>{{ data.model_agreement === null ? '—' : (data.model_agreement | percent: '1.0-0') }}</strong>
+      <small>{{ 'dashboard.acrossReviewed' | t: { count: data.reviewed } }}</small>
+    </article>
+    <article class="metric-card">
+      <span>{{ 'dashboard.avgConfidence' | t }}</span>
+      <strong>{{ data.average_confidence === null ? '—' : (data.average_confidence | percent: '1.0-0') }}</strong>
+    </article>
+  </div>
+
+  <div class="chart-grid">
+    <section class="panel chart-panel wide">
+      <div class="section-heading"><div><span class="eyebrow">{{ 'dashboard.trend' | t }}</span><h2>{{ 'dashboard.perDay' | t }}</h2></div></div>
+      <div class="chart-box"><canvas baseChart type="line" [data]="trendChart()" [options]="lineOptions"></canvas></div>
+    </section>
+    <section class="panel chart-panel">
+      <div class="section-heading"><div><span class="eyebrow">{{ 'dashboard.diagnoses' | t }}</span><h2>{{ 'dashboard.byLabel' | t }}</h2></div></div>
+      @if (data.by_label.length) {
+        <div class="chart-box"><canvas baseChart type="bar" [data]="labelChart()" [options]="barOptions"></canvas></div>
+      } @else { <p class="empty-state">{{ 'dashboard.noDiagnoses' | t }}</p> }
+    </section>
+    <section class="panel chart-panel">
+      <div class="section-heading"><div><span class="eyebrow">{{ 'dashboard.crops' | t }}</span><h2>{{ 'dashboard.byCrop' | t }}</h2></div></div>
+      @if (data.by_crop.length) {
+        <div class="chart-box"><canvas baseChart type="bar" [data]="cropChart()" [options]="barOptions"></canvas></div>
+      } @else { <p class="empty-state">{{ 'dashboard.noSubmissions' | t }}</p> }
+    </section>
+  </div>
+
+  <section class="panel status-strip">
+    @for (status of statuses; track status.value) {
+      <a routerLink="/review" [queryParams]="{ status: status.value }">
+        <app-status-badge [status]="status.value" />
+        <strong>{{ data.by_status[status.value] }}</strong>
+      </a>
+    }
+  </section>
+} @else if (isLoading()) {
+  <p class="empty-state">{{ 'dashboard.loading' | t }}</p>
+}

@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\umlclass[4.4cm]{User}{(-6.7,0)}{User}
+  {username : string\\email : string\\role : farmer $|$ agronomist $|$ admin\\is\_active : boolean}
+  {save()}
+\umlclass[4.2cm]{Submission}{(0,0)}{Submission}
+  {image : file\\description : text\\latitude : decimal\\longitude : decimal\\status : submitted $|$ diagnosed\\\hspace*{1.2em}$|$ reviewed $|$ closed\\prediction\_error : string\\submitted\_at : datetime\\closed\_at : datetime}
+  {advance\_to(status)}
+\umlclass[4cm]{Diagnosis}{(6.5,0)}{Diagnosis}
+  {predicted\_class : string\\confidence : float [0..1]\\scores : json\\advice : text\\model\_version : string\\inference\_ms : float\\created\_at : datetime}
+  {}
+\umlclass[3.4cm]{Region}{(0,5.2)}{Region}{name : string\\country : string}{}
+\umlclass[3.4cm]{Crop}{(-6.5,-6)}{Crop}{name : string\\category : string}{}
+\umlclass[3.4cm]{Disease}{(0,-6)}{Disease}{name : string\\advice : text}{}
+\umlclass[4cm]{Correction}{(6.5,-6)}{Correction}{notes : text\\created\_at : datetime}{confirms\_prediction() : boolean}
+
+\draw[link] (User) -- node[pos=0.1, above, mult]{1} node[pos=0.88, above, mult]{0..*}
+                      node[midway, below, mult]{farmer} (Submission);
+\draw[link] (Submission) -- node[pos=0.12, above, mult]{1} node[pos=0.88, above, mult]{0..1} (Diagnosis);
+\draw[link] (Diagnosis) -- node[pos=0.12, right, mult]{1} node[pos=0.85, right, mult]{0..1} (Correction);
+\draw[link] (Region) -- node[pos=0.15, right, mult]{0..1} node[pos=0.85, right, mult]{0..*} (Submission);
+\draw[link] (Crop) -- node[pos=0.12, above left, mult]{1} node[pos=0.88, above left, mult]{0..*} (Submission);
+\draw[link] (Crop) -- node[pos=0.12, above, mult]{0..*} node[pos=0.88, above, mult]{0..*}
+                      node[midway, below, mult]{affected by} (Disease);
+\draw[link] (Disease) -- node[pos=0.15, above right, mult]{0..1} node[pos=0.85, below right, mult]{0..*}
+                         node[midway, above left, mult]{matched} (Diagnosis);
+\draw[link] (Disease) -- node[pos=0.12, above, mult]{1} node[pos=0.88, above, mult]{0..*}
+                         node[midway, below, mult]{corrected class} (Correction);
+\draw[link] (User.west) -- ++(-0.6,0) |- node[pos=0.75, below, mult]{agronomist} (6.5,-8.6) -- (Correction.south);
+\node[mult, above left] at (User.west) {1};
+\node[mult, right] at ([yshift=-0.35cm]Correction.south) {0..*};
+\end{tikzpicture}

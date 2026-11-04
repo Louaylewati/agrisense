@@ -1,0 +1,41 @@
+\begin{tikzpicture}
+% Views
+\umlclass[4.1cm]{PV}{(0,0)}{SubmissionPredictionView}{permission: IsAgronomist}{post(pk)}
+\umlclass[4.1cm]{RV}{(4.6,0)}{SubmissionReviewView}{permission: IsAgronomist}{post(pk)}
+\umlclass[4.1cm]{CV}{(9.2,0)}{SubmissionCloseView}{permission: IsAgronomist}{post(pk)}
+\node[umlclass=3.4cm, rectangle split parts=1] (ST) at (14.0,0.7) {\centering StatsView};
+\node[umlclass=3.4cm, rectangle split parts=1] (MV) at (17.6,0.7) {\centering MapView};
+\node[umlclass=3.4cm, rectangle split parts=1] (MP) at (14.0,-0.7) {\centering ModelPerformanceView};
+\node[umlclass=3.4cm, rectangle split parts=1] (TE) at (17.6,-0.7) {\centering TrainingSetExportView};
+\node[pkg, fit=(ST)(MV)(MP)(TE), label={[anchor=south west, font=\scriptsize\bfseries]north west:analytics (permission: IsAgronomist)}] (AN) {};
+% Domain and prediction
+\umlclass[4.1cm]{T}{(0,-4.8)}{\stereo{module}tasks}{}{predict\_submission(id, attempt)\\apply\_prediction(submission)\\record\_prediction\_error(s, e)}
+\umlclass[4.1cm]{CO}{(4.6,-4.8)}{Correction}{agronomist : User\\corrected\_class : Disease\\notes : text}{}
+\umlclass[4.1cm]{S}{(9.2,-4.8)}{Submission}{status : string\\prediction\_error : string}{advance\_to(status)}
+\umlclass[4.1cm]{I}{(0,-9.4)}{\stereo{module}inference}{}{predict\_leaf\_image(bytes) : dict}
+\umlclass[4.1cm]{D}{(4.6,-9.4)}{Diagnosis}{predicted\_class : string\\confidence : float\\scores : json\\model\_version : string}{}
+\umlclass[4.1cm]{IU}{(0,-13.4)}{\stereo{exception}InferenceUnavailable}{}{}
+\umlclass[3.6cm]{PA}{(4.6,-13.4)}{\stereo{facade}predict\_api}{}{predict(image) : dict}
+\umlclass[3.8cm]{LC}{(9.6,-13.4)}{LeafClassifier}{backbone : EfficientNet-B0\\num\_classes = 3}{forward(x)}
+% Administration
+\umlclass[3.4cm]{UV}{(14.0,-4.8)}{UserListView}{permission: IsAdmin}{get(), patch()}
+\umlclass[3.4cm]{AV}{(17.6,-4.8)}{AuditLogView}{permission: IsAdmin}{get\_queryset()}
+\umlclass[3.4cm]{U}{(14.0,-9.4)}{User}{role : string\\is\_active : boolean}{}
+\umlclass[3.4cm]{LE}{(17.6,-9.4)}{\stereo{django-auditlog}LogEntry}{actor : User\\action : string\\changes : json\\timestamp : datetime}{}
+
+\draw[dep] (PV) -- node[right]{apply\_prediction} (T);
+\draw[dep] (RV) -- node[right]{\guillemotleft create\guillemotright} (CO);
+\draw[dep] (RV.south east) -- node[above, sloped, pos=0.45]{advance\_to(reviewed)} (S.north west);
+\draw[dep] (CV) -- node[right]{advance\_to(closed)} (S);
+\draw[dep] (AN.south west) -- node[above, sloped, pos=0.3]{reads} (S.north east);
+\draw[dep] (T) -- (I);
+\draw[dep] (T) -- node[above, sloped]{\guillemotleft create\guillemotright} (D);
+\draw[dep] (I) -- node[left]{raises} (IU);
+\draw[dep] (I) -- (PA);
+\draw[dep] (PA) -- node[above]{loads} (LC);
+\draw[link] (S) -- node[pos=0.12, above right, mult]{1} node[pos=0.85, above right, mult]{0..1} (D);
+\draw[link] (D) -- node[pos=0.15, right, mult]{1} node[pos=0.8, right, mult]{0..1} (CO);
+\draw[dep] (UV) -- (U);
+\draw[dep] (AV) -- (LE);
+\draw[dep] (LE) -- node[below]{actor} (U);
+\end{tikzpicture}

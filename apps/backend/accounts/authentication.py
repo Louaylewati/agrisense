@@ -1,3 +1,4 @@
+from auditlog.context import auditlog_value
 from rest_framework import exceptions
 from rest_framework.authentication import CSRFCheck
 from rest_framework_simplejwt.authentication import JWTAuthentication
@@ -14,4 +15,15 @@ class CookieJWTAuthentication(JWTAuthentication):
         reason = check.process_view(request, None, (), {})
         if reason:
             raise exceptions.PermissionDenied(f"CSRF Failed: {reason}")
-        return self.get_user(token), token
+        user = self.get_user(token)
+        record_audit_actor(user)
+        return user, token
+
+
+def record_audit_actor(user):
+    """AuditlogMiddleware captures request.user before DRF has read the JWT cookie,
+    so hand it the authenticated user here; it is read when each log entry is saved."""
+    try:
+        auditlog_value.get()["actor"] = user
+    except LookupError:
+        pass

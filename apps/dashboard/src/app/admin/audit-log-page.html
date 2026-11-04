@@ -1,0 +1,55 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'admin.eyebrow' | t }}</span>
+    <h1>{{ 'nav.auditLog' | t }}</h1>
+    <p>{{ 'audit.intro' | t }}</p>
+  </div>
+</section>
+
+<form class="filter-bar panel" (ngSubmit)="goTo(1)">
+  <label class="field">
+    <span>{{ 'audit.recordType' | t }}</span>
+    <select name="model" [value]="model()" (change)="model.set($any($event.target).value); goTo(1)">
+      <option value="">{{ 'common.all' | t }}</option>
+      <option value="submission">{{ 'audit.submissions' | t }}</option>
+      <option value="diagnosis">{{ 'audit.diagnoses' | t }}</option>
+      <option value="correction">{{ 'audit.corrections' | t }}</option>
+    </select>
+  </label>
+  <label class="field grow">
+    <span>{{ 'common.search' | t }}</span>
+    <input type="search" name="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="'audit.searchPlaceholder' | t" />
+  </label>
+  <button class="primary-button" type="submit">{{ 'common.search' | t }}</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+<section class="panel admin-table-panel">
+  @if (isLoading()) {
+    <p class="empty-state">{{ 'audit.loading' | t }}</p>
+  } @else if (!page().results.length) {
+    <p class="empty-state">{{ 'audit.empty' | t }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>{{ 'audit.when' | t }}</th><th>{{ 'audit.who' | t }}</th><th>{{ 'audit.action' | t }}</th><th>{{ 'audit.record' | t }}</th><th>{{ 'audit.changes' | t }}</th></tr></thead>
+        <tbody>
+          @for (entry of page().results; track entry.id) {
+            <tr>
+              <td>{{ entry.timestamp | date: 'medium' }}</td>
+              <td>{{ entry.actor ?? ('audit.system' | t) }}</td>
+              <td><span class="audit-action" [class]="'audit-action ' + entry.action">{{ actionLabels[entry.action] }}</span></td>
+              <td>{{ modelLabels[entry.model] ?? entry.model }} #{{ entry.object_pk }}<br /><small>{{ entry.object_repr }}</small></td>
+              <td class="changes-cell">
+                @for (change of changeList(entry); track change.field) {
+                  <div><strong>{{ change.field }}</strong>: <bdi>{{ change.from }}</bdi> <span class="forward-arrow" aria-hidden="true">→</span> <bdi>{{ change.to }}</bdi></div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="pageNumber()" [count]="page().count" (pageChange)="goTo($event)" />
+  }
+</section>

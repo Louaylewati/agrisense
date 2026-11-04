@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django_filters",
     "auditlog",
     "drf_spectacular",
+    "django_tasks_db",
     # local
     "accounts",
     "core",
@@ -63,13 +64,38 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# ---- Database (SQLite for now, switch to PostgreSQL later) ----
-DATABASES = {
+# ---- Database: PostgreSQL when POSTGRES_DB is set (Docker, CI), SQLite otherwise ----
+if config("POSTGRES_DB", default=""):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": config("POSTGRES_DB"),
+            "USER": config("POSTGRES_USER", default="agrisense"),
+            "PASSWORD": config("POSTGRES_PASSWORD", default=""),
+            "HOST": config("POSTGRES_HOST", default="localhost"),
+            "PORT": config("POSTGRES_PORT", default="5432"),
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
+        }
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            # The task worker and the web server write at the same time.
+            "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"},
+        }
+    }
+
+# ---- Background tasks (model predictions run in `manage.py db_worker`) ----
+TASKS = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "BACKEND": config("TASKS_BACKEND", default="django_tasks_db.DatabaseBackend"),
     }
 }
+PREDICTION_MAX_ATTEMPTS = 5
+PREDICTION_RETRY_DELAY = timedelta(minutes=2)
 
 # ---- Auth ----
 AUTH_USER_MODEL = "accounts.User"
@@ -136,7 +162,7 @@ AXES_COOLOFF_TIME = timedelta(hours=1)
 AXES_RESET_ON_SUCCESS = True
 
 # ---- CORS / CSRF ----
-FRONTEND_ORIGIN = "http://localhost:4200"
+FRONTEND_ORIGIN = config("FRONTEND_ORIGIN", default="http://localhost:4200")
 CORS_ALLOWED_ORIGINS = [FRONTEND_ORIGIN]
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
@@ -152,7 +178,10 @@ SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 CONTENT_SECURITY_POLICY = {"DIRECTIVES": {"default-src": ["'self'"]}}
 
-if not DEBUG:
+# HTTPS-only settings follow DEBUG unless USE_HTTPS says otherwise (the local Docker stack
+# runs DEBUG off over plain http://localhost).
+USE_HTTPS = config("USE_HTTPS", default=not DEBUG, cast=bool)
+if USE_HTTPS:
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True

@@ -1,0 +1,105 @@
+\chapter{Sprint 4: Offline Mode and Quality Verification}
+
+\section{Introduction}
+The fourth sprint (25 November -- 8 December 2026) makes the mobile application usable in fields without network coverage and measures the product against the quality requirements of Table~\ref{tab:iso25010}. The functionalities included in this sprint are:
+\begin{itemize}
+    \item The offline submission queue and its synchronization
+    \item Reliability tests of the queue
+    \item Load, security and compatibility checks
+\end{itemize}
+
+\section{Sprint 4 Backlog}
+\begin{center}
+\small
+\begin{longtable}{|p{4.6cm}|p{10cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endhead
+US21 -- As a farmer, my submissions are queued offline &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Store pending submissions (photo and metadata) on the phone
+    \item Detect the return of the network and send the queue in order
+    \item Retry failed uploads and never delete a submission before the API has accepted it
+    \item \todo{complete the tasks}
+\end{itemize} \\
+\hline
+TS3 -- Reliability tests &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Scenarios: network lost during upload, application closed with a full queue, duplicate sending
+\end{itemize} \\
+\hline
+TS4 -- Load test &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Write a Locust scenario (login, list, submit, statistics) with 20 simultaneous users
+\end{itemize} \\
+\hline
+TS5 -- Security and static analysis &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Run an OWASP ZAP scan against the Compose stack and fix the findings
+    \item Run SonarQube on the backend and the dashboard
+\end{itemize} \\
+\hline
+TS6 -- Compatibility &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Check every dashboard page in at least two browsers
+\end{itemize} \\
+\hline
+\caption{Sprint 4 backlog}
+\label{tab:sprint4_backlog}
+\end{longtable}
+\end{center}
+
+\umlfig{Sprint4_UseCase}{Sprint 4 use case diagram}{fig:sprint4_usecase}
+
+\section{Conception}
+
+\subsection{Class Diagram}
+When the phone has no network, \texttt{SubmissionRepository} stores the draft in the \texttt{OfflineQueue} instead of calling the API (Figure~\ref{fig:sprint4_class}). Each queued item is a \texttt{PendingSubmission} saved in a local SQLite database, with the path of the photo, the metadata, the number of attempts and its state. The \texttt{SyncService} listens to the \texttt{ConnectivityMonitor}; when the network returns, it uploads the pending items in order and removes an item only after the API has accepted it.
+
+\umlfig{Sprint4_Class}{Sprint 4 class diagram}{fig:sprint4_class}
+
+\subsection{State Diagram of a Queued Submission}
+A queued submission is \textit{Pending} until the network returns, then \textit{Sending}. It leaves the queue only when the API has accepted it; any error moves it to \textit{Failed}, from which it is sent again after a delay or when the farmer taps \textit{Retry} (Figure~\ref{fig:sprint4_state}).
+
+\umlfig{Sprint4_PendingSubmission_State}{State diagram of a queued submission}{fig:sprint4_state}
+
+\subsection{Synchronization Sequence}
+When the connectivity monitor reports that the phone is online, the synchronization service reads the queue and uploads the items one by one, oldest first (Figure~\ref{fig:sprint4_sync}).
+
+\umlfig{Sprint4_Sync_Sequence}{Synchronization sequence diagram}{fig:sprint4_sync}
+
+\section{Realization and Results}
+
+\subsection{Offline Mode}
+\screenshot[0.4]{mobile_offline_queue.png}{Mobile application: offline queue}
+
+\subsection{Quality Results}
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|p{3.3cm}|p{5.2cm}|p{5.7cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Characteristic} & \textbf{Requirement} & \textbf{Measured result} \\
+\hline
+Functional suitability & Every feature in scope works & \todo{tests passed} \\ \hline
+Performance efficiency & Under 500 ms with 20 users & \todo{Locust results} \\ \hline
+Compatibility & Two or more browsers & \todo{browsers checked} \\ \hline
+Reliability & No submission lost offline & \todo{scenarios passed} \\ \hline
+Security & No known OWASP Top 10 flaw & \todo{ZAP, Bandit, pip-audit, npm audit} \\ \hline
+Maintainability & Coverage of 80\% or more & \todo{coverage, SonarQube} \\ \hline
+\end{tabular}
+\caption{Quality verification results}
+\label{tab:quality_results}
+\end{table}
+
+\section{Sprint Review}
+\todo{demonstration, feedback and problems solved}
+
+\section{Conclusion}
+Sprint 4 made the mobile application reliable without network and measured the product against its quality requirements. In the next chapter, we focus on the last sprint, dedicated to validation with real users and delivery.

@@ -1,0 +1,66 @@
+\chapter*{Appendix A: Key Product Concepts}
+\addcontentsline{toc}{chapter}{Appendix A: Key Product Concepts}
+\markboth{Appendix A}{Appendix A}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|p{3.5cm}|p{11cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Concept} & \textbf{Definition} \\
+\hline
+Submission & A leaf photo sent by a farmer, with the crop, the region, the location and a status. \\ \hline
+Diagnosis & The prediction of the model for a submission: class, confidence, per-class scores, advice text and model version. \\ \hline
+Correction & The verified class chosen by an agronomist for a diagnosis, with notes; it confirms or corrects the prediction. \\ \hline
+Disease & A class the model can predict or an agronomist can assign, with its advice text; linked to the crops it affects. \\ \hline
+Confidence & The probability given by the model to the predicted class, between 0 and 1. \\ \hline
+Agreement rate & The share of reviewed diagnoses whose verified class equals the predicted class. \\ \hline
+Training set & The CSV export of closed cases with their verified label, used to retrain the model. \\ \hline
+Model version & The identifier of the checkpoint that produced a diagnosis. \\ \hline
+Prediction worker & The background process that runs the model on new submissions. \\ \hline
+Audit log & The record of every change to submissions, diagnoses and corrections, with its author. \\ \hline
+\end{tabular}
+\caption{Glossary of AgriSense concepts}
+\label{tab:glossary}
+\end{table}
+
+\chapter*{Appendix B: Main API Endpoints}
+\addcontentsline{toc}{chapter}{Appendix B: Main API Endpoints}
+\markboth{Appendix B}{Appendix B}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{1.6cm}|p{6.6cm}|p{2.4cm}|p{3.4cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Method} & \textbf{Route} & \textbf{Roles} & \textbf{Purpose} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{Method} & \textbf{Route} & \textbf{Roles} & \textbf{Purpose} \\
+\hline
+\endhead
+GET & \texttt{/api/auth/csrf/} & Public & Set the CSRF cookie \\ \hline
+POST & \texttt{/api/auth/register/} & Public & Create an account \\ \hline
+POST & \texttt{/api/auth/login/} & Public & Log in (sets cookies) \\ \hline
+GET & \texttt{/api/auth/me/} & All & Current user \\ \hline
+POST & \texttt{/api/auth/refresh/} & All & Rotate the tokens \\ \hline
+POST & \texttt{/api/auth/logout/} & All & Log out \\ \hline
+GET & \texttt{/api/crops/}, \texttt{/api/regions/}, \texttt{/api/diseases/} & All & Reference data \\ \hline
+GET, POST & \texttt{/api/submissions/} & All & List (own for farmers) or submit \\ \hline
+GET & \texttt{/api/submissions/\{id\}/} & All & Submission detail \\ \hline
+POST & \texttt{/api/submissions/\{id\}/prediction/} & Agronomist & Re-run the model \\ \hline
+POST & \texttt{/api/submissions/\{id\}/review/} & Agronomist & Confirm or correct \\ \hline
+POST & \texttt{/api/submissions/\{id\}/close/} & Agronomist & Close the case \\ \hline
+GET & \texttt{/api/stats/} & Agronomist & Trends \\ \hline
+GET & \texttt{/api/map/} & Agronomist & Located submissions \\ \hline
+GET & \texttt{/api/model-performance/} & Agronomist & Model against verified labels \\ \hline
+GET & \texttt{/api/training-set/} & Agronomist & CSV export \\ \hline
+GET, PATCH & \texttt{/api/users/}, \texttt{/api/users/\{id\}/} & Admin & User management \\ \hline
+GET & \texttt{/api/audit-log/} & Admin & Audit log \\ \hline
+GET & \texttt{/api/schema/} & Public & OpenAPI schema \\ \hline
+\caption{Main REST API endpoints (``Agronomist'' includes the admin)}
+\label{tab:endpoints}
+\end{longtable}
+\end{center}

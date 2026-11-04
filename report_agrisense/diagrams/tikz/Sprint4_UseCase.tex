@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+\node[uc] (S) at (5,5.6) {Send a submission};
+\node[uc] (V) at (5,4.0) {View the pending queue};
+\node[uc] (R) at (5,2.4) {Retry a failed upload};
+\node[uc] (Q) at (10.8,5.6) {Queue the submission\\on the phone};
+\node[uc] (Y) at (10.8,2.4) {Synchronize the queue};
+\node[uc] (N) at (10.8,4.0) {Detect the return\\of the network};
+\coordinate (top) at (7.9,6.5);
+\node[sysbox, fit=(S)(R)(Q)(Y)(top),
+      label={[anchor=north, font=\small\bfseries, yshift=-3pt]north:Sprint 4: Offline Mode}] {};
+\pic (F) at (0.6,3.8) {actor=Farmer};
+\pic (SY) at (15.2,3.0) {actor={Sync service}};
+\foreach \u in {S,V,R} \draw[assoc] (F-r) -- (\u.west);
+\draw[assoc] (SY-l) -- (Y.east);
+\draw[assoc] (SY-l) -- (N.east);
+\draw[incl] (Q) -- node[above]{\ext} (S);
+\draw[incl] (R) -- node[above]{\inc} (Y);
+\draw[incl] (N) -- node[right]{triggers} (Y);
+\end{tikzpicture}

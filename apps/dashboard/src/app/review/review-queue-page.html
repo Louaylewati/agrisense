@@ -1,0 +1,84 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'review.eyebrow' | t }}</span>
+    <h1>{{ 'nav.review' | t }}</h1>
+    <p>{{ 'review.intro' | t }}</p>
+  </div>
+  <button class="secondary-button" type="button" (click)="load()" [disabled]="isLoading()">{{ 'common.refresh' | t }}</button>
+</section>
+
+<form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="applyFilters()">
+  <label class="field">
+    <span>{{ 'common.status' | t }}</span>
+    <select formControlName="status">
+      <option value="">{{ 'common.all' | t }}</option>
+      @for (option of statuses; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'common.crop' | t }}</span>
+    <select formControlName="crop">
+      <option [ngValue]="null">{{ 'common.allCrops' | t }}</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name | name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'review.predictedClass' | t }}</span>
+    <select formControlName="predicted_class">
+      <option value="">{{ 'common.any' | t }}</option>
+      @for (disease of diseases(); track disease.id) { <option [value]="disease.name">{{ disease.name | name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'review.sort' | t }}</span>
+    <select formControlName="ordering">
+      <option value="submitted_at">{{ 'review.oldest' | t }}</option>
+      <option value="-submitted_at">{{ 'review.newest' | t }}</option>
+      <option value="diagnosis__confidence">{{ 'review.lowestConfidence' | t }}</option>
+    </select>
+  </label>
+  <label class="field grow">
+    <span>{{ 'common.search' | t }}</span>
+    <input type="search" formControlName="search" [placeholder]="'review.searchPlaceholder' | t" />
+  </label>
+  <button class="primary-button" type="submit">{{ 'common.apply' | t }}</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+<section class="panel admin-table-panel">
+  @if (isLoading()) {
+    <p class="empty-state">{{ 'review.loading' | t }}</p>
+  } @else if (!page().results.length) {
+    <p class="empty-state">{{ 'review.empty' | t }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>{{ 'review.photo' | t }}</th><th>#</th><th>{{ 'role.farmer' | t }}</th><th>{{ 'common.crop' | t }}</th><th>{{ 'review.prediction' | t }}</th><th>{{ 'review.confidence' | t }}</th><th>{{ 'common.status' | t }}</th><th>{{ 'review.submitted' | t }}</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (submission of page().results; track submission.id) {
+            <tr>
+              <td><img class="table-thumb" [src]="submission.image" alt="" loading="lazy" /></td>
+              <td>{{ submission.id }}</td>
+              <td>{{ submission.farmer_name }}</td>
+              <td>{{ submission.crop_name | name }}</td>
+              <td>{{ (submission.diagnosis?.predicted_class | name) || '—' }}</td>
+              <td>
+                @if (submission.diagnosis; as diagnosis) {
+                  <span [class.low-confidence]="diagnosis.confidence < 0.6">{{ diagnosis.confidence * 100 | number: '1.0-0' }}%</span>
+                } @else { — }
+              </td>
+              <td><app-status-badge [status]="submission.status" /></td>
+              <td>{{ submission.submitted_at | date: 'mediumDate' }}</td>
+              <td><a class="secondary-button link-button" routerLink="/submissions/{{ submission.id }}">{{ (submission.status === 'diagnosed' ? 'review.review' : 'review.open') | t }} <span class="forward-arrow" aria-hidden="true">→</span></a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [page]="pageNumber()" [count]="page().count" (pageChange)="goTo($event)" />
+  }
+</section>
