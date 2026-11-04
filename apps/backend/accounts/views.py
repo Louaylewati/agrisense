@@ -1,3 +1,4 @@
+from decouple import config
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
@@ -66,7 +67,7 @@ def set_auth_cookies(response, user):
     refresh = RefreshToken.for_user(user)
     cookie_options = {
         "httponly": True,
-        "secure": not settings.DEBUG,
+        "secure": settings.USE_HTTPS,
         "samesite": "Lax",
         "path": "/",
     }
@@ -96,6 +97,26 @@ class CsrfCookieView(APIView):
     def get(self, request):
         get_token(request)
         return Response({"detail": "CSRF cookie set."})
+
+
+class DevCredentialsView(APIView):
+    """Hands the bootstrap accounts' credentials to the login page, in local development only."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def get(self, request):
+        if not settings.DEBUG:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        accounts = []
+        for prefix, role in (("ADMIN", "admin"), ("FARMER", "farmer")):
+            username = config(f"{prefix}_USERNAME", default="")
+            password = config(f"{prefix}_PASSWORD", default="")
+            if username and password:
+                accounts.append({"role": role, "identifier": username, "password": password})
+        if not accounts:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        return Response(accounts)
 
 
 class RegistrationView(APIView):

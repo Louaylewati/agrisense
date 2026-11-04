@@ -1,5 +1,6 @@
 import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -30,6 +31,7 @@ describe('App routing', () => {
             ready: signal(true),
             initializationError: signal(null),
             initialize: () => Promise.resolve(),
+            devCredentials: () => of([]),
           },
         },
       ],

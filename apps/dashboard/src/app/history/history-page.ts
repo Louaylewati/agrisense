@@ -7,13 +7,14 @@ import { authErrorMessage } from '../auth.service';
 import { DiagnosisSummary } from '../shared/diagnosis-summary';
 import { Pager } from '../shared/pager';
 import { StatusBadge } from '../shared/status-badge';
+import { NamePipe, TranslatePipe } from '../i18n/translate.pipe';
 
 const EMPTY_PAGE: Page<Submission> = { count: 0, next: null, previous: null, results: [] };
 
 @Component({
   selector: 'app-history-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, DiagnosisSummary, Pager, StatusBadge],
+  imports: [DatePipe, RouterLink, DiagnosisSummary, Pager, StatusBadge, TranslatePipe, NamePipe],
   templateUrl: './history-page.html',
 })
 export class HistoryPage implements OnInit {

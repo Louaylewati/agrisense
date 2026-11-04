@@ -1,17 +1,17 @@
-<a class="back-link" [routerLink]="isReviewer() ? '/review' : '/history'">← Back to {{ isReviewer() ? 'review queue' : 'my submissions' }}</a>
+<a class="back-link" [routerLink]="isReviewer() ? '/review' : '/history'"><span class="back-arrow" aria-hidden="true">←</span> {{ (isReviewer() ? 'detail.backToQueue' : 'detail.backToHistory') | t }}</a>
 
 @if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
 @if (submission(); as item) {
   <section class="content-heading">
     <div>
-      <span class="eyebrow">SUBMISSION #{{ item.id }} · {{ item.crop_name }}</span>
-      <h1>{{ item.verified_label ?? item.diagnosis?.predicted_class ?? 'Awaiting diagnosis' }}</h1>
-      <p>Sent by {{ item.farmer_name }} on {{ item.submitted_at | date: 'medium' }}</p>
+      <span class="eyebrow">{{ 'detail.eyebrow' | t: { id: item.id } }} · {{ item.crop_name | name }}</span>
+      <h1>{{ (item.verified_label ?? item.diagnosis?.predicted_class | name) || ('detail.awaitingDiagnosis' | t) }}</h1>
+      <p>{{ 'detail.sentBy' | t: { name: item.farmer_name, date: (item.submitted_at | date: 'medium') ?? '' } }}</p>
     </div>
     <app-status-badge [status]="item.status" />
   </section>
 
-  <ol class="status-steps" aria-label="Workflow progress">
+  <ol class="status-steps" [attr.aria-label]="'detail.progress' | t">
     @for (step of steps; track step.status; let index = $index) {
       <li [class.done]="index <= stepIndex()" [class.current]="index === stepIndex()">{{ step.label }}</li>
     }
@@ -19,22 +19,22 @@
 
   <div class="verification-columns">
     <section class="panel">
-      <img class="detail-image" [src]="item.image" [alt]="'Leaf photo for submission ' + item.id" />
+      <img class="detail-image" [src]="item.image" [alt]="'common.leafPhotoFor' | t: { id: item.id }" />
       <dl class="account-details">
-        <div><dt>Crop</dt><dd>{{ item.crop_name }}</dd></div>
-        <div><dt>Region</dt><dd>{{ item.region_name ?? 'Not specified' }}</dd></div>
+        <div><dt>{{ 'common.crop' | t }}</dt><dd>{{ item.crop_name | name }}</dd></div>
+        <div><dt>{{ 'common.region' | t }}</dt><dd>{{ item.region_name ?? ('request.notSpecified' | t) }}</dd></div>
         <div>
-          <dt>Location</dt>
+          <dt>{{ 'detail.location' | t }}</dt>
           <dd>
             @if (item.latitude && item.longitude) {
               <a [href]="mapUrl(item)" target="_blank" rel="noopener noreferrer">{{ item.latitude }}, {{ item.longitude }} ↗</a>
-            } @else { Not shared }
+            } @else { {{ 'detail.notShared' | t }} }
           </dd>
         </div>
-        @if (item.closed_at) { <div><dt>Closed</dt><dd>{{ item.closed_at | date: 'medium' }}</dd></div> }
+        @if (item.closed_at) { <div><dt>{{ 'status.closed' | t }}</dt><dd>{{ item.closed_at | date: 'medium' }}</dd></div> }
       </dl>
       @if (item.description) {
-        <h3>Farmer's notes</h3>
+        <h3>{{ 'detail.farmerNotes' | t }}</h3>
         <p class="diagnosis-description">{{ item.description }}</p>
       }
     </section>
@@ -45,39 +45,41 @@
       @if (isReviewer()) {
         @switch (item.status) {
           @case ('submitted') {
-            <div class="review-controls">
-              <p class="pending-note">The model could not run when this photo arrived. Try again now that it may be available.</p>
-              <button class="secondary-button" type="button" [disabled]="isBusy()" (click)="rerun(item)">
-                {{ isBusy() ? 'Running model…' : 'Run model again' }}
-              </button>
-            </div>
+            @if (!awaitingModel(item)) {
+              <div class="review-controls">
+                <p class="pending-note">{{ 'detail.modelFailed' | t }}</p>
+                <button class="secondary-button" type="button" [disabled]="isBusy()" (click)="rerun(item)">
+                  {{ (isBusy() ? 'detail.running' : 'detail.rerun') | t }}
+                </button>
+              </div>
+            }
           }
           @case ('diagnosed') {
             <form class="review-controls" [formGroup]="review" (ngSubmit)="submitReview(item)">
               <label class="field">
-                <span>Verified diagnosis</span>
+                <span>{{ 'detail.verifiedDiagnosis' | t }}</span>
                 <select formControlName="corrected_class">
                   @for (disease of diseases(); track disease.id) {
-                    <option [ngValue]="disease.id">{{ disease.name }}@if (disease.name === item.diagnosis?.predicted_class) { (model's prediction) }</option>
+                    <option [ngValue]="disease.id">{{ disease.name | name }}@if (disease.name === item.diagnosis?.predicted_class) { {{ 'detail.modelsPrediction' | t }} }</option>
                   }
                 </select>
               </label>
               <label class="field">
-                <span>Notes for the farmer (optional)</span>
-                <textarea formControlName="notes" rows="3" maxlength="5000" placeholder="Treatment advice, what to watch for, or why you changed the label"></textarea>
+                <span>{{ 'detail.notes' | t }}</span>
+                <textarea formControlName="notes" rows="3" maxlength="5000" [placeholder]="'detail.notesPlaceholder' | t"></textarea>
               </label>
               <div class="review-actions">
                 <button class="primary-button" type="submit" [disabled]="isBusy() || review.invalid">
-                  {{ isBusy() ? 'Saving…' : confirmsPrediction(item) ? 'Confirm diagnosis' : 'Save correction' }}
+                  {{ (isBusy() ? 'common.saving' : confirmsPrediction(item) ? 'detail.confirm' : 'detail.saveCorrection') | t }}
                 </button>
               </div>
             </form>
           }
           @case ('reviewed') {
             <div class="review-controls">
-              <p class="pending-note">Closing archives the case and adds its verified label to the retraining set.</p>
+              <p class="pending-note">{{ 'detail.closeNote' | t }}</p>
               <button class="primary-button" type="button" [disabled]="isBusy()" (click)="close(item)">
-                {{ isBusy() ? 'Closing…' : 'Close case' }}
+                {{ (isBusy() ? 'detail.closing' : 'detail.close') | t }}
               </button>
             </div>
           }
@@ -86,5 +88,5 @@
     </section>
   </div>
 } @else if (!error()) {
-  <p class="empty-state">Loading submission…</p>
+  <p class="empty-state">{{ 'detail.loading' | t }}</p>
 }

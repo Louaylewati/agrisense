@@ -1,0 +1,36 @@
+\chapter*{General Conclusion and Perspectives}
+\addcontentsline{toc}{chapter}{General Conclusion and Perspectives}
+\markboth{General Conclusion and Perspectives}{General Conclusion and Perspectives}
+
+\section*{Summary}
+This report presented the design and development of AgriSense, a crop disease diagnosis platform that combines a deep learning model with the judgment of human experts. Following the Scrum methodology, the work was organized in five two-week sprints, each delivering a usable increment:
+
+\begin{itemize}
+    \item \textbf{Sprint 1} established the foundations: the domain model, cookie-based JWT authentication with lockout and throttling, the submission endpoints and a baseline classifier reaching 97.3\% accuracy on the test set.
+    \item \textbf{Sprint 2} closed the loop on the web: automatic diagnosis by a background worker, the review dashboard with trends, map and model performance, user management, the audit log, the Arabic interface, containers and continuous integration.
+    \item \textbf{Sprint 3} brought the platform to the farmer's phone with the Flutter application. \todo{update}
+    \item \textbf{Sprint 4} added the offline queue and measured the product against the ISO/IEC 25010 requirements. \todo{update}
+    \item \textbf{Sprint 5} validated the platform with real users and checked that the installation reproduces on another machine. \todo{update}
+\end{itemize}
+
+\section*{Technical Achievements}
+\begin{itemize}
+    \item Six business rules enforced in the API and each covered by automated tests.
+    \item A layered security design: HttpOnly cookies, rotating refresh tokens, CSRF protection, Argon2, lockout, throttling and security headers.
+    \item An asynchronous prediction pipeline that keeps uploads fast and is safe against concurrent runs.
+    \item A model isolated behind a stable inference contract, so that it can be retrained or replaced without changing the API.
+    \item A continuous integration pipeline running linting, security scans, tests with a coverage gate and container builds on every pull request.
+\end{itemize}
+
+\section*{Perspectives}
+The same architecture can grow in several directions:
+\begin{itemize}
+    \item \textbf{More classes and crops:} extend the model beyond the three current classes using the verified labels collected by the platform.
+    \item \textbf{Periodic retraining:} retrain the model on the exported training set and compare versions with the model performance page.
+    \item \textbf{Active learning:} send low-confidence cases to agronomists first.
+    \item \textbf{Severity estimation:} estimate how much of the leaf is affected, not only which disease.
+    \item \textbf{Outbreak prediction:} combine the map of cases with weather data to warn farmers of a region before a disease spreads.
+\end{itemize}
+
+\section*{Personal Assessment}
+\todo{each team member's personal assessment}

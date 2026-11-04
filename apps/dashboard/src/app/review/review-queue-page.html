@@ -1,62 +1,62 @@
 <section class="content-heading">
   <div>
-    <span class="eyebrow">AGRONOMIST REVIEW</span>
-    <h1>Review queue</h1>
-    <p>Open a submission to confirm or correct the model's diagnosis. Low-confidence cases are the ones most worth your time.</p>
+    <span class="eyebrow">{{ 'review.eyebrow' | t }}</span>
+    <h1>{{ 'nav.review' | t }}</h1>
+    <p>{{ 'review.intro' | t }}</p>
   </div>
-  <button class="secondary-button" type="button" (click)="load()" [disabled]="isLoading()">Refresh</button>
+  <button class="secondary-button" type="button" (click)="load()" [disabled]="isLoading()">{{ 'common.refresh' | t }}</button>
 </section>
 
 <form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="applyFilters()">
   <label class="field">
-    <span>Status</span>
+    <span>{{ 'common.status' | t }}</span>
     <select formControlName="status">
-      <option value="">All</option>
+      <option value="">{{ 'common.all' | t }}</option>
       @for (option of statuses; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
   </label>
   <label class="field">
-    <span>Crop</span>
+    <span>{{ 'common.crop' | t }}</span>
     <select formControlName="crop">
-      <option [ngValue]="null">All crops</option>
-      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name }}</option> }
+      <option [ngValue]="null">{{ 'common.allCrops' | t }}</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name | name }}</option> }
     </select>
   </label>
   <label class="field">
-    <span>Predicted class</span>
+    <span>{{ 'review.predictedClass' | t }}</span>
     <select formControlName="predicted_class">
-      <option value="">Any</option>
-      @for (disease of diseases(); track disease.id) { <option [value]="disease.name">{{ disease.name }}</option> }
+      <option value="">{{ 'common.any' | t }}</option>
+      @for (disease of diseases(); track disease.id) { <option [value]="disease.name">{{ disease.name | name }}</option> }
     </select>
   </label>
   <label class="field">
-    <span>Sort</span>
+    <span>{{ 'review.sort' | t }}</span>
     <select formControlName="ordering">
-      <option value="submitted_at">Oldest first</option>
-      <option value="-submitted_at">Newest first</option>
-      <option value="diagnosis__confidence">Lowest confidence first</option>
+      <option value="submitted_at">{{ 'review.oldest' | t }}</option>
+      <option value="-submitted_at">{{ 'review.newest' | t }}</option>
+      <option value="diagnosis__confidence">{{ 'review.lowestConfidence' | t }}</option>
     </select>
   </label>
   <label class="field grow">
-    <span>Search</span>
-    <input type="search" formControlName="search" placeholder="Farmer, crop or notes" />
+    <span>{{ 'common.search' | t }}</span>
+    <input type="search" formControlName="search" [placeholder]="'review.searchPlaceholder' | t" />
   </label>
-  <button class="primary-button" type="submit">Apply</button>
+  <button class="primary-button" type="submit">{{ 'common.apply' | t }}</button>
 </form>
 
 @if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
 <section class="panel admin-table-panel">
   @if (isLoading()) {
-    <p class="empty-state">Loading submissions…</p>
+    <p class="empty-state">{{ 'review.loading' | t }}</p>
   } @else if (!page().results.length) {
-    <p class="empty-state">Nothing matches these filters. The queue is clear.</p>
+    <p class="empty-state">{{ 'review.empty' | t }}</p>
   } @else {
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>Photo</th><th>#</th><th>Farmer</th><th>Crop</th><th>Prediction</th><th>Confidence</th><th>Status</th><th>Submitted</th><th></th></tr>
+          <tr><th>{{ 'review.photo' | t }}</th><th>#</th><th>{{ 'role.farmer' | t }}</th><th>{{ 'common.crop' | t }}</th><th>{{ 'review.prediction' | t }}</th><th>{{ 'review.confidence' | t }}</th><th>{{ 'common.status' | t }}</th><th>{{ 'review.submitted' | t }}</th><th></th></tr>
         </thead>
         <tbody>
           @for (submission of page().results; track submission.id) {
@@ -64,8 +64,8 @@
               <td><img class="table-thumb" [src]="submission.image" alt="" loading="lazy" /></td>
               <td>{{ submission.id }}</td>
               <td>{{ submission.farmer_name }}</td>
-              <td>{{ submission.crop_name }}</td>
-              <td>{{ submission.diagnosis?.predicted_class ?? '—' }}</td>
+              <td>{{ submission.crop_name | name }}</td>
+              <td>{{ (submission.diagnosis?.predicted_class | name) || '—' }}</td>
               <td>
                 @if (submission.diagnosis; as diagnosis) {
                   <span [class.low-confidence]="diagnosis.confidence < 0.6">{{ diagnosis.confidence * 100 | number: '1.0-0' }}%</span>
@@ -73,7 +73,7 @@
               </td>
               <td><app-status-badge [status]="submission.status" /></td>
               <td>{{ submission.submitted_at | date: 'mediumDate' }}</td>
-              <td><a class="secondary-button link-button" routerLink="/submissions/{{ submission.id }}">{{ submission.status === 'diagnosed' ? 'Review' : 'Open' }} →</a></td>
+              <td><a class="secondary-button link-button" routerLink="/submissions/{{ submission.id }}">{{ (submission.status === 'diagnosed' ? 'review.review' : 'review.open') | t }} <span class="forward-arrow" aria-hidden="true">→</span></a></td>
             </tr>
           }
         </tbody>

@@ -1,0 +1,86 @@
+\chapter{Sprint 3: Farmer Mobile Application}
+
+\section{Introduction}
+The third sprint (11 November -- 24 November 2026) brings AgriSense to the farmer's phone. The Flutter application uses the same REST API as the dashboard, following the contract of Appendix~B. The functionalities included in this sprint are:
+\begin{itemize}
+    \item Login from the mobile application
+    \item Photo capture with crop and location tagging
+    \item Result screen and submission history
+    \item Translation of the messages returned by the API
+    \item End-to-end tests of the dashboard
+\end{itemize}
+
+\section{Sprint 3 Backlog}
+\begin{center}
+\small
+\begin{longtable}{|p{4.6cm}|p{10cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endhead
+US17 -- As a farmer, I can log in from the mobile application &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Set up the Flutter project in \texttt{apps/mobile}
+    \item Call the authentication endpoints and keep the cookies between requests
+    \item \todo{complete the tasks}
+\end{itemize} \\
+\hline
+US18 -- As a farmer, I can capture a photo and tag the crop and the location &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Capture or pick a photo; load crops and regions from the API
+    \item Read the GPS position of the phone
+    \item Send the multipart request to \texttt{POST /api/submissions/}
+    \item \todo{complete the tasks}
+\end{itemize} \\
+\hline
+US19 -- As a farmer, I can see my result and my history &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Poll the submission until it is diagnosed; show the class, the confidence and the advice
+    \item List the farmer's submissions with their status
+\end{itemize} \\
+\hline
+US20 -- As a user, API messages are shown in my language &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Translate validation errors and disease advice text on the API side
+\end{itemize} \\
+\hline
+TS2 -- End-to-end tests of the dashboard &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Write Playwright scenarios for the login, the submission and the review flows
+\end{itemize} \\
+\hline
+\caption{Sprint 3 backlog}
+\label{tab:sprint3_backlog}
+\end{longtable}
+\end{center}
+
+\umlfig{Sprint3_UseCase}{Sprint 3 use case diagram}{fig:sprint3_usecase}
+
+\section{Conception}
+
+\subsection{Class Diagram}
+The mobile application is organized in three layers (Figure~\ref{fig:sprint3_class}): screens, repositories that hide the REST calls from the screens, and a single \texttt{ApiClient} that keeps the authentication cookies and refreshes the access token when the API answers 401. The camera and the GPS are wrapped in two services so that the capture screen can be tested without a device.
+
+\umlfig{Sprint3_Class}{Sprint 3 class diagram}{fig:sprint3_class}
+
+\subsection{Sequence Diagrams}
+\subsubsection{Capture and Submit Sequence}
+The capture screen collects the photo and the GPS position through its two services, then hands the submission to the repository. The \texttt{ApiClient} sends the multipart request with the session cookies; if the access token has expired, it calls the refresh endpoint once and replays the request, so the farmer never sees the expiry.
+
+\umlfig{Sprint3_Submit_Sequence}{Capture and submit sequence diagram (mobile application)}{fig:sprint3_submit}
+
+\section{Realization}
+\screenshot[0.4]{mobile_login.png}{Mobile application: sign-in}
+\screenshot[0.4]{mobile_capture.png}{Mobile application: photo capture and tagging}
+\screenshot[0.4]{mobile_result.png}{Mobile application: diagnosis result}
+\screenshot[0.4]{mobile_history.png}{Mobile application: submission history}
+
+\section{Sprint Review}
+\todo{demonstration, feedback and problems solved}
+
+\section{Conclusion}
+Sprint 3 delivered the farmer mobile application connected to the API. In the next chapter, we focus on Sprint 4, dedicated to offline use and quality verification.

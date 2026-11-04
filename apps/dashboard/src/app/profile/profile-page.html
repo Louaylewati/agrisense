@@ -1,24 +1,24 @@
 <section class="content-heading">
   <div>
-    <span class="eyebrow">YOUR AGRISENSE ACCOUNT</span>
-    <h1>Your profile</h1>
-    <p>Review your account details and what your role can do.</p>
+    <span class="eyebrow">{{ 'profile.eyebrow' | t }}</span>
+    <h1>{{ 'profile.title' | t }}</h1>
+    <p>{{ 'profile.intro' | t }}</p>
   </div>
 </section>
 
 <div class="single-column">
   <section class="panel account-panel">
-    <span class="eyebrow">ACCOUNT DETAILS</span>
+    <span class="eyebrow">{{ 'profile.details' | t }}</span>
     @if (auth.user(); as user) {
       <div class="profile-summary">
         <span class="profile-avatar">{{ (user.first_name || user.username).charAt(0) }}</span>
-        <span><strong>{{ user.first_name || user.username }}</strong><small>{{ user.role }}</small></span>
+        <span><strong>{{ user.first_name || user.username }}</strong><small>{{ user.role | role }}</small></span>
       </div>
       <dl class="account-details">
-        <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
-        <div><dt>Email</dt><dd>{{ user.email || 'Not provided' }}</dd></div>
-        <div><dt>Account type</dt><dd>{{ user.role }}</dd></div>
-        <div><dt>You can</dt><dd>{{ abilities[user.role] }}</dd></div>
+        <div><dt>{{ 'common.username' | t }}</dt><dd>{{ user.username }}</dd></div>
+        <div><dt>{{ 'common.email' | t }}</dt><dd>{{ user.email || ('profile.noEmail' | t) }}</dd></div>
+        <div><dt>{{ 'profile.accountType' | t }}</dt><dd>{{ user.role | role }}</dd></div>
+        <div><dt>{{ 'profile.youCan' | t }}</dt><dd>{{ abilities[user.role] }}</dd></div>
       </dl>
     }
   </section>

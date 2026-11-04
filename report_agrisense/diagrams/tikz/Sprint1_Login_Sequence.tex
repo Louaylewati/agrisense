@@ -1,0 +1,33 @@
+\begin{tikzpicture}
+\seqpart[actor]{U}{0}{User}
+\seqpart{UI}{2.9}{LoginPage\\(Angular)}
+\seqpart{LV}{7.0}{LoginView\\(Django)}
+\seqpart{AU}{10.2}{authenticate()}
+\seqpart{AX}{12.8}{django-axes}
+\seqpart[db]{DB}{15.3}{PostgreSQL}
+\seqstart
+\msg{U}{UI}{enter identifier\\and password}
+\msg{UI}{LV}{GET /api/auth/csrf/}
+\ret{LV}{UI}{csrftoken cookie}
+\msg{UI}{LV}{POST /api/auth/login/ + X-CSRFToken}
+\fragopen{o}
+\msg{LV}{DB}{find username by e-mail}
+\ret{DB}{LV}{username}
+\fragclose{o}{6.4}{16.3}{opt}{[identifier contains ``@'']}
+\msg{LV}{AU}{authenticate(username, password)}
+\msg{AU}{AX}{check failed attempts}
+\msg{AU}{DB}{load user, verify Argon2 hash}
+\ret{AU}{LV}{user or None}
+\fragopen{a}
+\ret{LV}{UI}{429 ``Too many failed sign-in attempts''}
+\fragelse{1.9}{16.3}{[wrong credentials]}
+\ret{LV}{UI}{401 ``Invalid username/email or password''}
+\ret{UI}{U}{show the error}
+\fragelse{1.9}{16.3}{[valid credentials]}
+\selfmsg{LV}{sign access (10 min)\\and refresh tokens}
+\ret{LV}{UI}{200 profile + Set-Cookie: access, refresh (HttpOnly)}
+\selfmsg{UI}{store the profile\\in a signal}
+\ret{UI}{U}{redirect to the role home page}
+\fragclose{a}{1.9}{16.3}{alt}{[account locked: 5 failures]}
+\seqlifelines{U,UI,LV,AU,AX,DB}
+\end{tikzpicture}

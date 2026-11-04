@@ -1,0 +1,148 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'perf.eyebrow' | t }}</span>
+    <h1>{{ 'perf.title' | t }}</h1>
+    <p>{{ 'perf.intro' | t }}</p>
+  </div>
+</section>
+
+<form class="filter-bar panel" [formGroup]="filters" (ngSubmit)="load()">
+  <label class="field">
+    <span>{{ 'common.from' | t }}</span>
+    <input type="date" formControlName="submitted_after" />
+  </label>
+  <label class="field">
+    <span>{{ 'common.to' | t }}</span>
+    <input type="date" formControlName="submitted_before" />
+  </label>
+  <label class="field">
+    <span>{{ 'common.crop' | t }}</span>
+    <select formControlName="crop">
+      <option [ngValue]="null">{{ 'common.allCrops' | t }}</option>
+      @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name | name }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span>{{ 'common.region' | t }}</span>
+    <select formControlName="region">
+      <option [ngValue]="null">{{ 'common.allRegions' | t }}</option>
+      @for (region of regions(); track region.id) { <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option> }
+    </select>
+  </label>
+  <button class="primary-button" type="submit" [disabled]="isLoading()">{{ 'common.apply' | t }}</button>
+</form>
+
+@if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+
+@if (data(); as result) {
+  <div class="metrics-grid">
+    <article class="metric-card"><span>{{ 'perf.reviewed' | t }}</span><strong>{{ result.reviewed | number }}</strong></article>
+    <article class="metric-card">
+      <span>{{ 'perf.accuracy' | t }}</span>
+      <strong>{{ result.accuracy === null ? '—' : (result.accuracy | percent: '1.0-1') }}</strong>
+      <small>{{ 'perf.accuracyNote' | t }}</small>
+    </article>
+    <article class="metric-card">
+      <span>{{ 'perf.macroF1' | t }}</span>
+      <strong>{{ result.macro_f1 === null ? '—' : (result.macro_f1 | number: '1.2-2') }}</strong>
+      <small>{{ 'perf.macroF1Note' | t }}</small>
+    </article>
+  </div>
+
+  @if (!result.reviewed) {
+    <p class="empty-state panel">{{ 'perf.empty' | t }}</p>
+  } @else {
+    <section class="panel admin-table-panel">
+      <div class="section-heading">
+        <div><span class="eyebrow">{{ 'perf.matrix' | t }}</span><h2>{{ 'perf.matrixTitle' | t }}</h2></div>
+      </div>
+      <p class="pending-note">{{ 'perf.matrixNote' | t }}</p>
+      <div class="table-scroll">
+        <table class="confusion-matrix">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'perf.matrixCorner' | t }}</th>
+              @for (label of result.classes; track label) { <th scope="col" class="numeric">{{ label | name }}</th> }
+              <th scope="col" class="numeric">{{ 'common.total' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of matrix(); track row.label; let r = $index) {
+              <tr>
+                <th scope="row">{{ row.label | name }}</th>
+                @for (cell of row.cells; track $index; let c = $index) {
+                  <td class="numeric matrix-cell" [class.diagonal]="r === c" [class.dark]="cell.dark"
+                    [style.background]="cell.background" [title]="cell.title">
+                    {{ cell.count }}
+                    @if (cell.count) { <small>{{ cell.share | percent: '1.0-0' }}</small> }
+                  </td>
+                }
+                <td class="numeric"><strong>{{ row.total }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel admin-table-panel">
+      <div class="section-heading"><div><span class="eyebrow">{{ 'perf.perLabel' | t }}</span><h2>{{ 'perf.perLabelTitle' | t }}</h2></div></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'perf.label' | t }}</th>
+              <th class="numeric">{{ 'perf.verifiedCases' | t }}</th>
+              <th class="numeric">{{ 'perf.predicted' | t }}</th>
+              <th class="numeric">{{ 'perf.precision' | t }}</th>
+              <th class="numeric">{{ 'perf.recall' | t }}</th>
+              <th class="numeric">F1</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of result.per_class; track item.label) {
+              <tr>
+                <td>{{ item.label | name }}</td>
+                <td class="numeric">{{ item.support }}</td>
+                <td class="numeric">{{ item.predicted }}</td>
+                <td class="numeric">{{ item.precision === null ? '—' : (item.precision | percent: '1.0-0') }}</td>
+                <td class="numeric">{{ item.recall === null ? '—' : (item.recall | percent: '1.0-0') }}</td>
+                <td class="numeric">{{ item.f1 === null ? '—' : (item.f1 | number: '1.2-2') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="chart-grid">
+      <section class="panel chart-panel wide">
+        <div class="section-heading"><div><span class="eyebrow">{{ 'perf.overTime' | t }}</span><h2>{{ 'perf.weekly' | t }}</h2></div></div>
+        <div class="chart-box"><canvas baseChart type="line" [data]="weeklyChart()" [options]="lineOptions"></canvas></div>
+      </section>
+      <section class="panel chart-panel">
+        <div class="section-heading"><div><span class="eyebrow">{{ 'perf.calibration' | t }}</span><h2>{{ 'perf.byConfidence' | t }}</h2></div></div>
+        <div class="chart-box"><canvas baseChart type="bar" [data]="confidenceChart()" [options]="barOptions"></canvas></div>
+      </section>
+      <section class="panel chart-panel">
+        <div class="section-heading"><div><span class="eyebrow">{{ 'perf.versions' | t }}</span><h2>{{ 'perf.perVersion' | t }}</h2></div></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>{{ 'perf.version' | t }}</th><th class="numeric">{{ 'status.reviewed' | t }}</th><th class="numeric">{{ 'perf.agreement' | t }}</th></tr></thead>
+            <tbody>
+              @for (version of result.by_model_version; track version.model_version) {
+                <tr>
+                  <td><code>{{ version.model_version }}</code></td>
+                  <td class="numeric">{{ version.reviewed }}</td>
+                  <td class="numeric">{{ version.agreement === null ? '—' : (version.agreement | percent: '1.0-0') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  }
+} @else if (isLoading()) {
+  <p class="empty-state">{{ 'perf.loading' | t }}</p>
+}

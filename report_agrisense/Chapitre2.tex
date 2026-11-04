@@ -1,0 +1,241 @@
+\chapter{Functional and Technical Specification}
+
+\section{Introduction}
+The specification phase aims to obtain a deep understanding of the system's usage context. This includes identifying the stakeholders, their needs and the constraints that the solution must respect.
+
+In this chapter, we detail the functional and non-functional requirements of AgriSense. We present the actors, the global use case and class diagrams, the status workflow, the business rules and the product backlog, then the quality requirements, the software architecture and the technical environment used to implement the project.
+
+\section{Functional Specification}
+
+\subsection{Actors and Functional Requirements}
+Functional requirements describe the concrete features of the product. AgriSense has three human actors, each with a distinct role stored on the user account, and one system actor that runs the model. Table~\ref{tab:functional} presents the actors and their main functionalities.
+
+\begin{center}
+\small
+\begin{longtable}{|p{3cm}|p{11.5cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Actor} & \textbf{Functionalities} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{Actor} & \textbf{Functionalities} \\
+\hline
+\endhead
+\textbf{Farmer} &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=0pt, topsep=2pt]
+    \item Create an account, log in and log out
+    \item Photograph a leaf and submit it with the crop, the region and the GPS location
+    \item Queue submissions while offline and synchronize them on reconnection
+    \item See the diagnosis (class, confidence, advice) and the history of their own submissions
+\end{itemize} \\
+\hline
+\textbf{Agronomist} &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=0pt, topsep=2pt]
+    \item See all submissions in a review queue, with filters
+    \item Confirm or correct a diagnosis, with notes
+    \item Close a reviewed case and re-run the model on a case that failed
+    \item Follow trends, the map of cases and the measured performance of the model
+    \item Export the training set of verified labels as a CSV file
+\end{itemize} \\
+\hline
+\textbf{Admin} &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=0pt, topsep=2pt]
+    \item Everything an agronomist can do
+    \item Manage users: change the role, activate or deactivate an account
+    \item Read the audit log of changes to submissions, diagnoses and corrections
+    \item Manage crops, regions and diseases in the Django administration
+\end{itemize} \\
+\hline
+\textbf{Prediction worker} (system) &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=0pt, topsep=2pt]
+    \item Run the model on every new submission in the background and store the diagnosis
+    \item Retry for a few minutes while the model checkpoint is unavailable
+\end{itemize} \\
+\hline
+\caption{Actors and system functionalities}
+\label{tab:functional}
+\end{longtable}
+\end{center}
+
+\subsection{Global Use Case Diagram}
+Figure~\ref{fig:global_use_case} gathers the main use cases of the platform and the actors involved in each of them. The admin inherits every use case of the agronomist, and the prediction worker is a system actor that diagnoses each new submission in the background.
+
+\umlfig{Global_UseCase}{Global use case diagram}{fig:global_use_case}
+
+\subsection{Global Class Diagram}
+The domain model is organized around the \texttt{Submission} entity. A submission belongs to one farmer, one crop and optionally one region; it receives at most one \texttt{Diagnosis}, which receives at most one \texttt{Correction} written by an agronomist. The \texttt{Disease} entity holds the classes the model can predict, with their advice text, and is linked to \texttt{Crop} by a many-to-many relationship (a crop can suffer from several diseases and a disease can affect several crops), which satisfies the corresponding requirement of the course brief.
+
+\umlfig{Global_Class}{Global class diagram}{fig:global_class_diagram}
+
+\subsection{Status Workflow}
+Every submission moves through four statuses, and each step requires the right role:
+\begin{enumerate}
+    \item \textbf{Submitted:} the farmer uploads a photo with the crop and the location.
+    \item \textbf{Diagnosed:} the model returns a class, a confidence score and the advice text of the disease.
+    \item \textbf{Reviewed:} an agronomist confirms or corrects the diagnosis.
+    \item \textbf{Closed:} the case is archived and its verified label joins the retraining set.
+\end{enumerate}
+
+\subsection{Business Rules}
+Six explicit rules keep the data consistent. Each one is enforced in the API and covered by at least one automated test.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|c|p{9cm}|p{4.2cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{N\textsuperscript{o}} & \textbf{Rule} & \textbf{Where it is enforced} \\
+\hline
+BR1 & A farmer can only read and list their own submissions & Query set filtered by role \\ \hline
+BR2 & Only an agronomist or an admin can create a correction & \texttt{IsAgronomist} permission \\ \hline
+BR3 & A submission has at most one diagnosis, and a diagnosis at most one correction & One-to-one relations \\ \hline
+BR4 & The status only advances in order; skipping or going back is rejected & \texttt{Submission.advance\_to()} \\ \hline
+BR5 & Uploads are images only (JPEG, PNG, WebP) and at most 5 MB & Submission serializer \\ \hline
+BR6 & Five failed logins lock the account for one hour & django-axes \\ \hline
+\end{tabular}
+\caption{Business rules}
+\label{tab:business_rules}
+\end{table}
+
+\newpage
+\subsection{Product Backlog}
+
+The product backlog lists the user stories (US) and the technical stories (TS) of the project. Each story has a priority (1 = must have, 2 = should have, 3 = could have), an estimation in story points and the sprint in which it was delivered.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|c|p{8.6cm}|c|c|c|}
+\hline
+\rowcolor[gray]{0.85}\textbf{ID} & \textbf{Story} & \textbf{Priority} & \textbf{Estim.} & \textbf{Sprint} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{ID} & \textbf{Story} & \textbf{Priority} & \textbf{Estim.} & \textbf{Sprint} \\
+\hline
+\endhead
+US1 & As a visitor, I can create a farmer or agronomist account & 1 & 3 & 1 \\ \hline
+US2 & As a user, I can log in securely, stay signed in and log out & 1 & 5 & 1 \\ \hline
+US3 & As a farmer, I can submit a leaf photo with the crop, the region and the location & 1 & 5 & 1 \\ \hline
+US4 & As a farmer, I can list my own submissions and see their diagnosis & 1 & 3 & 1 \\ \hline
+US5 & As the team, we have a model that classifies a leaf photo as Healthy, Powdery or Rust & 1 & 13 & 1 \\ \hline
+US6 & As an admin, every change to submissions, diagnoses and corrections is recorded & 2 & 3 & 1 \\ \hline
+US7 & As a farmer, my submission is diagnosed automatically in the background & 1 & 8 & 2 \\ \hline
+US8 & As an agronomist, I can review the queue of submissions with filters & 1 & 5 & 2 \\ \hline
+US9 & As an agronomist, I can confirm or correct a diagnosis and close the case & 1 & 5 & 2 \\ \hline
+US10 & As an agronomist, I can re-run the model on a submission that was not diagnosed & 2 & 3 & 2 \\ \hline
+US11 & As an agronomist, I can follow trends with filters by crop, region, disease and period & 1 & 8 & 2 \\ \hline
+US12 & As an agronomist, I can see the cases on a map & 2 & 5 & 2 \\ \hline
+US13 & As an agronomist, I can measure the model against verified labels & 2 & 5 & 2 \\ \hline
+US14 & As an agronomist, I can export the training set of verified labels as CSV & 2 & 3 & 2 \\ \hline
+US15 & As an admin, I can manage users and read the audit log & 1 & 5 & 2 \\ \hline
+US16 & As a user, I can use the dashboard in English or Arabic & 3 & 5 & 2 \\ \hline
+TS1 & Containerize the stack and run quality checks on every pull request & 2 & 5 & 2 \\ \hline
+US17 & As a farmer, I can log in from the mobile application & 1 & 3 & 3 \\ \hline
+US18 & As a farmer, I can capture a photo and tag the crop and the location from the mobile application & 1 & 8 & 3 \\ \hline
+US19 & As a farmer, I can see the result of my submission and my history on the mobile application & 1 & 5 & 3 \\ \hline
+US20 & As a user, API messages are shown in my language & 3 & 3 & 3 \\ \hline
+TS2 & End-to-end tests of the dashboard & 2 & 5 & 3 \\ \hline
+US21 & As a farmer, my submissions are queued offline and synchronized on reconnection & 1 & 8 & 4 \\ \hline
+TS3 & Reliability tests of the offline queue & 1 & 5 & 4 \\ \hline
+TS4 & Load test: responses under 500 ms with 20 simultaneous users & 2 & 3 & 4 \\ \hline
+TS5 & Security scan with OWASP ZAP and static analysis with SonarQube & 2 & 5 & 4 \\ \hline
+TS6 & Compatibility checks on two or more browsers & 3 & 2 & 4 \\ \hline
+TS7 & User acceptance session with farmers and agronomists & 1 & 5 & 5 \\ \hline
+TS8 & Reproducible installation on another machine & 2 & 2 & 5 \\ \hline
+\caption{Product backlog}
+\label{tab:product-backlog}
+\end{longtable}
+\end{center}
+
+\section{Technical Specification}
+
+\subsection{Non-Functional Requirements}
+The quality requirements follow the ISO/IEC 25010 product quality model \cite{iso25010}. Each characteristic has one measurable requirement and a tool that checks it (Table~\ref{tab:iso25010}).
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|p{3.3cm}|p{6.4cm}|p{4.5cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Characteristic} & \textbf{Requirement} & \textbf{Tool} \\
+\hline
+Functional suitability & Every feature in scope works and is exact & pytest, Playwright \\ \hline
+Performance efficiency & Responses under 500 ms with 20 simultaneous users & Locust \\ \hline
+Compatibility & The dashboard works in two or more browsers & Manual multi-browser checks \\ \hline
+Usability & The farmer journey is validated by real users & User acceptance session \\ \hline
+Reliability & No submission is lost offline; synchronization retries on reconnection & pytest reliability scenarios \\ \hline
+Security & No known OWASP Top 10 flaw \cite{owasp} & Bandit, pip-audit, npm audit, OWASP ZAP \\ \hline
+Maintainability & Layered code and test coverage of 80\% or more & Ruff, pytest-cov, SonarQube \\ \hline
+Portability & The installation reproduces on another machine & Docker Compose \\ \hline
+\end{tabular}
+\caption{Quality requirements mapped to ISO/IEC 25010}
+\label{tab:iso25010}
+\end{table}
+
+\paragraph{Security measures.} Security is layered in the API:
+\begin{itemize}
+    \item JSON Web Tokens \cite{jwt} stored in \texttt{HttpOnly} cookies, so that scripts in the page cannot read them; 10-minute access tokens and rotating refresh tokens with a blacklist; a CSRF check on every cookie-authenticated request.
+    \item Argon2 password hashing and a 12-character minimum password length.
+    \item Login lockout after five failures (django-axes) and request throttling of 30 requests per minute for anonymous users and 120 for signed-in users.
+    \item Audit log of every change to submissions, diagnoses and corrections (django-auditlog).
+    \item Content Security Policy, \texttt{nosniff} and frame-deny headers, plus HTTPS redirection and HSTS when debug mode is off.
+\end{itemize}
+
+\subsection{Software Architecture}
+
+\paragraph{Monorepo.} The source code is organized as a Turborepo monorepo: \texttt{apps/backend} contains the Django API, \texttt{apps/dashboard} the Angular dashboard, \texttt{apps/ml} the model and \texttt{apps/mobile} the Flutter application. A single command (\texttt{npm run dev}) applies the migrations and starts the API, the prediction worker and the dashboard.
+
+\paragraph{Backend layers.} The API is split into two Django applications: \texttt{accounts} (users, roles, cookie authentication) and \texttt{core} (crops, regions, diseases, submissions, diagnoses, corrections, statistics). Inside each application, responsibilities are separated:
+\begin{itemize}
+    \item \texttt{models.py} holds the entities and the rules that belong to them, such as the ordered status transition.
+    \item \texttt{serializers.py} validates the input, for example the image type and size.
+    \item \texttt{views.py} exposes the REST endpoints and applies the role permissions.
+    \item \texttt{tasks.py} runs the model in the background with the Django tasks framework.
+    \item \texttt{inference.py} is the only module that talks to the model, through the stable facade \texttt{predict\_api.predict()} of the ML package. The model can change without touching the API.
+\end{itemize}
+
+\paragraph{Asynchronous prediction.} Running the model takes tens of milliseconds to several seconds on a CPU. To keep uploads fast, the API saves the submission, enqueues a task and answers immediately; a separate worker process runs the model and stores the diagnosis. The dashboard refreshes the submission until the diagnosis is ready.
+
+\paragraph{Physical architecture.} Figure~\ref{fig:deployment} shows the deployment view. An nginx container serves the Angular dashboard and forwards \texttt{/api}, \texttt{/admin}, \texttt{/media} and \texttt{/static} to the Django API running under gunicorn. The API and the worker share a PostgreSQL database and a media volume for the photos; the model checkpoint is mounted read-only into both. The mobile application calls the same API.
+
+\umlfig{Deployment}{Deployment diagram}{fig:deployment}
+
+\newpage
+\subsection{Tools and Environment}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{longtable}{|c|p{12cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Tool} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{Tool} & \textbf{Description} \\
+\hline
+\endhead
+\toolrow{django.png}{Django 6 \& Django REST Framework}{Python web framework and toolkit used for the REST API, the administration site and the background tasks \cite{django, drf}.}
+\toolrow{angular.png}{Angular 22}{TypeScript framework used for the review dashboard, with standalone components, signals and lazy-loaded routes \cite{angular}; charts are drawn with Chart.js and maps with Leaflet.}
+\toolrow{flutter.png}{Flutter}{Cross-platform framework used for the farmer mobile application.}
+\toolrow{pytorch.png}{PyTorch \& torchvision}{Deep learning framework used to fine-tune the EfficientNet-B0 classifier \cite{pytorch, efficientnet}; scikit-learn computes the evaluation metrics.}
+\toolrow{python.png}{Python}{Language of the API and of the model pipeline.}
+\toolrow{ts.png}{TypeScript}{Strongly typed superset of JavaScript used for the dashboard.}
+\toolrow{postgresql.png}{PostgreSQL}{Relational database storing all platform data; SQLite is used for quick local development.}
+\toolrow{jsonwebtokens.png}{JWT \& Argon2}{Access and refresh tokens in HttpOnly cookies; Argon2 password hashing.}
+\toolrow{docker.png}{Docker \& Docker Compose}{Containers for the database, the API, the worker and the dashboard behind nginx.}
+\toolrow{githubactions.png}{GitHub Actions}{Continuous integration: Ruff, Bandit, migrations check, tests with coverage, pip-audit, dashboard build and tests, npm audit and Docker build.}
+\toolrow{turborepo.png}{Turborepo \& npm workspaces}{Monorepo tooling running the build, test and dev tasks of every application.}
+\toolrow{git.png}{Git}{Distributed version control system.}
+\toolrow{github.png}{GitHub}{Hosting of the repository and collaboration platform.}
+\toolrow{vs.png}{Visual Studio Code}{Source code editor used for the whole project.}
+\toolrow{latex.png}{\LaTeX{} \& PlantUML}{Writing of this report and of its UML diagrams \cite{plantuml}.}
+\caption{Tools and technologies used in the project}
+\label{tab:tools}
+\end{longtable}
+\end{center}
+
+\section{Conclusion}
+This chapter presented both the functional and technical specifications. The first part described the actors, the status workflow, the business rules, the global use case and class diagrams and the product backlog. The second part outlined the quality requirements, the security measures, the architecture of the solution and the tools used to implement it. In the next chapter, we focus on the first sprint.

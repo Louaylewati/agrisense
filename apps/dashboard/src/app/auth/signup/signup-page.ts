@@ -8,6 +8,8 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { LanguageSwitch } from '../../shared/language-switch';
 import { AuthService, authErrorMessage, homeFor } from '../../auth.service';
 
 function matchingPasswords(control: AbstractControl): ValidationErrors | null {
@@ -19,7 +21,7 @@ function matchingPasswords(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-signup-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, LanguageSwitch],
   templateUrl: './signup-page.html',
 })
 export class SignupPage {

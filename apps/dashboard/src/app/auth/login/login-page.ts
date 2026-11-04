@@ -1,13 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { AuthService, authErrorMessage, homeFor } from '../../auth.service';
+import { RolePipe, TranslatePipe } from '../../i18n/translate.pipe';
+import { LanguageSwitch } from '../../shared/language-switch';
+import { AuthService, DevAccount, authErrorMessage, homeFor } from '../../auth.service';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, RolePipe, LanguageSwitch],
   templateUrl: './login-page.html',
 })
 export class LoginPage {
@@ -21,6 +24,12 @@ export class LoginPage {
     identifier: ['', Validators.required],
     password: ['', Validators.required],
   });
+  protected readonly devAccounts = toSignal(this.auth.devCredentials(), { initialValue: [] });
+
+  protected useDevAccount({ identifier, password }: DevAccount): void {
+    this.form.setValue({ identifier, password });
+    this.feedback.set(null);
+  }
 
   protected submit(): void {
     if (this.form.invalid || this.isSubmitting()) {

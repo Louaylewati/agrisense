@@ -1,0 +1,30 @@
+\begin{tikzpicture}
+\seqpart[actor]{A}{0}{Agronomist}
+\seqpart{UI}{2.9}{SubmissionDetail\\Page (Angular)}
+\seqpart{V}{6.2}{Submission\\ReviewView}
+\seqpart{P}{9.0}{IsAgronomist}
+\seqpart{S}{11.4}{Submission}
+\seqpart{AL}{13.6}{auditlog}
+\seqpart[db]{DB}{15.8}{PostgreSQL}
+\seqstart
+\msg{A}{UI}{select the verified\\disease, add notes}
+\msg{UI}{V}{POST .../review/ \{corrected\_class, notes\}}
+\msg{V}{P}{has\_permission(user)}
+\fragopen{a}
+\ret{P}{V}{denied}
+\ret{V}{UI}{403}
+\fragelse{1.9}{16.8}{[agronomist or admin]}
+\msg{V}{DB}{BEGIN; SELECT submission FOR UPDATE}
+\fragopen{b}
+\ret{V}{UI}{400 ``not a diagnosed submission''}
+\fragelse{4.6}{16.6}{[diagnosed]}
+\msg{V}{S}{advance\_to(reviewed)}
+\msg{V}{DB}{INSERT correction (agronomist = user)}
+\msg{V}{DB}{UPDATE submission; COMMIT}
+\msg{DB}{AL}{log both changes with the actor}
+\ret{V}{UI}{200 updated submission}
+\fragclose{b}{4.6}{16.6}{alt}{[no diagnosis or already corrected]}
+\fragclose{a}{1.9}{16.8}{alt}{[user is a farmer]}
+\ret{UI}{A}{status: Reviewed}
+\seqlifelines{A,UI,V,P,S,AL,DB}
+\end{tikzpicture}

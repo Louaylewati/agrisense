@@ -1,13 +1,13 @@
 <main class="auth-layout">
-  <section class="welcome-panel" aria-label="AgriSense introduction">
-    <a class="brand" routerLink="/login" aria-label="AgriSense home">
+  <section class="welcome-panel" [attr.aria-label]="'auth.introLabel' | t">
+    <a class="brand" routerLink="/login" [attr.aria-label]="'nav.home' | t">
       <span class="brand-mark" aria-hidden="true">🌱</span>
       <span>Agri<span class="brand-light">Sense</span></span>
     </a>
     <div class="welcome-copy">
-      <span class="eyebrow"><span class="eyebrow-dot"></span> GROW WITH CONFIDENCE</span>
-      <h1>Good things<br />grow <em>together.</em></h1>
-      <p>Your fields, your insights, your next great harvest. Bring your farm into focus with AgriSense.</p>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> {{ 'auth.welcomeEyebrow' | t }}</span>
+      <h1>{{ 'auth.welcomeTitle1' | t }}<br />{{ 'auth.welcomeTitle2' | t }} <em>{{ 'auth.welcomeTitle3' | t }}</em></h1>
+      <p>{{ 'auth.welcomeBody' | t }}</p>
       <div class="field-art" aria-hidden="true">
         <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
         <div class="field-lines"></div>
@@ -16,17 +16,18 @@
         <div class="plant plant-three"><span></span><span></span></div>
       </div>
     </div>
-    <div class="welcome-foot"><span class="foot-line"></span><span>Smarter farming starts here</span></div>
+    <div class="welcome-foot"><span class="foot-line"></span><span>{{ 'auth.welcomeFoot' | t }}</span></div>
   </section>
-  <section class="form-panel" aria-label="Sign in">
+  <section class="form-panel" [attr.aria-label]="'auth.signIn' | t">
+    <app-language-switch />
     <a class="mobile-brand brand" routerLink="/login">🌱 <span>Agri<span class="brand-light">Sense</span></span></a>
     <div class="auth-card">
       <div class="form-heading">
-        <span class="eyebrow">WELCOME BACK</span>
-        <h2>Sign in to your account</h2>
-        <p class="card-intro">Pick up where you left off and see what’s growing.</p>
+        <span class="eyebrow">{{ 'login.eyebrow' | t }}</span>
+        <h2>{{ 'login.title' | t }}</h2>
+        <p class="card-intro">{{ 'login.intro' | t }}</p>
       </div>
-      <p class="auth-switch">New to AgriSense? <a routerLink="/signup">Create an account</a></p>
+      <p class="auth-switch">{{ 'login.newHere' | t }} <a routerLink="/signup">{{ 'login.createAccount' | t }}</a></p>
       @if (auth.initializationError(); as error) {
         <div class="form-alert" role="alert">{{ error }}</div>
       }
@@ -35,26 +36,37 @@
       }
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <label class="field">
-          <span>Username or email</span>
-          <input type="text" formControlName="identifier" placeholder="you@example.com" autocomplete="username" autocapitalize="none" required />
+          <span>{{ 'login.identifier' | t }}</span>
+          <input type="text" formControlName="identifier" [placeholder]="'login.identifierPlaceholder' | t" autocomplete="username" autocapitalize="none" required />
           @if (form.controls.identifier.touched && form.controls.identifier.hasError('required')) {
-            <small class="field-error">Enter your username or email.</small>
+            <small class="field-error">{{ 'login.identifierRequired' | t }}</small>
           }
         </label>
         <label class="field">
-          <span>Password</span>
-          <input type="password" formControlName="password" placeholder="Enter your password" autocomplete="current-password" required />
+          <span>{{ 'auth.password' | t }}</span>
+          <input type="password" formControlName="password" [placeholder]="'login.passwordPlaceholder' | t" autocomplete="current-password" required />
           @if (form.controls.password.touched && form.controls.password.hasError('required')) {
-            <small class="field-error">Enter your password.</small>
+            <small class="field-error">{{ 'login.passwordRequired' | t }}</small>
           }
         </label>
         <button class="primary-button" type="submit" [disabled]="form.invalid || isSubmitting()">
-          {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
-          @if (!isSubmitting()) { <span aria-hidden="true">→</span> }
+          {{ (isSubmitting() ? 'login.signingIn' : 'auth.signIn') | t }}
+          @if (!isSubmitting()) { <span class="forward-arrow" aria-hidden="true">→</span> }
         </button>
       </form>
-      <p class="form-note"><span class="lock-icon" aria-hidden="true">◆</span>Your information is encrypted and kept private.</p>
+      @if (devAccounts().length) {
+        <div class="dev-credentials-list">
+          @for (account of devAccounts(); track account.role) {
+            <button class="dev-credentials" type="button" (click)="useDevAccount(account)">
+              <span class="dev-credentials-label">{{ 'login.devAccount' | t: { role: (account.role | role) } }}</span>
+              <span class="dev-credentials-value">{{ account.identifier }} / {{ account.password }}</span>
+              <span class="dev-credentials-action">{{ 'login.devFill' | t }}</span>
+            </button>
+          }
+        </div>
+      }
+      <p class="form-note"><span class="lock-icon" aria-hidden="true">◆</span>{{ 'auth.privacyNote' | t }}</p>
     </div>
-    <footer class="form-footer">© 2026 AgriSense <span>·</span> Growing a better tomorrow</footer>
+    <footer class="form-footer">© 2026 AgriSense <span>·</span> {{ 'auth.footer' | t }}</footer>
   </section>
 </main>

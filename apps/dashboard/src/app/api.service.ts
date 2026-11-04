@@ -1,17 +1,18 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, filter, switchMap, take, takeWhile, timer } from 'rxjs';
 import { Role } from './auth.service';
+import { translate } from './i18n/i18n';
 
 const API = '/api';
 
 export type SubmissionStatus = 'submitted' | 'diagnosed' | 'reviewed' | 'closed';
 
 export const STATUS_LABELS: Record<SubmissionStatus, string> = {
-  submitted: 'Waiting for diagnosis',
-  diagnosed: 'Awaiting review',
-  reviewed: 'Reviewed',
-  closed: 'Closed',
+  submitted: translate('status.submitted'),
+  diagnosed: translate('status.diagnosed'),
+  reviewed: translate('status.reviewed'),
+  closed: translate('status.closed'),
 };
 
 export interface Page<T> {
@@ -117,6 +118,48 @@ export interface Stats {
   average_confidence: number | null;
 }
 
+export interface MapPoint {
+  id: number;
+  latitude: number;
+  longitude: number;
+  status: SubmissionStatus;
+  /** Verified label when reviewed, otherwise the model's prediction; null before diagnosis. */
+  label: string | null;
+  verified: boolean;
+  confidence: number | null;
+  crop_name: string;
+  region_name: string | null;
+  submitted_at: string;
+}
+
+export interface MapData {
+  points: MapPoint[];
+  total: number;
+  truncated: boolean;
+}
+
+export interface ClassMetrics {
+  label: string;
+  support: number;
+  predicted: number;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+}
+
+export interface ModelPerformance {
+  reviewed: number;
+  accuracy: number | null;
+  macro_f1: number | null;
+  classes: string[];
+  /** Rows are the verified label, columns the model's prediction, in `classes` order. */
+  matrix: number[][];
+  per_class: ClassMetrics[];
+  by_model_version: { model_version: string; reviewed: number; agreement: number | null }[];
+  by_confidence: { band: string; reviewed: number; agreement: number | null }[];
+  weekly: { week_start: string; reviewed: number; agreement: number | null }[];
+}
+
 export interface ManagedUser {
   id: number;
   username: string;
@@ -140,6 +183,14 @@ export interface AuditEntry {
   changes: Record<string, [string, string]> | null;
   remote_addr: string | null;
 }
+
+/** The background worker has not diagnosed it yet and has not reported a failure. */
+export function awaitingModel(submission: Submission): boolean {
+  return submission.status === 'submitted' && !submission.prediction_error;
+}
+
+const POLL_INTERVAL_MS = 2000;
+const POLL_ATTEMPTS = 60;
 
 /** Drops empty values so they are not sent as filters. */
 export function toParams(query: object): HttpParams {
@@ -176,6 +227,22 @@ export class ApiService {
     return this.http.get<Submission>(`${API}/submissions/${id}/`);
   }
 
+  /**
+   * Re-reads a submission every two seconds while the worker is still diagnosing it and
+   * emits it once it is diagnosed or failed. Gives up silently after two minutes.
+   */
+  watchDiagnosis(submission: Submission): Observable<Submission> {
+    if (!awaitingModel(submission)) {
+      return new Observable((subscriber) => subscriber.complete());
+    }
+    return timer(POLL_INTERVAL_MS, POLL_INTERVAL_MS).pipe(
+      take(POLL_ATTEMPTS),
+      switchMap(() => this.submission(submission.id)),
+      takeWhile((latest) => awaitingModel(latest), true),
+      filter((latest) => !awaitingModel(latest)),
+    );
+  }
+
   submit(details: NewSubmission): Observable<Submission> {
     const body = new FormData();
     body.set('crop', String(details.crop));
@@ -208,6 +275,14 @@ export class ApiService {
 
   stats(query: SubmissionQuery = {}): Observable<Stats> {
     return this.http.get<Stats>(`${API}/stats/`, { params: toParams(query) });
+  }
+
+  mapPoints(query: SubmissionQuery = {}): Observable<MapData> {
+    return this.http.get<MapData>(`${API}/map/`, { params: toParams(query) });
+  }
+
+  modelPerformance(query: SubmissionQuery = {}): Observable<ModelPerformance> {
+    return this.http.get<ModelPerformance>(`${API}/model-performance/`, { params: toParams(query) });
   }
 
   trainingSet(): Observable<Blob> {

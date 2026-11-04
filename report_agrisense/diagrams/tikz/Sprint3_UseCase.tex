@@ -1,0 +1,19 @@
+\begin{tikzpicture}
+\node[uc] (L) at (5,6.6) {Log in from the phone};
+\node[uc] (S) at (5,5.0) {Send a submission};
+\node[uc] (R) at (5,3.4) {See the diagnosis result};
+\node[uc] (H) at (5,1.8) {Browse my history};
+\node[uc] (C) at (10.7,6.0) {Capture or pick\\a photo};
+\node[uc] (T) at (10.7,4.4) {Tag crop and region};
+\node[uc] (G) at (10.7,2.8) {Read the GPS position};
+\node[uc] (A) at (10.7,1.2) {See the advice text};
+\coordinate (top) at (7.8,7.5);
+\node[sysbox, fit=(L)(H)(C)(A)(top),
+      label={[anchor=north, font=\small\bfseries, yshift=-3pt]north:Sprint 3: Farmer Mobile Application}] {};
+\pic (F) at (0.6,4.0) {actor=Farmer};
+\foreach \u in {L,S,R,H} \draw[assoc] (F-r) -- (\u.west);
+\draw[incl] (S) -- node[above, sloped]{\inc} (C);
+\draw[incl] (S) -- node[above, sloped]{\inc} (T);
+\draw[incl] (S.south east) -- node[below, sloped]{\inc} (G);
+\draw[incl] (A) -- node[below, sloped]{\ext} (R);
+\end{tikzpicture}

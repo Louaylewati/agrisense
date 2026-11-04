@@ -5,8 +5,11 @@
   --ink: #1b2922;
   --muted: #78827c;
   --line: #e5e9e4;
+  // IBM Plex Sans and Plex Sans Arabic are designed as a pair, so mixed English and Arabic
+  // text matches. The script of the page goes first so its punctuation and digits match too.
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   color: var(--ink);
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -32,7 +35,7 @@ app-root {
   display: block;
   min-height: 100dvh;
   color: var(--ink);
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .auth-layout {
@@ -139,7 +142,7 @@ app-root {
 .welcome-copy h1 {
   margin: 24px 0 17px;
   color: #f7f8f2;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Georgia, "Times New Roman", "IBM Plex Sans Arabic", serif;
   font-size: clamp(48px, 5.6vw, 76px);
   font-weight: 400;
   letter-spacing: -2.7px;
@@ -426,6 +429,52 @@ form {
   font-size: 9px;
 }
 
+.dev-credentials-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.dev-credentials {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px dashed var(--leaf);
+  border-radius: 6px;
+  background: #f5f9f1;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  transition: background 150ms ease;
+}
+
+.dev-credentials:hover {
+  background: #ebf3e3;
+}
+
+.dev-credentials-label {
+  color: var(--leaf);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.dev-credentials-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dev-credentials-action {
+  color: var(--muted);
+  font-size: 10px;
+}
+
 .form-alert {
   margin: 0 0 16px;
   padding: 11px 12px;
@@ -512,7 +561,7 @@ form {
 }
 
 .account-name {
-  margin-right: 8px;
+  margin-inline-end: 8px;
   color: #657169;
   font-size: 12px;
 }
@@ -547,7 +596,7 @@ form {
 .navbar-error {
   position: absolute;
   top: calc(100% + 7px);
-  right: 18px;
+  inset-inline-end: 18px;
   max-width: min(420px, calc(100vw - 36px));
   margin: 0;
   padding: 10px 13px;
@@ -575,7 +624,7 @@ form {
 .content-heading h1 {
   margin: 10px 0 8px;
   color: #1c2b23;
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   font-size: clamp(30px, 4vw, 40px);
   font-weight: 650;
   letter-spacing: -1.4px;
@@ -672,7 +721,7 @@ form {
   margin: 0;
   color: #304037;
   font-weight: 600;
-  text-align: right;
+  text-align: end;
 }
 
 .request-panel h2,
@@ -858,7 +907,7 @@ form {
 .admin-feedback {
   margin-top: 16px;
   padding: 14px;
-  border-left: 3px solid #7ba77a;
+  border-inline-start: 3px solid #7ba77a;
   background: #f5f8f2;
   color: #415449;
   font-size: 12px;
@@ -918,7 +967,7 @@ form {
   border-collapse: collapse;
   color: #48574d;
   font-size: 11px;
-  text-align: left;
+  text-align: start;
 }
 
 .table-scroll th,
@@ -932,6 +981,8 @@ form {
   color: #7a867d;
   font-size: 10px;
   font-weight: 650;
+  // Explicit: header cells centre unless their alignment is set (inheriting `start` is not enough).
+  text-align: start;
   text-transform: uppercase;
 }
 
@@ -1182,7 +1233,7 @@ form {
 }
 
 .score-bars li > span:last-child {
-  text-align: right;
+  text-align: end;
 }
 
 .score-track {
@@ -1435,4 +1486,180 @@ form {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+// ---- Map ----
+.map-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.map-canvas {
+  height: 520px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  z-index: 0;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--ink);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  strong {
+    color: var(--muted);
+    font-weight: 600;
+  }
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 2px #fff;
+
+  &.hollow {
+    background: #fff;
+    border: 2px solid var(--dot);
+    box-shadow: none;
+  }
+}
+
+.map-tooltip {
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+
+  small {
+    color: var(--muted);
+  }
+}
+
+// ---- Tables with numbers ----
+.table-scroll .numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+// ---- Confusion matrix ----
+.confusion-matrix {
+  th[scope='row'] {
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .matrix-cell {
+    min-width: 84px;
+    color: var(--ink);
+
+    small {
+      display: block;
+      color: inherit;
+      opacity: 0.8;
+    }
+
+    &.dark {
+      color: #fff;
+    }
+
+    &.diagonal {
+      outline: 2px solid var(--forest);
+      outline-offset: -2px;
+    }
+  }
+}
+
+// ---- Location picker (request form) ----
+.location-picker {
+  height: 280px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  cursor: crosshair;
+  z-index: 0;
+}
+
+.location-pin {
+  span {
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50% 50% 50% 0;
+    background: var(--forest);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+    transform: rotate(-45deg);
+    cursor: grab;
+  }
+}
+
+.field-hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+
+// ---- Arabic and right-to-left ----
+:root:lang(ar) {
+  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+}
+
+// Arabic letters join; any letter-spacing (used for the Latin headings and eyebrows) breaks them.
+:root:lang(ar) * {
+  letter-spacing: normal !important;
+}
+
+:root:lang(ar) .welcome-copy h1 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+// Arrows point the way you read: forward is left in Arabic.
+[dir='rtl'] .forward-arrow,
+[dir='rtl'] .back-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.language-switch {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--forest);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  &:hover {
+    background: #f0f5ed;
+  }
+
+  &:lang(ar) {
+    font-family: "IBM Plex Sans Arabic", sans-serif;
+  }
+
+  &:lang(en) {
+    font-family: "IBM Plex Sans", sans-serif;
+  }
+}
+
+.form-panel > .language-switch {
+  align-self: flex-end;
+  margin-bottom: 12px;
 }

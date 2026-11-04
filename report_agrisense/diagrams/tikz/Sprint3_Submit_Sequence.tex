@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\seqpart[actor]{F}{0}{Farmer}
+\seqpart{CA}{2.7}{CaptureScreen}
+\seqpart{CS}{5.2}{CameraService}
+\seqpart{GS}{7.7}{LocationService}
+\seqpart{SR}{10.4}{Submission\\Repository}
+\seqpart{AC}{13.0}{ApiClient}
+\seqpart{API}{15.8}{AgriSense API}
+\seqstart
+\msg{F}{CA}{take a photo}
+\msg{CA}{CS}{takePhoto()}
+\ret{CS}{CA}{File}
+\msg{CA}{GS}{currentPosition()}
+\ret{GS}{CA}{LatLng}
+\msg{F}{CA}{choose crop and region, Send}
+\msg{CA}{SR}{submit(photo, crop, region, lat, lon)}
+\msg{SR}{AC}{postMultipart(/api/submissions/)}
+\msg{AC}{API}{POST /api/submissions/}
+\fragopen{o}
+\ret{API}{AC}{401}
+\msg{AC}{API}{POST /api/auth/refresh/}
+\ret{API}{AC}{200 + new cookies}
+\msg{AC}{API}{POST /api/submissions/ again}
+\fragclose{o}{12.2}{16.8}{opt}{[access token expired]}
+\ret{API}{AC}{201 submission}
+\ret{AC}{SR}{JSON}
+\ret{SR}{CA}{Submission}
+\selfmsg{CA}{open ResultScreen}
+\ret{CA}{F}{status: Submitted, then the diagnosis}
+\seqlifelines{F,CA,CS,GS,SR,AC,API}
+\end{tikzpicture}

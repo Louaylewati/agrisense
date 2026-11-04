@@ -1,0 +1,58 @@
+\begin{tikzpicture}
+% Swimlanes
+\foreach \x/\name in {0/Farmer, 5.6/AgriSense, 11.2/Agronomist} {
+  \draw[black!50] (\x-2.8,1.2) rectangle (\x+2.8,-20.2);
+  \node[font=\small\bfseries] at (\x,0.8) {\name};
+}
+\draw[black!50] (-2.8,0.4) -- (14,0.4);
+% Farmer
+\node[initial] (st) at (0,-0.1) {};
+\node[act] (a1) at (0,-1.1) {Photograph a leaf};
+\node[act] (a2) at (0,-2.3) {Tag crop, region\\and location};
+\node[decision] (d1) at (0,-3.8) {Network\\available?};
+\node[act] (a3) at (0,-5.4) {Queue the submission\\until the network returns};
+\node[decision, minimum size=0.6cm] (mg) at (0,-6.5) {};
+\node[act] (a4) at (0,-7.5) {Send the submission};
+% System
+\node[act] (s1) at (5.6,-7.5) {Validate the image and store\\(status: Submitted)};
+\node[act] (s2) at (5.6,-8.7) {Worker runs the model};
+\node[act] (s3) at (5.6,-9.9) {Store the diagnosis\\(status: Diagnosed)};
+\node[forkbar, minimum width=7.5cm] (fk) at (5.6,-10.9) {};
+% Farmer result
+\node[act] (a5) at (0,-12.0) {See the diagnosis\\and the advice};
+\node[final] (fe) at (0,-13.3) {};
+% Agronomist
+\node[act] (g1) at (11.2,-12.0) {Open the case in\\the review queue};
+\node[decision] (d2) at (11.2,-13.5) {Prediction\\correct?};
+\node[act=2.3cm] (g2) at (9.7,-15.0) {Confirm the\\diagnosis};
+\node[act=2.3cm] (g3) at (12.7,-15.0) {Correct the class\\and add notes};
+\node[decision, minimum size=0.6cm] (m) at (11.2,-16.1) {};
+\node[act] (s4) at (5.6,-16.1) {Store the correction\\(status: Reviewed)};
+\node[act] (g4) at (11.2,-17.5) {Close the case};
+\node[act] (s5) at (5.6,-18.6) {Status: Closed; the verified\\label joins the training set};
+\node[final] (end) at (5.6,-19.7) {};
+
+\draw[flow] (st) -- (a1);
+\draw[flow] (a1) -- (a2);
+\draw[flow] (a2) -- (d1);
+\draw[flow] (d1) -- node[right, font=\scriptsize]{[no]} (a3);
+\draw[flow] (a3) -- (mg);
+\draw[flow] (mg) -- (a4);
+\draw[flow] (d1.east) -- node[above, font=\scriptsize]{[yes]} ++(1.2,0) |- (mg.east);
+\draw[flow] (a4) -- (s1);
+\draw[flow] (s1) -- (s2);
+\draw[flow] (s2) -- (s3);
+\draw[flow] (s3) -- (fk);
+\draw[flow] (fk.south -| a5) -- (a5);
+\draw[flow] (fk.south -| g1) -- (g1);
+\draw[flow] (a5) -- (fe);
+\draw[flow] (g1) -- (d2);
+\draw[flow] (d2.west) -| node[above, pos=0.3, font=\scriptsize]{[yes]} (g2);
+\draw[flow] (d2.east) -| node[above, pos=0.3, font=\scriptsize]{[no]} (g3);
+\draw[flow] (g2) |- (m);
+\draw[flow] (g3) |- (m);
+\draw[flow] (m) -- (s4);
+\draw[flow] (s4.south) |- (g4.west);
+\draw[flow] (g4.south) |- (s5.east);
+\draw[flow] (s5) -- (end);
+\end{tikzpicture}

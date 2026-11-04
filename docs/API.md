@@ -61,11 +61,14 @@ Status only moves forward, one step at a time:
 | `latitude`, `longitude` | no | Send both or neither; up to 6 decimal places |
 | `description` | no | At most 5000 characters |
 
-The model runs straight away. The response is `201` with the submission:
+The response is `201` as soon as the photo is saved, with status `submitted` and no
+`diagnosis`: the model runs in a background worker. Poll `GET /submissions/{id}/` (every 2 s
+works well) until one of these happens:
 
-- status `diagnosed` and a `diagnosis` object when the model ran, or
-- status `submitted` with `prediction_error` set when the model was unavailable. The photo is
-  kept, and an agronomist can re-run the model later.
+- status `diagnosed` with a `diagnosis` object: the model ran.
+- status still `submitted` but `prediction_error` set: the model was unavailable. The worker
+  retries on its own (5 attempts, backing off from 2 to 8 minutes) and clears the error when it
+  succeeds; an agronomist can also re-run it from the dashboard.
 
 ### Reading submissions
 
@@ -114,6 +117,8 @@ otherwise `diagnosis.predicted_class`.
 | POST | `/submissions/{id}/review/` | `{corrected_class: disease id, notes?}` | status `diagnosed`; send the predicted disease's id to confirm |
 | POST | `/submissions/{id}/close/` | `{}` | status `reviewed` |
 | GET | `/stats/` | | Same filters as the list; counts, 30-day trend, model agreement |
+| GET | `/map/` | | Same filters as the list; located submissions as `{points, total, truncated}` (2000 most recent). Each point: `id, latitude, longitude, status, label` (verified label, else prediction, else `null`), `verified, confidence, crop_name, region_name, submitted_at` |
+| GET | `/model-performance/` | | Same filters; over reviewed cases: `accuracy, macro_f1, classes, matrix` (rows verified, columns predicted), `per_class` precision/recall/F1, agreement `by_model_version`, `by_confidence` band and `weekly` |
 | GET | `/training-set/` | | CSV of closed cases with verified labels, for retraining |
 
 ## Admin only

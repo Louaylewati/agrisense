@@ -1,19 +1,21 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
-import { ApiService, Disease, STATUS_LABELS, Submission, SubmissionStatus } from '../api.service';
+import { ApiService, Disease, STATUS_LABELS, Submission, SubmissionStatus, awaitingModel } from '../api.service';
 import { AuthService, authErrorMessage } from '../auth.service';
 import { DiagnosisSummary } from '../shared/diagnosis-summary';
 import { StatusBadge } from '../shared/status-badge';
+import { NamePipe, TranslatePipe } from '../i18n/translate.pipe';
 
 const STEPS: SubmissionStatus[] = ['submitted', 'diagnosed', 'reviewed', 'closed'];
 
 @Component({
   selector: 'app-submission-detail-page',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, DiagnosisSummary, StatusBadge],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, DiagnosisSummary, StatusBadge, TranslatePipe, NamePipe],
   templateUrl: './submission-detail-page.html',
 })
 export class SubmissionDetailPage implements OnInit {
@@ -22,6 +24,8 @@ export class SubmissionDetailPage implements OnInit {
 
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly awaitingModel = awaitingModel;
   protected readonly submission = signal<Submission | null>(null);
   protected readonly diseases = signal<Disease[]>([]);
   protected readonly error = signal<string | null>(null);
@@ -37,8 +41,11 @@ export class SubmissionDetailPage implements OnInit {
   ngOnInit(): void {
     this.api.submission(Number(this.id())).subscribe({
       next: (submission) => {
-        this.submission.set(submission);
-        this.presetCorrection(submission);
+        this.show(submission);
+        this.api
+          .watchDiagnosis(submission)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((latest) => this.show(latest));
       },
       error: (error: unknown) => this.error.set(authErrorMessage(error)),
     });
@@ -87,12 +94,14 @@ export class SubmissionDetailPage implements OnInit {
     this.isBusy.set(true);
     this.error.set(null);
     request.pipe(finalize(() => this.isBusy.set(false))).subscribe({
-      next: (updated) => {
-        this.submission.set(updated);
-        this.presetCorrection(updated);
-      },
+      next: (updated) => this.show(updated),
       error: (error: unknown) => this.error.set(authErrorMessage(error)),
     });
+  }
+
+  private show(submission: Submission): void {
+    this.submission.set(submission);
+    this.presetCorrection(submission);
   }
 
   /** Start the review form on the model's own answer, so confirming is one click. */

@@ -1,4 +1,8 @@
-from django.test import TestCase
+from io import StringIO
+from unittest import mock
+
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from .models import User
@@ -129,3 +133,91 @@ class UserManagementApiTests(TestCase):
     def test_non_admins_cannot_manage_users(self):
         self.client.force_authenticate(self.farmer)
         self.assertEqual(self.client.get("/api/users/").status_code, 403)
+
+
+class BootstrapAdminCommandTests(TestCase):
+    env = {
+        "ADMIN_USERNAME": "siteadmin",
+        "ADMIN_EMAIL": "admin@example.com",
+        "ADMIN_PASSWORD": "HarvestGate!2026",
+    }
+
+    def run_command(self, env):
+        with mock.patch.dict("os.environ", env):
+            call_command("bootstrap_admin", stdout=StringIO())
+
+    def test_creates_superuser_with_admin_role(self):
+        self.run_command(self.env)
+
+        admin = User.objects.get(username="siteadmin")
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.is_staff)
+        self.assertEqual(admin.role, User.Role.ADMIN)
+        self.assertTrue(admin.check_password("HarvestGate!2026"))
+
+    def test_leaves_existing_admin_untouched(self):
+        self.run_command(self.env)
+        self.run_command({**self.env, "ADMIN_PASSWORD": "AnotherSecret!2026"})
+
+        admin = User.objects.get(username="siteadmin")
+        self.assertTrue(admin.check_password("HarvestGate!2026"))
+
+    def test_skips_when_not_configured(self):
+        self.run_command({"ADMIN_USERNAME": "", "ADMIN_PASSWORD": ""})
+
+        self.assertFalse(User.objects.filter(is_superuser=True).exists())
+
+    def test_rejects_weak_password(self):
+        with self.assertRaises(CommandError):
+            self.run_command({**self.env, "ADMIN_PASSWORD": "short"})
+
+        self.assertFalse(User.objects.filter(username="siteadmin").exists())
+
+    def test_creates_demo_farmer_when_configured(self):
+        self.run_command(
+            {**self.env, "FARMER_USERNAME": "demofarmer", "FARMER_PASSWORD": "GreenField!2026"}
+        )
+
+        farmer = User.objects.get(username="demofarmer")
+        self.assertEqual(farmer.role, User.Role.FARMER)
+        self.assertFalse(farmer.is_staff)
+        self.assertFalse(farmer.is_superuser)
+        self.assertTrue(farmer.check_password("GreenField!2026"))
+
+
+class DevCredentialsApiTests(TestCase):
+    env = {
+        "ADMIN_USERNAME": "siteadmin",
+        "ADMIN_PASSWORD": "HarvestGate!2026",
+        "FARMER_USERNAME": "demofarmer",
+        "FARMER_PASSWORD": "GreenField!2026",
+    }
+
+    def get(self, env=None):
+        with mock.patch.dict("os.environ", env if env is not None else self.env):
+            return APIClient().get("/api/auth/dev-credentials/")
+
+    @override_settings(DEBUG=True)
+    def test_returns_bootstrap_credentials_in_debug(self):
+        response = self.get()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data,
+            [
+                {"role": "admin", "identifier": "siteadmin", "password": "HarvestGate!2026"},
+                {"role": "farmer", "identifier": "demofarmer", "password": "GreenField!2026"},
+            ],
+        )
+
+    @override_settings(DEBUG=True)
+    def test_lists_only_configured_accounts(self):
+        only_admin = {**self.env, "FARMER_USERNAME": "", "FARMER_PASSWORD": ""}
+        self.assertEqual([account["role"] for account in self.get(only_admin).data], ["admin"])
+
+        nothing = {key: "" for key in self.env}
+        self.assertEqual(self.get(nothing).status_code, 404)
+
+    @override_settings(DEBUG=False)
+    def test_hidden_outside_debug(self):
+        self.assertEqual(self.get().status_code, 404)

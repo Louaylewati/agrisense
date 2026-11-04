@@ -1,35 +1,35 @@
 <section class="content-heading">
   <div>
-    <span class="eyebrow">MY SUBMISSIONS</span>
-    <h1>Crop health history</h1>
-    <p>Every photo you have sent, its diagnosis, and the agronomist's verdict.</p>
+    <span class="eyebrow">{{ 'history.eyebrow' | t }}</span>
+    <h1>{{ 'history.title' | t }}</h1>
+    <p>{{ 'history.intro' | t }}</p>
   </div>
   <div class="heading-actions">
-    <select class="compact-select" aria-label="Filter by status" [value]="status()" (change)="filterStatus($event)">
-      <option value="">All statuses</option>
+    <select class="compact-select" [attr.aria-label]="'history.filterStatus' | t" [value]="status()" (change)="filterStatus($event)">
+      <option value="">{{ 'common.allStatuses' | t }}</option>
       @for (option of statuses; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
-    <button class="secondary-button" type="button" (click)="load()" [disabled]="isLoading()">Refresh</button>
+    <button class="secondary-button" type="button" (click)="load()" [disabled]="isLoading()">{{ 'common.refresh' | t }}</button>
   </div>
 </section>
 
 @if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
 @if (isLoading()) {
-  <p class="empty-state" role="status">Loading your submissions…</p>
+  <p class="empty-state" role="status">{{ 'history.loading' | t }}</p>
 } @else if (!page().results.length) {
-  <p class="empty-state">No submissions yet. <a routerLink="/request">Send your first leaf photo</a>.</p>
+  <p class="empty-state">{{ 'history.empty' | t }} <a routerLink="/request">{{ 'history.emptyLink' | t }}</a></p>
 } @else {
   <div class="request-list">
     @for (submission of page().results; track submission.id) {
       <article class="panel diagnosis-card history-card">
-        <img class="thumb" [src]="submission.image" [alt]="'Leaf photo for request ' + submission.id" loading="lazy" />
+        <img class="thumb" [src]="submission.image" [alt]="'common.leafPhotoFor' | t: { id: submission.id }" loading="lazy" />
         <div>
           <div class="diagnosis-card-heading">
             <div>
-              <span class="eyebrow">{{ submission.crop_name }} · {{ submission.submitted_at | date: 'medium' }}</span>
-              <h3><a routerLink="/submissions/{{ submission.id }}">Request #{{ submission.id }}</a></h3>
+              <span class="eyebrow">{{ submission.crop_name | name }} · {{ submission.submitted_at | date: 'medium' }}</span>
+              <h3><a routerLink="/submissions/{{ submission.id }}">{{ 'common.requestNumber' | t: { id: submission.id } }}</a></h3>
             </div>
             <app-status-badge [status]="submission.status" />
           </div>

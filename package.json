@@ -9,7 +9,7 @@
   ],
   "main": "index.js",
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev worker",
     "build": "turbo run build",
     "test": "turbo run test"
   },

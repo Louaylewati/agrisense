@@ -1,0 +1,48 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Core flow of AgriSense: from photo to verified label (activity diagram)}}{4}{figure.1.1}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Scrum cycle applied to AgriSense}}{6}{figure.1.2}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Release planning (Gantt chart)}}{6}{figure.1.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Global use case diagram}}{9}{figure.2.1}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Global class diagram}}{10}{figure.2.2}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Deployment diagram}}{15}{figure.2.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Sprint 1 use case diagram}}{20}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Sprint 1 class diagram}}{22}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Login sequence diagram}}{24}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Submit photo sequence diagram}}{25}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Django administration: crops, regions and diseases}}{26}{figure.3.5}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Sprint 2 use case diagram}}{30}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Sprint 2 class diagram}}{32}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Automatic diagnosis sequence diagram}}{34}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Review diagnosis sequence diagram}}{35}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Sign-in interface}}{36}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Sign-up interface}}{36}{figure.4.6}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces New request: photo, crop, region and location}}{37}{figure.4.7}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces My submissions}}{37}{figure.4.8}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Dashboard: trends and filters}}{38}{figure.4.9}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Review queue}}{39}{figure.4.10}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Submission review: diagnosis and correction}}{39}{figure.4.11}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Map of submissions}}{40}{figure.4.12}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Model performance against verified labels}}{41}{figure.4.13}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces User management}}{42}{figure.4.14}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces Audit log}}{42}{figure.4.15}%
+\contentsline {figure}{\numberline {4.16}{\ignorespaces Dashboard in Arabic (right to left)}}{43}{figure.4.16}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Sprint 3 use case diagram}}{45}{figure.5.1}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Sprint 3 class diagram}}{46}{figure.5.2}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Capture and submit sequence diagram (mobile application)}}{47}{figure.5.3}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Mobile application: sign-in}}{47}{figure.5.4}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Mobile application: photo capture and tagging}}{48}{figure.5.5}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Mobile application: diagnosis result}}{48}{figure.5.6}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Mobile application: submission history}}{48}{figure.5.7}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Sprint 4 use case diagram}}{50}{figure.6.1}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Sprint 4 class diagram}}{51}{figure.6.2}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces State diagram of a queued submission}}{52}{figure.6.3}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Synchronization sequence diagram}}{53}{figure.6.4}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Mobile application: offline queue}}{54}{figure.6.5}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Sprint 5 use case diagram: validated scenarios}}{56}{figure.7.1}%

@@ -5,6 +5,19 @@
       "cache": false,
       "persistent": true
     },
+    "migrate": {
+      "cache": false
+    },
+    "@agrisense/backend#dev": {
+      "dependsOn": ["migrate"],
+      "cache": false,
+      "persistent": true
+    },
+    "worker": {
+      "dependsOn": ["migrate"],
+      "cache": false,
+      "persistent": true
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]

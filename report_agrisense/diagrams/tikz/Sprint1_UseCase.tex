@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+\node[uc] (R)  at (5,8.0) {Create an account};
+\node[uc] (L)  at (5,6.5) {Log in};
+\node[uc] (LO) at (5,5.0) {Log out};
+\node[uc] (S)  at (5,3.5) {Submit a leaf photo};
+\node[uc] (LS) at (5,2.0) {List my submissions};
+\node[uc] (RF) at (10.6,6.5) {Stay signed in\\(refresh the token)};
+\node[uc] (VA) at (10.6,3.5) {Validate the image\\and the location};
+\node[uc] (VS) at (10.6,2.0) {View a submission\\and its diagnosis};
+\node[uc] (TM) at (10.6,9.6) {Train the classifier};
+\node[uc] (EV) at (10.6,8.1) {Evaluate the classifier};
+\coordinate (top) at (7.8,10.5);
+\node[sysbox, fit=(R)(LS)(VS)(TM)(top),
+      label={[anchor=north, font=\small\bfseries, yshift=-3pt]north:Sprint 1: Foundations}] {};
+\pic (V) at (0.6,7.6) {actor=Visitor};
+\pic (F) at (0.6,3.6) {actor=Farmer};
+\pic (M) at (15.0,8.6) {actor={ML engineer}};
+\draw[assoc] (V-r) -- (R.west);
+\foreach \u in {L,LO,S,LS} \draw[assoc] (F-r) -- (\u.west);
+\foreach \u in {TM,EV} \draw[assoc] (M-l) -- (\u.east);
+\draw[incl] (RF) -- node[above]{\ext} (L);
+\draw[incl] (S) -- node[above]{\inc} (VA);
+\draw[incl] (VS) -- node[above]{\ext} (LS);
+\end{tikzpicture}

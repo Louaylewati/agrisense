@@ -1,0 +1,34 @@
+\begin{tikzpicture}
+\seqpart{V}{0}{SubmissionList\\CreateView}
+\seqpart[db]{DB}{3.2}{PostgreSQL\\(task queue)}
+\seqpart{W}{6.2}{Prediction worker\\(db\_worker)}
+\seqpart{T}{9.2}{predict\_submission\\apply\_prediction}
+\seqpart{I}{12.4}{inference\\predict\_leaf\_image()}
+\seqpart{ML}{15.4}{predict\_api\\(EfficientNet-B0)}
+\seqstart
+\msg{V}{DB}{INSERT submission}
+\msg{V}{DB}{enqueue task(id)}
+\selfmsg{V}{answer 201 at once}
+\msg{W}{DB}{fetch the next task}
+\msg{W}{T}{predict\_submission(id, attempt)}
+\msg{T}{DB}{load submission (status = submitted)}
+\msg{T}{I}{predict\_leaf\_image(photo bytes)}
+\fragopen{a}
+\ret{I}{T}{InferenceUnavailable}
+\msg{T}{DB}{save prediction\_error}
+\msg{T}{DB}{enqueue again after a delay (attempt + 1)}
+\fragelse{-1.0}{16.6}{[model available]}
+\msg{I}{ML}{predict(image)}
+\ret{ML}{I}{class, confidence, scores, version}
+\ret{I}{T}{prediction}
+\selfmsg{T}{validate, match the Disease}
+\msg{T}{DB}{BEGIN; SELECT ... FOR UPDATE}
+\fragopen{b}
+\msg{T}{DB}{ROLLBACK: already diagnosed}
+\fragelse{2.0}{14.0}{[still submitted]}
+\msg{T}{DB}{INSERT diagnosis (advice copied)}
+\msg{T}{DB}{UPDATE status = diagnosed; COMMIT}
+\fragclose{b}{2.0}{14.0}{alt}{[status changed meanwhile]}
+\fragclose{a}{-1.0}{16.6}{alt}{[checkpoint missing]}
+\seqlifelines{V,DB,W,T,I,ML}
+\end{tikzpicture}

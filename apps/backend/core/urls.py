@@ -4,6 +4,8 @@ from .views import (
     AuditLogView,
     CropListView,
     DiseaseListView,
+    MapView,
+    ModelPerformanceView,
     RegionListView,
     StatsView,
     SubmissionCloseView,
@@ -32,6 +34,8 @@ urlpatterns = [
     ),
     path("submissions/<int:pk>/close/", SubmissionCloseView.as_view(), name="submission-close"),
     path("stats/", StatsView.as_view(), name="stats"),
+    path("map/", MapView.as_view(), name="map"),
+    path("model-performance/", ModelPerformanceView.as_view(), name="model-performance"),
     path("training-set/", TrainingSetExportView.as_view(), name="training-set"),
     path("audit-log/", AuditLogView.as_view(), name="audit-log"),
 ]

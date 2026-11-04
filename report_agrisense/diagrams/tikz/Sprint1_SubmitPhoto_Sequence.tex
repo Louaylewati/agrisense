@@ -1,0 +1,27 @@
+\begin{tikzpicture}
+\seqpart[actor]{F}{0}{Farmer}
+\seqpart{UI}{2.8}{Client\\(web / mobile)}
+\seqpart{V}{6.0}{SubmissionList\\CreateView}
+\seqpart{S}{9.0}{Submission\\Serializer}
+\seqpart{M}{11.6}{Submission}
+\seqpart{AL}{13.8}{auditlog}
+\seqpart[db]{DB}{16.0}{PostgreSQL}
+\seqstart
+\msg{F}{UI}{choose photo, crop,\\region, location}
+\msg{UI}{V}{POST /api/submissions/ (multipart)}
+\msg{V}{S}{is\_valid()}
+\selfmsg{S}{check type (JPEG, PNG, WebP),\\size $\leq$ 5 MB, coordinates}
+\fragopen{a}
+\ret{S}{V}{ValidationError}
+\ret{V}{UI}{400 + messages}
+\ret{UI}{F}{show the errors}
+\fragelse{1.8}{17.0}{[valid]}
+\msg{V}{S}{save(farmer = request.user)}
+\msg{S}{M}{create(status = submitted)}
+\msg{M}{DB}{INSERT submission, store photo}
+\msg{M}{AL}{log the creation}
+\ret{V}{UI}{201 submission}
+\ret{UI}{F}{status: Submitted}
+\fragclose{a}{1.8}{17.0}{alt}{[invalid image or coordinates]}
+\seqlifelines{F,UI,V,S,M,AL,DB}
+\end{tikzpicture}

@@ -5,13 +5,15 @@ import { finalize } from 'rxjs';
 import { ApiService, AuditEntry, Page } from '../api.service';
 import { authErrorMessage } from '../auth.service';
 import { Pager } from '../shared/pager';
+import { TranslatePipe } from '../i18n/translate.pipe';
+import { translate } from '../i18n/i18n';
 
 const EMPTY_PAGE: Page<AuditEntry> = { count: 0, next: null, previous: null, results: [] };
 
 @Component({
   selector: 'app-audit-log-page',
   standalone: true,
-  imports: [DatePipe, FormsModule, Pager],
+  imports: [DatePipe, FormsModule, Pager, TranslatePipe],
   templateUrl: './audit-log-page.html',
 })
 export class AuditLogPage implements OnInit {
@@ -22,6 +24,17 @@ export class AuditLogPage implements OnInit {
   protected readonly search = signal('');
   protected readonly error = signal<string | null>(null);
   protected readonly isLoading = signal(true);
+  protected readonly actionLabels: Record<AuditEntry['action'], string> = {
+    create: translate('audit.create'),
+    update: translate('audit.update'),
+    delete: translate('audit.delete'),
+    access: translate('audit.access'),
+  };
+  protected readonly modelLabels: Record<string, string> = {
+    submission: translate('audit.submission'),
+    diagnosis: translate('audit.diagnosis'),
+    correction: translate('audit.correction'),
+  };
 
   ngOnInit(): void {
     this.load();

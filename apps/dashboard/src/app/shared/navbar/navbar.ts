@@ -2,11 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService, authErrorMessage } from '../../auth.service';
+import { RolePipe, TranslatePipe } from '../../i18n/translate.pipe';
+import { LanguageSwitch } from '../language-switch';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, RolePipe, LanguageSwitch],
   templateUrl: './navbar.html',
 })
 export class Navbar {

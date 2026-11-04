@@ -1,0 +1,127 @@
+% UML styles for the TikZ diagrams in diagrams/tikz/. Loaded from Main.tex.
+\usetikzlibrary{shapes.multipart,shapes.geometric,fit,arrows.meta}
+
+\definecolor{umlborder}{HTML}{1F3A93}
+\definecolor{umlhead}{HTML}{DCE6F5}
+\definecolor{umlfill}{HTML}{F5F8FC}
+\definecolor{ucfill}{HTML}{DCEBF7}
+\definecolor{actorfill}{HTML}{FEFECE}
+
+\tikzset{
+  % Use case diagrams
+  uc/.style={ellipse, draw=umlborder, fill=ucfill, thick, align=center, font=\footnotesize,
+             minimum width=3.5cm, minimum height=1.05cm, inner sep=1pt},
+  sysbox/.style={draw=umlborder!80!black, thick, rounded corners=3pt, inner sep=0.4cm},
+  assoc/.style={draw=black!75},
+  incl/.style={draw=black!70, dashed, -{Stealth[length=2.2mm]}, font=\scriptsize},
+  gen/.style={draw=black!75, -{Triangle[open, length=3mm, width=2.6mm]}},
+  pics/actor/.style={code={
+    \draw[thick, fill=actorfill] (0,0.62) circle (0.17);
+    \draw[thick] (0,0.45) -- (0,0.05) (-0.3,0.32) -- (0.3,0.32)
+                 (0,0.05) -- (-0.22,-0.35) (0,0.05) -- (0.22,-0.35);
+    \node[font=\footnotesize\bfseries, align=center, anchor=north] at (0,-0.4) {#1};
+    \coordinate (-r) at (0.4,0.2);
+    \coordinate (-l) at (-0.4,0.2);
+    \coordinate (-t) at (0,0.85);
+    \coordinate (-b) at (0,-0.85);}},
+  % Class diagrams
+  umlclass/.style={rectangle split, rectangle split parts=3, draw=umlborder, thick,
+                   rectangle split part fill={umlhead,umlfill,umlfill},
+                   font=\scriptsize, text width=#1, align=left, inner sep=3pt},
+  umlclass/.default=3.4cm,
+  dep/.style={draw=black!65, dashed, -{Stealth[length=2.2mm]}, font=\scriptsize},
+  link/.style={draw=black!80},
+  compose/.style={draw=black!80, {Diamond[length=3mm, width=2.2mm]}-},
+  mult/.style={font=\scriptsize, inner sep=1.5pt},
+  pkg/.style={draw=black!60, dashed, rounded corners=2pt, inner sep=0.3cm},
+}
+
+% \umlclass[width]{id}{(x,y)}{name}{attributes}{operations}
+\newcommand{\umlclass}[6][3.4cm]{%
+  \node[umlclass=#1] (#2) at #3
+    {\parbox{#1}{\centering\footnotesize #4}\nodepart{two}#5\strut\nodepart{three}#6\strut};}
+\newcommand{\stereo}[1]{{\scriptsize\guillemotleft #1\guillemotright}\\}
+\newcommand{\inc}{\guillemotleft include\guillemotright}
+\newcommand{\ext}{\guillemotleft extend\guillemotright}
+
+% \umlfig[angle]{file in diagrams/tikz}{caption}{label}; use angle=90 for wide diagrams.
+\newcommand{\umlfig}[4][0]{%
+  \begin{figure}[H]
+  \centering
+  \begin{adjustbox}{angle=#1, max width=\textwidth, max totalheight=0.8\textheight}
+  \input{diagrams/tikz/#2}
+  \end{adjustbox}
+  \caption{#3}
+  \label{#4}
+  \end{figure}}
+
+% ---------------------------------------------------------------------------
+% Sequence diagrams
+% \seqpart[box|actor|db]{id}{x}{label}  then messages, then \seqlifelines{id,id,...}
+% Messages move down automatically; \seqgap[n] adds vertical space.
+% ---------------------------------------------------------------------------
+\definecolor{seqfill}{HTML}{E2E8F5}
+\tikzset{
+  seqbox/.style={draw=umlborder, fill=seqfill, thick, font=\scriptsize, align=center,
+                 minimum height=0.8cm, inner sep=3pt},
+  seqdb/.style={cylinder, shape border rotate=90, aspect=0.25, draw=umlborder, fill=seqfill, thick,
+                font=\scriptsize, align=center, minimum height=0.95cm, minimum width=1.6cm},
+  seqmsg/.style={draw=black!85, -{Stealth[length=2mm]}},
+  seqret/.style={draw=black!70, dashed, -{Straight Barb[length=2mm]}},
+  seqlabel/.style={font=\scriptsize, above, inner sep=1.5pt, align=center},
+  fraglabel/.style={draw=black!70, fill=white, font=\scriptsize\bfseries, inner sep=2pt,
+                    anchor=north west},
+}
+\newcommand{\seqx}[1]{\csname seqx@#1\endcsname}
+\newcommand{\seqstart}{\xdef\sy{-1.4}}
+\newcommand{\seqgap}[1][1]{\pgfmathsetmacro\seqtmp{\sy-0.62*#1}\xdef\sy{\seqtmp}}
+\newcommand{\seqpart}[4][box]{%
+  \expandafter\xdef\csname seqx@#2\endcsname{#3}%
+  \def\seqtype{#1}\def\seqactor{actor}\def\seqdbt{db}%
+  \ifx\seqtype\seqactor
+    \pic at (#3,-0.05) {actor={#4}};
+  \else\ifx\seqtype\seqdbt
+    \node[seqdb] at (#3,0) {#4};
+  \else
+    \node[seqbox] at (#3,0) {#4};
+  \fi\fi}
+\newcommand{\seqlifelines}[1]{%
+  \foreach \p in {#1} {\draw[dashed, black!45] (\seqx{\p},-0.5) -- (\seqx{\p},\sy-0.5);}}
+\newcommand{\msg}[3]{\seqgap
+  \draw[seqmsg] (\seqx{#1},\sy) -- node[seqlabel]{#3} (\seqx{#2},\sy);}
+\newcommand{\ret}[3]{\seqgap
+  \draw[seqret] (\seqx{#1},\sy) -- node[seqlabel]{#3} (\seqx{#2},\sy);}
+\newcommand{\selfmsg}[2]{\seqgap
+  \draw[seqmsg] (\seqx{#1},\sy) -- ++(0.5,0) -- ++(0,-0.35) -- ++(-0.5,0);
+  \node[font=\scriptsize, anchor=west, align=left] at (\seqx{#1}+0.55,\sy-0.17) {#2};
+  \seqgap[0.6]}
+% Frames: \fragopen{key}; ... \fragelse{x1}{x2}{[guard]}; ... \fragclose{key}{x1}{x2}{alt}{[guard]}
+\newcommand{\fragopen}[1]{\seqgap[0.9]\expandafter\xdef\csname fragy@#1\endcsname{\sy}}
+\newcommand{\fragelse}[3]{\seqgap[0.9]
+  \draw[dashed, black!60] (#1,\sy+0.3) -- (#2,\sy+0.3);
+  \node[font=\scriptsize\itshape, anchor=north west] at (#1+0.05,\sy+0.28) {#3};}
+\newcommand{\fragclose}[5]{\seqgap[0.6]
+  \edef\fragtop{\csname fragy@#1\endcsname}
+  \draw[black!70] (#2,\fragtop+0.3) rectangle (#3,\sy);
+  \node[fraglabel] (fl) at (#2,\fragtop+0.3) {#4};
+  \node[font=\scriptsize\itshape, anchor=west] at ([xshift=2pt]fl.east) {#5};}
+
+% Activity and state diagrams
+\tikzset{
+  act/.style={rectangle, rounded corners=6pt, draw=umlborder, fill=ucfill, thick, font=\scriptsize,
+              align=center, text width=#1, minimum height=0.75cm, inner sep=3pt},
+  act/.default=3.6cm,
+  decision/.style={diamond, aspect=1.6, draw=umlborder, fill=umlhead, thick, font=\scriptsize,
+                   align=center, inner sep=1pt},
+  flow/.style={draw=black!80, -{Stealth[length=2.2mm]}},
+  initial/.style={circle, fill=black, minimum size=0.35cm, inner sep=0},
+  final/.style={circle, draw=black, thick, fill=white, minimum size=0.42cm, inner sep=0,
+                path picture={\fill[black] (path picture bounding box.center) circle (0.12cm);}},
+  forkbar/.style={rectangle, fill=black, minimum height=0.12cm, inner sep=0},
+  state/.style={rectangle, rounded corners=8pt, draw=umlborder, fill=ucfill, thick, font=\footnotesize,
+                align=center, minimum width=2.8cm, minimum height=1cm},
+  device/.style={draw=umlborder, fill=umlfill, thick, font=\scriptsize, align=center, inner sep=4pt},
+  comp/.style={draw=umlborder, fill=seqfill, thick, font=\scriptsize, align=center, inner sep=4pt,
+               text width=#1},
+  comp/.default=3cm,
+}

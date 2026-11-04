@@ -12,6 +12,7 @@ import {
   tap,
   throwError,
 } from 'rxjs';
+import { translate } from './i18n/i18n';
 
 export const AUTH_API = '/api/auth';
 
@@ -28,6 +29,11 @@ export interface AuthUser {
 export interface LoginCredentials {
   identifier: string;
   password: string;
+}
+
+/** A bootstrap account the login page offers in local development (DEBUG only). */
+export interface DevAccount extends LoginCredentials {
+  role: 'admin' | 'farmer';
 }
 
 export interface RegistrationDetails {
@@ -85,6 +91,11 @@ export class AuthService {
     );
   }
 
+  /** The bootstrap admin's credentials; the API only answers in local development. */
+  devCredentials(): Observable<DevAccount[]> {
+    return this.http.get<DevAccount[]>(`${AUTH_API}/dev-credentials/`).pipe(catchError(() => of([])));
+  }
+
   logout(): Observable<void> {
     return this.withCsrf(() => this.http.post<void>(`${AUTH_API}/logout/`, {})).pipe(
       tap(() => this.user.set(null)),
@@ -139,7 +150,7 @@ function hasCookie(name: string): boolean {
 export function authErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) {
-      return 'Unable to reach AgriSense. Check your connection and try again.';
+      return translate('error.offline');
     }
 
     const body: unknown = error.error;
@@ -164,7 +175,7 @@ export function authErrorMessage(error: unknown): string {
     return error.message;
   }
 
-  return 'Something went wrong. Please try again.';
+  return translate('error.generic');
 }
 
 export function isUnauthorized(error: unknown): boolean {

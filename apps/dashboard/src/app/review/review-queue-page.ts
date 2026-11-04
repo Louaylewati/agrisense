@@ -15,13 +15,14 @@ import {
 import { authErrorMessage } from '../auth.service';
 import { Pager } from '../shared/pager';
 import { StatusBadge } from '../shared/status-badge';
+import { NamePipe, TranslatePipe } from '../i18n/translate.pipe';
 
 const EMPTY_PAGE: Page<Submission> = { count: 0, next: null, previous: null, results: [] };
 
 @Component({
   selector: 'app-review-queue-page',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, Pager, StatusBadge],
+  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, Pager, StatusBadge, TranslatePipe, NamePipe],
   templateUrl: './review-queue-page.html',
 })
 export class ReviewQueuePage implements OnInit {

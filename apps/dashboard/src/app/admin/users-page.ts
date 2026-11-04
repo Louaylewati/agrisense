@@ -5,13 +5,14 @@ import { finalize } from 'rxjs';
 import { ApiService, ManagedUser, Page } from '../api.service';
 import { AuthService, Role, authErrorMessage } from '../auth.service';
 import { Pager } from '../shared/pager';
+import { RolePipe, TranslatePipe } from '../i18n/translate.pipe';
 
 const EMPTY_PAGE: Page<ManagedUser> = { count: 0, next: null, previous: null, results: [] };
 
 @Component({
   selector: 'app-users-page',
   standalone: true,
-  imports: [DatePipe, FormsModule, Pager],
+  imports: [DatePipe, FormsModule, Pager, TranslatePipe, RolePipe],
   templateUrl: './users-page.html',
 })
 export class UsersPage implements OnInit {

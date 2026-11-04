@@ -1,5 +1,4 @@
 import csv
-import logging
 from datetime import timedelta
 
 from auditlog.models import LogEntry
@@ -19,20 +18,21 @@ from rest_framework.views import APIView
 from accounts.permissions import IsAdmin, IsAgronomist
 
 from .filters import SubmissionFilter
-from .inference import InferenceUnavailable, predict_leaf_image
+from .inference import InferenceUnavailable
 from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
 from .serializers import (
     CropSerializer,
     DiseaseSerializer,
-    PredictionResultSerializer,
     RegionSerializer,
     ReviewSerializer,
     SubmissionSerializer,
 )
-
-logger = logging.getLogger(__name__)
+from .tasks import apply_prediction, predict_submission, record_prediction_error
 
 TREND_DAYS = 30
+MAP_POINT_LIMIT = 2000
+# Agreement per confidence band shows whether low-confidence predictions are wrong more often.
+CONFIDENCE_BANDS = ((0.0, 0.6, "Below 60%"), (0.6, 0.8, "60–80%"), (0.8, 1.01, "80% and above"))
 
 
 class ModelUnavailableResponse(APIException):
@@ -59,39 +59,6 @@ def visible_submissions(user):
     if user.role == "farmer":
         return submissions.filter(farmer=user)
     return submissions
-
-
-def apply_prediction(submission):
-    submission.image.open("rb")
-    try:
-        prediction = predict_leaf_image(submission.image.read())
-    finally:
-        submission.image.close()
-
-    result = PredictionResultSerializer(data=prediction)
-    result.is_valid(raise_exception=True)
-    values = result.validated_data
-    disease = Disease.objects.filter(name__iexact=values["predicted_class"]).first()
-
-    with transaction.atomic():
-        Diagnosis.objects.create(
-            submission=submission,
-            predicted_class=values["predicted_class"],
-            disease=disease,
-            confidence=values["confidence"],
-            scores=values.get("scores", {}),
-            advice=disease.advice if disease else "",
-            model_version=values["model_version"],
-            inference_ms=values.get("inference_ms"),
-        )
-        advance(submission, Submission.Status.DIAGNOSED)
-        submission.prediction_error = ""
-        submission.save(update_fields=("status", "prediction_error", "updated_at"))
-
-
-def record_prediction_error(submission, error):
-    submission.prediction_error = str(error)
-    submission.save(update_fields=("prediction_error", "updated_at"))
 
 
 class ReferenceListView(generics.ListCreateAPIView):
@@ -134,11 +101,9 @@ class SubmissionListCreateView(generics.ListCreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         submission = serializer.save(farmer=request.user)
-        try:
-            apply_prediction(submission)
-        except InferenceUnavailable as error:
-            record_prediction_error(submission, error)
-            logger.warning("Submission %s is queued without a diagnosis: %s", submission.pk, error)
+        # The worker diagnoses it; the farmer polls the submission until it is diagnosed. With
+        # the database backend the task row commits with the request's transaction, if any.
+        predict_submission.enqueue(submission.pk)
 
         submission = visible_submissions(request.user).get(pk=submission.pk)
         return Response(self.get_serializer(submission).data, status=status.HTTP_201_CREATED)
@@ -291,6 +256,162 @@ class StatsView(APIView):
                 "average_confidence": submissions.aggregate(
                     value=Avg("diagnosis__confidence")
                 )["value"],
+            }
+        )
+
+
+def filtered_submissions(request):
+    filterset = SubmissionFilter(request.query_params, queryset=Submission.objects.all())
+    if not filterset.is_valid():
+        raise serializers.ValidationError(filterset.errors)
+    return filterset.qs
+
+
+def agreement(confirmed, reviewed):
+    return round(confirmed / reviewed, 4) if reviewed else None
+
+
+class MapView(APIView):
+    """Located submissions as light map points, honouring the submission filters."""
+
+    permission_classes = (IsAgronomist,)
+
+    def get(self, request):
+        located = filtered_submissions(request).filter(
+            latitude__isnull=False, longitude__isnull=False
+        )
+        rows = (
+            located.order_by("-submitted_at")
+            .annotate(
+                label=Coalesce(
+                    "diagnosis__correction__corrected_class__name",
+                    "diagnosis__predicted_class",
+                ),
+            )
+            .values(
+                "id",
+                "latitude",
+                "longitude",
+                "status",
+                "label",
+                "submitted_at",
+                crop_name=F("crop__name"),
+                region_name=F("region__name"),
+                confidence=F("diagnosis__confidence"),
+                verified=F("diagnosis__correction__id"),
+            )[:MAP_POINT_LIMIT]
+        )
+        points = [
+            {
+                **row,
+                "latitude": float(row["latitude"]),
+                "longitude": float(row["longitude"]),
+                "verified": row["verified"] is not None,
+            }
+            for row in rows
+        ]
+        total = located.count()
+        return Response({"points": points, "total": total, "truncated": total > len(points)})
+
+
+class ModelPerformanceView(APIView):
+    """How the model does against agronomist-verified labels: confusion matrix and agreement."""
+
+    permission_classes = (IsAgronomist,)
+
+    def get(self, request):
+        reviewed = list(
+            filtered_submissions(request)
+            .filter(diagnosis__correction__isnull=False)
+            .order_by("diagnosis__correction__created_at")
+            .values_list(
+                "diagnosis__predicted_class",
+                "diagnosis__correction__corrected_class__name",
+                "diagnosis__confidence",
+                "diagnosis__model_version",
+                "diagnosis__correction__created_at",
+            )
+        )
+
+        classes = list(Disease.objects.values_list("name", flat=True))
+        known = {name.lower() for name in classes}
+        for predicted, verified, *_ in reviewed:
+            for name in (predicted, verified):
+                if name.lower() not in known:
+                    classes.append(name)
+                    known.add(name.lower())
+        index = {name.lower(): position for position, name in enumerate(classes)}
+
+        # Rows are the verified label, columns the model's prediction.
+        matrix = [[0] * len(classes) for _ in classes]
+        for predicted, verified, *_ in reviewed:
+            matrix[index[verified.lower()]][index[predicted.lower()]] += 1
+
+        per_class = []
+        for position, name in enumerate(classes):
+            true_positive = matrix[position][position]
+            support = sum(matrix[position])
+            predicted_total = sum(row[position] for row in matrix)
+            precision = true_positive / predicted_total if predicted_total else None
+            recall = true_positive / support if support else None
+            f1 = (
+                2 * precision * recall / (precision + recall)
+                if precision and recall
+                else (0.0 if support or predicted_total else None)
+            )
+            per_class.append(
+                {
+                    "label": name,
+                    "support": support,
+                    "predicted": predicted_total,
+                    "precision": None if precision is None else round(precision, 4),
+                    "recall": None if recall is None else round(recall, 4),
+                    "f1": None if f1 is None else round(f1, 4),
+                }
+            )
+        scored = [item["f1"] for item in per_class if item["support"]]
+
+        def grouped(key_of, keys=None):
+            totals = {}
+            for row in reviewed:
+                key = key_of(row)
+                count, confirmed = totals.get(key, (0, 0))
+                totals[key] = (count + 1, confirmed + (row[0].lower() == row[1].lower()))
+            return [
+                (key, *totals.get(key, (0, 0)))
+                for key in (keys if keys is not None else totals)
+            ]
+
+        def band_of(row):
+            return next(label for low, high, label in CONFIDENCE_BANDS if low <= row[2] < high)
+
+        def week_of(row):
+            day = timezone.localtime(row[4]).date()
+            return (day - timedelta(days=day.weekday())).isoformat()
+
+        confirmed = sum(predicted.lower() == verified.lower() for predicted, verified, *_ in reviewed)
+        return Response(
+            {
+                "reviewed": len(reviewed),
+                "accuracy": agreement(confirmed, len(reviewed)),
+                "macro_f1": round(sum(scored) / len(scored), 4) if scored else None,
+                "classes": classes,
+                "matrix": matrix,
+                "per_class": per_class,
+                "by_model_version": [
+                    {"model_version": key, "reviewed": count, "agreement": agreement(ok, count)}
+                    for key, count, ok in grouped(lambda row: row[3])
+                ],
+                "by_confidence": [
+                    {"band": key, "reviewed": count, "agreement": agreement(ok, count)}
+                    for key, count, ok in grouped(
+                        band_of, [label for *_, label in CONFIDENCE_BANDS]
+                    )
+                ],
+                "weekly": [
+                    {"week_start": key, "reviewed": count, "agreement": agreement(ok, count)}
+                    for key, count, ok in grouped(week_of)
+                ],
             }
         )
 

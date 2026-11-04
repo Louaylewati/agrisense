@@ -1,0 +1,37 @@
+\begin{tikzpicture}
+% Farmer column
+\node[uc] (L)  at (4.8,11.2) {Log in / log out};
+\node[uc] (R)  at (4.8,9.8)  {Create an account};
+\node[uc] (S)  at (4.8,8.4)  {Submit a leaf photo\\(crop, region, location)};
+\node[uc] (Q)  at (4.8,6.6)  {Queue a submission\\offline};
+\node[uc] (V)  at (4.8,5.2)  {View my submissions\\and diagnoses};
+% System column
+
+\node[uc] (D)  at (7.4,2.3)  {Diagnose a submission};
+% Agronomist and admin column
+\node[uc] (RQ) at (12.4,11.0) {Review the queue};
+\node[uc] (CC) at (12.4,9.6)  {Confirm or correct\\a diagnosis};
+\node[uc] (CL) at (12.4,8.2)  {Close a case};
+\node[uc] (TR) at (12.4,6.8)  {View trends, map and\\model performance};
+\node[uc] (EX) at (12.4,5.4)  {Export the training set};
+\node[uc] (P)  at (12.4,4.0)  {Re-run the model};
+\node[uc] (MU) at (12.4,2.2)  {Manage users};
+\node[uc] (AL) at (12.4,0.8)  {Read the audit log};
+\coordinate (top) at (8.6,12.1);
+\node[sysbox, fit=(L)(V)(D)(RQ)(AL)(top),
+      label={[anchor=north, font=\small\bfseries, yshift=-3pt]north:AgriSense}] (box) {};
+
+\pic (F)  at (0.6,8.0)  {actor=Farmer};
+\pic (W)  at (0.6,2.1)  {actor={Prediction\\worker}};
+\pic (AG) at (16.6,7.8) {actor=Agronomist};
+\pic (AD) at (16.6,1.3) {actor=Admin};
+
+\foreach \u in {L,R,S,V} \draw[assoc] (F-r) -- (\u.west);
+\draw[assoc] (W-r) -- (D.west);
+\foreach \u in {RQ,CC,CL,TR,EX,P} \draw[assoc] (AG-l) -- (\u.east);
+\draw[assoc] (L.north) -- ++(0,1.15) -| (AG-t);
+\foreach \u in {MU,AL} \draw[assoc] (AD-l) -- (\u.east);
+\draw[gen] (AD-t) -- (16.6,6.75);
+\draw[incl] (Q) -- node[right]{\ext} (S);
+\draw[incl] (P.west) -- node[above, sloped]{\inc} (D.east);
+\end{tikzpicture}

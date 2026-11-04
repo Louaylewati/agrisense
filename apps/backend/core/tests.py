@@ -9,6 +9,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from django_tasks_db.models import DBTaskResult
 from PIL import Image
 from rest_framework.test import APIClient
 
@@ -16,6 +17,10 @@ from accounts.models import User
 
 from .inference import InferenceUnavailable
 from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
+from .tasks import predict_submission
+
+IMMEDIATE_TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}
+DATABASE_TASKS = {"default": {"BACKEND": "django_tasks_db.DatabaseBackend"}}
 
 RUST_PREDICTION = {
     "predicted_class": "Rust",
@@ -34,7 +39,10 @@ def sample_image(name="leaf.png", content_type="image/png"):
     return SimpleUploadedFile(name, output.getvalue(), content_type=content_type)
 
 
+@override_settings(TASKS=IMMEDIATE_TASKS)
 class WorkflowTestCase(TestCase):
+    """Runs predictions inline, so a submission comes back already diagnosed."""
+
     def setUp(self):
         self.media_directory = TemporaryDirectory()
         self.addCleanup(self.media_directory.cleanup)
@@ -70,13 +78,13 @@ class WorkflowTestCase(TestCase):
         }
         return self.client.post("/api/submissions/", data, format="multipart")
 
-    @patch("core.views.predict_leaf_image", return_value=RUST_PREDICTION)
+    @patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION)
     def diagnosed_submission(self, _predict):
         return self.submit().data
 
 
 class SubmissionWorkflowTests(WorkflowTestCase):
-    @patch("core.views.predict_leaf_image", return_value=RUST_PREDICTION)
+    @patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION)
     def test_full_workflow_from_photo_to_closed_case(self, predict):
         response = self.submit()
 
@@ -117,7 +125,7 @@ class SubmissionWorkflowTests(WorkflowTestCase):
         farmer_view = self.client.get(f"/api/submissions/{pk}/").data
         self.assertEqual(farmer_view["verified_label"], "Powdery")
 
-    @patch("core.views.predict_leaf_image", side_effect=InferenceUnavailable("No promoted model."))
+    @patch("core.tasks.predict_leaf_image", side_effect=InferenceUnavailable("No promoted model."))
     def test_submission_is_kept_with_clear_error_when_model_is_unavailable(self, _predict):
         response = self.submit()
 
@@ -127,20 +135,20 @@ class SubmissionWorkflowTests(WorkflowTestCase):
         self.assertIsNone(response.data["diagnosis"])
 
     def test_agronomist_can_rerun_the_model_once_it_is_available(self):
-        with patch("core.views.predict_leaf_image", side_effect=InferenceUnavailable("Down.")):
+        with patch("core.tasks.predict_leaf_image", side_effect=InferenceUnavailable("Down.")):
             pk = self.submit().data["id"]
             self.client.force_authenticate(self.agronomist)
             failed = self.client.post(f"/api/submissions/{pk}/prediction/")
         self.assertEqual(failed.status_code, 503)
 
-        with patch("core.views.predict_leaf_image", return_value=RUST_PREDICTION):
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
             retried = self.client.post(f"/api/submissions/{pk}/prediction/")
         self.assertEqual(retried.status_code, 200)
         self.assertEqual(retried.data["status"], Submission.Status.DIAGNOSED)
         self.assertEqual(retried.data["prediction_error"], "")
 
     def test_farmer_cannot_rerun_the_model(self):
-        with patch("core.views.predict_leaf_image", side_effect=InferenceUnavailable("Down.")):
+        with patch("core.tasks.predict_leaf_image", side_effect=InferenceUnavailable("Down.")):
             pk = self.submit().data["id"]
         self.assertEqual(self.client.post(f"/api/submissions/{pk}/prediction/").status_code, 403)
 
@@ -153,6 +161,54 @@ class SubmissionWorkflowTests(WorkflowTestCase):
         response = self.submit(user=self.agronomist)
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Submission.objects.exists())
+
+
+class BackgroundPredictionTests(WorkflowTestCase):
+    @override_settings(TASKS=DATABASE_TASKS)
+    def test_upload_returns_before_the_model_runs(self):
+        with patch("core.tasks.predict_leaf_image") as predict:
+            response = self.submit()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["status"], Submission.Status.SUBMITTED)
+        predict.assert_not_called()
+        self.assertEqual(DBTaskResult.objects.count(), 1)
+
+    @override_settings(TASKS=DATABASE_TASKS, PREDICTION_MAX_ATTEMPTS=2)
+    def test_worker_retries_later_while_the_model_is_unavailable(self):
+        pk = self.submit().data["id"]
+        unavailable = InferenceUnavailable("No promoted model.")
+
+        with patch("core.tasks.predict_leaf_image", side_effect=unavailable):
+            predict_submission.call(pk)
+        retry = DBTaskResult.objects.order_by("run_after").first()  # the first has no run_after
+        self.assertEqual(DBTaskResult.objects.count(), 2)
+        self.assertGreater(retry.run_after, timezone.now())
+        self.assertEqual(retry.args_kwargs["args"], [pk, 2])
+        self.assertEqual(Submission.objects.get(pk=pk).prediction_error, "No promoted model.")
+
+        with patch("core.tasks.predict_leaf_image", side_effect=unavailable):
+            predict_submission.call(pk, 2)
+        self.assertEqual(DBTaskResult.objects.count(), 2, "gives up after the last attempt")
+
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            predict_submission.call(pk, 2)
+        submission = Submission.objects.get(pk=pk)
+        self.assertEqual(submission.status, Submission.Status.DIAGNOSED)
+        self.assertEqual(submission.prediction_error, "")
+
+    def test_worker_skips_submissions_that_are_already_diagnosed(self):
+        pk = self.diagnosed_submission()["id"]
+        with patch("core.tasks.predict_leaf_image") as predict:
+            predict_submission.call(pk)
+        predict.assert_not_called()
+        self.assertEqual(Diagnosis.objects.count(), 1)
+
+    def test_invalid_model_output_is_recorded_not_raised(self):
+        with patch("core.tasks.predict_leaf_image", return_value={"confidence": 2}):
+            response = self.submit()
+        self.assertEqual(response.data["status"], Submission.Status.SUBMITTED)
+        self.assertEqual(response.data["prediction_error"], "The model returned an invalid result.")
 
 
 class BusinessRuleTests(WorkflowTestCase):
@@ -240,7 +296,7 @@ class BusinessRuleTests(WorkflowTestCase):
 class FilterAndStatsTests(WorkflowTestCase):
     def test_submissions_can_be_filtered_by_status_and_predicted_class(self):
         self.diagnosed_submission()
-        with patch("core.views.predict_leaf_image", side_effect=InferenceUnavailable("Down.")):
+        with patch("core.tasks.predict_leaf_image", side_effect=InferenceUnavailable("Down.")):
             self.submit()
 
         self.client.force_authenticate(self.agronomist)
@@ -294,6 +350,66 @@ class FilterAndStatsTests(WorkflowTestCase):
         self.assertEqual(self.client.get("/api/stats/").status_code, 403)
 
 
+class MapAndPerformanceTests(WorkflowTestCase):
+    def review(self, pk, disease):
+        self.client.force_authenticate(self.agronomist)
+        self.client.post(
+            f"/api/submissions/{pk}/review/", {"corrected_class": disease.pk}, format="json"
+        )
+
+    def test_map_returns_located_points_with_their_verified_label(self):
+        corrected = self.diagnosed_submission()["id"]
+        self.review(corrected, self.powdery)
+        self.diagnosed_submission()
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            self.submit(latitude="", longitude="")
+
+        self.client.force_authenticate(self.agronomist)
+        data = self.client.get("/api/map/").data
+        self.assertEqual(data["total"], 2, "the submission without a location is left out")
+        self.assertFalse(data["truncated"])
+        by_id = {point["id"]: point for point in data["points"]}
+        self.assertEqual(by_id[corrected]["label"], "Powdery")
+        self.assertTrue(by_id[corrected]["verified"])
+        self.assertEqual(by_id[corrected]["latitude"], 36.4561)
+        self.assertEqual(by_id[corrected]["region_name"], "Nabeul")
+        self.assertEqual(self.client.get("/api/map/", {"status": "reviewed"}).data["total"], 1)
+
+    def test_model_performance_builds_confusion_matrix_from_reviews(self):
+        confirmed = self.diagnosed_submission()["id"]
+        corrected = self.diagnosed_submission()["id"]
+        self.diagnosed_submission()  # not reviewed: left out
+        self.review(confirmed, self.rust)
+        self.review(corrected, self.powdery)
+
+        data = self.client.get("/api/model-performance/").data
+        self.assertEqual(data["reviewed"], 2)
+        self.assertEqual(data["accuracy"], 0.5)
+        self.assertEqual(data["classes"], ["Healthy", "Powdery", "Rust"])
+        # Rows: verified label. Columns: prediction (always Rust here).
+        self.assertEqual(data["matrix"], [[0, 0, 0], [0, 0, 1], [0, 0, 1]])
+        per_class = {item["label"]: item for item in data["per_class"]}
+        self.assertEqual(per_class["Rust"]["precision"], 0.5)
+        self.assertEqual(per_class["Rust"]["recall"], 1.0)
+        self.assertEqual(per_class["Rust"]["f1"], 0.6667)
+        self.assertEqual(per_class["Powdery"]["f1"], 0.0)
+        self.assertIsNone(per_class["Healthy"]["f1"])
+        self.assertEqual(data["macro_f1"], 0.3333)
+        self.assertEqual(
+            data["by_model_version"],
+            [{"model_version": "efficientnet-b0-test", "reviewed": 2, "agreement": 0.5}],
+        )
+        bands = {item["band"]: item for item in data["by_confidence"]}
+        self.assertEqual(bands["80% and above"]["reviewed"], 2)
+        self.assertIsNone(bands["Below 60%"]["agreement"])
+        self.assertEqual(len(data["weekly"]), 1)
+
+    def test_farmers_cannot_read_the_map_or_performance(self):
+        self.client.force_authenticate(self.farmer)
+        self.assertEqual(self.client.get("/api/map/").status_code, 403)
+        self.assertEqual(self.client.get("/api/model-performance/").status_code, 403)
+
+
 class TrainingSetAndAuditTests(WorkflowTestCase):
     def test_training_set_exports_closed_cases_with_verified_labels(self):
         pk = self.diagnosed_submission()["id"]
@@ -333,7 +449,7 @@ class TrainingSetAndAuditTests(WorkflowTestCase):
         self.client.post(
             "/api/auth/login/", {"identifier": "farmer", "password": password}, format="json"
         )
-        with patch("core.views.predict_leaf_image", return_value=RUST_PREDICTION):
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
             response = self.client.post(
                 "/api/submissions/",
                 {"crop": self.bean.pk, "image": sample_image()},
