@@ -31,5 +31,10 @@ kaggle==2.2.4
 # --- demo interface (app.py) ---
 streamlit==1.65.0
 
+# --- HTTP inference API (serve.py) ---
+fastapi==0.142.2
+uvicorn==0.54.0
+python-multipart==0.0.32
+
 # --- tests ---
 pytest==9.1.1
