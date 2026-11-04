@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_config.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../models/diagnosis.dart';
@@ -75,7 +76,8 @@ class RequestDetailScreen extends StatelessWidget {
                     child: Text(
                       diagnosis != null
                           ? 'Your photo was analysed successfully.'
-                          : 'Your request was submitted and queued for expert review.',
+                          : (reviews.notice ??
+                              'Your request was submitted and queued for expert review.'),
                       style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
                     ),
                   ),
@@ -123,7 +125,15 @@ class RequestDetailScreen extends StatelessWidget {
           if (diagnosis != null)
             _DiagnosisCard(diagnosis: diagnosis)
           else
-            const _PendingCard(),
+            _PendingCard(
+              request: request,
+              retrying: reviews.isRetrying(request.id),
+              lastAttempt: reviews.lastSyncAttempt,
+              canRetry: AppConfig.usesMl &&
+                  request.imagePath != null &&
+                  File(request.imagePath!).existsSync(),
+              onRetry: () => _retryDiagnosis(context, request.id),
+            ),
           if (request.expertNote != null && request.expertNote!.isNotEmpty) ...<Widget>[
             const SizedBox(height: 16),
             _InfoBlock(
@@ -154,6 +164,23 @@ class RequestDetailScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ChatScreen(caseRequest: request),
+      ),
+    );
+  }
+
+  Future<void> _retryDiagnosis(BuildContext context, String requestId) async {
+    final ReviewController reviews = context.read<ReviewController>();
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final bool ok = await reviews.retryDiagnosis(requestId);
+    if (!context.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Diagnosis ready — the AI result is now attached to this case.'
+              : 'The AI service is still unavailable. The case remains queued for '
+                  'expert review.',
+        ),
       ),
     );
   }
@@ -389,10 +416,37 @@ class _DiagnosisCard extends StatelessWidget {
 }
 
 class _PendingCard extends StatelessWidget {
-  const _PendingCard();
+  const _PendingCard({
+    required this.request,
+    required this.retrying,
+    required this.lastAttempt,
+    required this.canRetry,
+    required this.onRetry,
+  });
+
+  final ReviewRequest request;
+  final bool retrying;
+  final DateTime? lastAttempt;
+  final bool canRetry;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final bool hasPhoto =
+        request.imagePath != null && File(request.imagePath!).existsSync();
+
+    final String message;
+    if (!hasPhoto) {
+      message = 'No photo is attached, so this case can only be reviewed by an '
+          'agronomist. You can still discuss it in the case chat.';
+    } else if (!AppConfig.usesMl) {
+      message = 'AI analysis is not configured in this build. An agronomist will '
+          'review your photo and symptoms, then reply with a diagnosis and advice.';
+    } else {
+      message = 'The AI service could not analyse this photo yet. You can retry '
+          'now, or leave the case queued for an agronomist.';
+    }
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -418,12 +472,35 @@ class _PendingCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'No automated diagnosis is attached yet. An agronomist will review '
-            'your photo and symptoms, then reply with a diagnosis and advice. '
-            'You can also start a conversation about this case.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.45),
+          Text(
+            message,
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppColors.muted,
+              height: 1.45,
+            ),
           ),
+          if (lastAttempt != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'Last AI attempt ${timeAgo(lastAttempt!)}',
+              style: const TextStyle(fontSize: 11, color: AppColors.muted),
+            ),
+          ],
+          if (canRetry) ...<Widget>[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: retrying ? null : onRetry,
+              icon: retrying
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(retrying ? 'Retrying AI analysis…' : 'Retry AI analysis'),
+            ),
+          ],
         ],
       ),
     );

@@ -470,17 +470,20 @@ class _Composer extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            SizedBox(
-              width: 46,
-              height: 46,
-              child: FilledButton(
-                onPressed: enabled ? () => onSend(null) : null,
-                style: FilledButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(46, 46),
-                  shape: const CircleBorder(),
+            Tooltip(
+              message: 'Send message',
+              child: SizedBox(
+                width: 46,
+                height: 46,
+                child: FilledButton(
+                  onPressed: enabled ? () => onSend(null) : null,
+                  style: FilledButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(46, 46),
+                    shape: const CircleBorder(),
+                  ),
+                  child: const Icon(Icons.send_rounded, size: 20),
                 ),
-                child: const Icon(Icons.send_rounded, size: 20),
               ),
             ),
           ],

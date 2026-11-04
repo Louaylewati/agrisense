@@ -43,13 +43,13 @@ Mapped to the functional requirements in the cahier des charges:
 
 | Requirement | Status | Where |
 |---|---|---|
-| **FR-MOB-1** — camera or gallery capture, crop and region tagging | Done | `screens/review/request_review_screen.dart` |
-| **FR-MOB-2** — local queue, no submission loss, sync retry on reconnection | Local-first persistence + automatic AI retry done; backend sync hook ready | `services/review_controller.dart`, `services/api_client.dart` |
+| **FR-MOB-1** — camera or gallery capture, crop and region tagging | Done; image existence and 15 MB guard added | `screens/review/request_review_screen.dart` |
+| **FR-MOB-2** — local queue, no submission loss, sync retry on reconnection | Local-first persistence, automatic AI retry and manual **Retry AI analysis** done; backend sync not implemented | `services/review_controller.dart`, `services/api_client.dart` |
 | **FR-MOB-3** — diagnosis result, confidence score, advisory text | Done, real model through `apps/ml/serve.py` | `screens/review/request_detail_screen.dart` |
 | **FR-MOB-4** — history of submissions and outcomes per farmer | Done, filterable by status | `screens/review/history_screen.dart` |
 | Farmer registration / login | Done (local accounts, per-user salt + SHA-256) | `screens/auth/`, `services/auth_controller.dart` |
 | Profile page | Done (editable name, phone, region) | `screens/profile/profile_screen.dart` |
-| Chat with admin / expert | Done (general thread + per-case thread) | `screens/chat/chat_screen.dart` |
+| Chat with admin / expert | UI and persistence done; replies are a clearly labelled local demo | `screens/chat/chat_screen.dart` |
 | Hamburger navigation | Done | `widgets/app_drawer.dart` |
 
 Additional behaviour:
@@ -57,6 +57,11 @@ Additional behaviour:
 - **Honest AI**: the app never invents a prediction. If the ML service is
   unreachable, or no photo is attached, the request is stored as `pending` and
   queued for expert review.
+- **Transparent retry**: a pending case shows the last AI attempt and a
+  **Retry AI analysis** button. On success the real diagnosis replaces the
+  pending card; on failure the case stays queued with a clear message.
+- **Safe uploads**: the app verifies the copied image exists and rejects files
+  larger than 15 MB before submission, matching the inference service limit.
 - **Static, curated advisory** per class (V1 requirement: advice is not
   LLM-generated).
 - **Demo expert replies** are clearly labelled as simulated, and are disabled
@@ -179,7 +184,11 @@ apps/mobile/
 │       ├── review/history_screen.dart
 │       ├── chat/chat_screen.dart
 │       └── profile/profile_screen.dart
-├── test/widget_test.dart
+├── test/
+│   ├── auth_controller_test.dart
+│   ├── models_test.dart
+│   ├── review_controller_test.dart
+│   └── widget_test.dart
 ├── android/                         # generated scaffold + permissions
 ├── ios/                             # generated scaffold + Info.plist keys
 └── pubspec.yaml
@@ -286,14 +295,17 @@ diagnosis.
 The app has no hard dependency on a server, which makes it demonstrable offline
 and on any phone:
 
-| | Demo mode (default) | Backend mode |
+| | Demo mode (current) | Prepared backend mode (not implemented) |
 |---|---|---|
 | Accounts | On-device, salted SHA-256 hashes | Django auth endpoints |
 | Requests | `SharedPreferences` | Django REST + S3 images |
 | Expert chat | Simulated replies, labelled in the UI | Real agronomist messages |
 | AI | Real ML service if reachable, otherwise pending | Django orchestrates the ML service |
 
-Switch to backend mode at build time:
+The app currently runs in **demo mode**. The `API_BASE_URL` define and
+`ApiClient` describe the intended backend contract, but authentication,
+submissions and chat are not yet wired to Django. The build-time configuration
+is prepared for that future integration:
 
 ```powershell
 flutter run `
@@ -322,7 +334,8 @@ The demo account is created on first use:
   - `diagnosed` — AI result attached,
   - `reviewed` — an agronomist confirmed or corrected the case,
   - `rejected` — closed without a diagnosis.
-- `ApiClient` defines the REST shape for the Django phase. Wiring
+- `ApiClient` defines the REST shape for the Django phase. It is **not wired**
+  into authentication, submission or chat in this milestone. Wiring
   `ReviewController` to it is intentionally a small, isolated change: load
   remote requests on refresh, POST new ones, and retry all `pending` records on
   reconnection.
@@ -333,6 +346,11 @@ The demo account is created on first use:
   - on pull-to-refresh.
   A request created offline therefore becomes `diagnosed` as soon as the
   service is reachable, without the farmer resubmitting anything.
+- **Manual retry.** The request detail page shows the pending card, the last AI
+  attempt time and a **Retry AI analysis** button. The button is shown only when
+  the request is pending, a photo exists and an ML endpoint is configured.
+- **Image guard.** The review screen verifies the copied image exists and rejects
+  files over 15 MB with a clear message before creating a request.
 
 ---
 
@@ -344,8 +362,19 @@ flutter analyze
 flutter test
 ```
 
-Current status: **0 analyzer issues, 5 tests passing** (validators, login
-screen, demo sign-in → dashboard).
+Current status: **0 analyzer issues, 27 tests passing**.
+
+| Test file | Tests | Coverage |
+|---|---:|---|
+| `test/models_test.dart` | 5 | Diagnosis, request, user and chat serialisation |
+| `test/auth_controller_test.dart` | 7 | Signup, duplicate email, login errors, demo login, profile update, session, logout |
+| `test/review_controller_test.dart` | 8 | Diagnosis creation, offline queue, manual retry, automatic sync, chat, per-farmer isolation |
+| `test/widget_test.dart` | 7 | Validators, signed-out screen, demo sign-in, history filters, pending retry card |
+
+Actual validation on the Android emulator also confirmed the dashboard, review
+form, diagnosis detail with a real AI result, and the case chat. See the root
+[`README.md`](../../README.md#14-testing-and-validation) for the full validation
+record.
 
 ---
 
@@ -373,6 +402,9 @@ HTTPS before any production deployment.**
 ---
 
 ## 12. Backend integration guide
+
+> **Not implemented in this milestone.** `ApiClient` documents the intended
+> contract only; the app still runs on its local demo data layer.
 
 `services/api_client.dart` documents the expected Django endpoints:
 

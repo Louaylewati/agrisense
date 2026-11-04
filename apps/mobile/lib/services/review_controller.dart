@@ -10,12 +10,21 @@ import 'auth_controller.dart';
 import 'local_store.dart';
 import 'ml_service.dart';
 
+/// Runs a diagnosis for an image. Defaults to the real ML service and is
+/// injectable so offline/retry behaviour can be tested without a live server.
+typedef DiagnosisPredictor = Future<Diagnosis?> Function(File image);
+
 /// Owns sickness-review requests and expert chat threads.
 class ReviewController extends ChangeNotifier {
-  ReviewController(this._store, this._auth);
+  ReviewController(
+    this._store,
+    this._auth, {
+    DiagnosisPredictor? predictor,
+  }) : _predictor = predictor ?? MlService.predict;
 
   final LocalStore _store;
   final AuthController _auth;
+  final DiagnosisPredictor _predictor;
 
   static const String _requestsKey = 'agrisense.requests';
   static const String _messagesPrefix = 'agrisense.messages.';
@@ -29,6 +38,7 @@ class ReviewController extends ChangeNotifier {
   bool _loading = false;
   bool _submitting = false;
   bool _syncing = false;
+  final Set<String> _retryingIds = <String>{};
   DateTime? _lastSyncAttempt;
   String? _error;
   String? _notice;
@@ -37,8 +47,12 @@ class ReviewController extends ChangeNotifier {
   List<ReviewRequest> get requests => List<ReviewRequest>.unmodifiable(_requests);
   bool get loading => _loading;
   bool get submitting => _submitting;
+  bool get syncing => _syncing;
+  DateTime? get lastSyncAttempt => _lastSyncAttempt;
   String? get error => _error;
   String? get notice => _notice;
+
+  bool isRetrying(String requestId) => _retryingIds.contains(requestId);
 
   int get total => _requests.length;
   int get pendingCount =>
@@ -115,7 +129,7 @@ class ReviewController extends ChangeNotifier {
     for (final ReviewRequest request in pending) {
       try {
         final Diagnosis? diagnosis =
-            await MlService.predict(File(request.imagePath!));
+            await _predictor(File(request.imagePath!));
         if (diagnosis == null) continue;
         await _replaceRequest(
           request.copyWith(
@@ -131,7 +145,51 @@ class ReviewController extends ChangeNotifier {
     }
 
     _syncing = false;
-    if (changed) await load();
+    if (changed) {
+      await load();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  /// Retries the AI diagnosis for one pending request. Returns `true` when a
+  /// real diagnosis was attached. The request stays queued for expert review on
+  /// failure, so the farmer never sees a fabricated result.
+  Future<bool> retryDiagnosis(String requestId) async {
+    if (!AppConfig.usesMl || _retryingIds.contains(requestId)) return false;
+
+    final ReviewRequest? request = findById(requestId);
+    final String? imagePath = request?.imagePath;
+    if (request == null ||
+        request.status != RequestStatus.pending ||
+        request.diagnosis != null ||
+        imagePath == null ||
+        !File(imagePath).existsSync()) {
+      return false;
+    }
+
+    _retryingIds.add(requestId);
+    _lastSyncAttempt = DateTime.now();
+    notifyListeners();
+
+    try {
+      final Diagnosis? diagnosis = await _predictor(File(imagePath));
+      if (diagnosis == null) return false;
+      await _replaceRequest(
+        request.copyWith(
+          status: RequestStatus.diagnosed,
+          diagnosis: diagnosis,
+          updatedAt: DateTime.now(),
+        ),
+      );
+      await load();
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _retryingIds.remove(requestId);
+      notifyListeners();
+    }
   }
 
   Future<void> _replaceRequest(ReviewRequest updated) async {
@@ -170,7 +228,7 @@ class ReviewController extends ChangeNotifier {
 
     if (imagePath != null && AppConfig.usesMl) {
       try {
-        diagnosis = await MlService.predict(File(imagePath));
+        diagnosis = await _predictor(File(imagePath));
         if (diagnosis != null) {
           status = RequestStatus.diagnosed;
         }

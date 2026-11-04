@@ -92,8 +92,34 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
         imageQuality: 88,
       );
       if (file == null) return;
+
       final String saved = await ImageStore.persist(file.path);
+      final File savedFile = File(saved);
+      final bool exists = await savedFile.exists();
+      final int size = exists ? await savedFile.length() : 0;
+
       if (!mounted) return;
+      if (!exists || size == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('The selected image could not be read. Please try another photo.'),
+          ),
+        );
+        return;
+      }
+      if (size > AppConfig.maxUploadBytes) {
+        await savedFile.delete();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'That image is larger than 15 MB. Please choose a smaller photo.',
+            ),
+          ),
+        );
+        return;
+      }
+
       setState(() => _imagePath = saved);
     } catch (_) {
       if (!mounted) return;

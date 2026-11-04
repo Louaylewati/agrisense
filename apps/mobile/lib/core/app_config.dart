@@ -11,7 +11,10 @@ class AppConfig {
 
   static const String appName = 'AgriSense';
   static const String appTagline = 'AI-powered crop health & expert advisory';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '0.7.0';
+
+  /// The ML inference API rejects uploads larger than 15 MB.
+  static const int maxUploadBytes = 15 * 1024 * 1024;
 
   /// Base URL of the Django REST backend. Empty means the app runs on its
   /// local demo data layer (accounts, requests and chat are stored on device).
