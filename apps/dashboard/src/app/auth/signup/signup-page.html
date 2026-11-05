@@ -37,22 +37,13 @@
             <small class="field-error">{{ 'signup.nameRequired' | t }}</small>
           }
         </label>
-        <div class="field-row">
-          <label class="field">
-            <span>{{ 'common.username' | t }}</span>
-            <input type="text" formControlName="username" [placeholder]="'signup.usernamePlaceholder' | t" autocomplete="username" autocapitalize="none" required />
-            @if (form.controls.username.touched && form.controls.username.invalid) {
-              <small class="field-error">{{ 'signup.usernameInvalid' | t }}</small>
-            }
-          </label>
-          <label class="field">
-            <span>{{ 'signup.joiningAs' | t }}</span>
-            <select formControlName="role" [attr.aria-label]="'signup.roleLabel' | t">
-              <option value="farmer">{{ 'role.farmer' | t }}</option>
-              <option value="agronomist">{{ 'role.agronomist' | t }}</option>
-            </select>
-          </label>
-        </div>
+        <label class="field">
+          <span>{{ 'common.username' | t }}</span>
+          <input type="text" formControlName="username" [placeholder]="'signup.usernamePlaceholder' | t" autocomplete="username" autocapitalize="none" required />
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <small class="field-error">{{ 'signup.usernameInvalid' | t }}</small>
+          }
+        </label>
         <label class="field">
           <span>{{ 'signup.email' | t }}</span>
           <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" required />

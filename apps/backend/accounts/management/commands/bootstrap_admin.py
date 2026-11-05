@@ -5,17 +5,19 @@ from django.core.management.base import BaseCommand, CommandError
 
 from accounts.models import User
 
-# (environment prefix, role, extra fields). The farmer is a demo account for local testing.
+# (environment prefix, role, extra fields). The farmer and agronomist are demo accounts for
+# local testing.
 ACCOUNTS = (
     ("ADMIN", User.Role.ADMIN, {"is_staff": True, "is_superuser": True}),
     ("FARMER", User.Role.FARMER, {}),
+    ("AGRONOMIST", User.Role.AGRONOMIST, {}),
 )
 
 
 class Command(BaseCommand):
     help = (
-        "Create the superuser from ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD, and a demo "
-        "farmer from FARMER_USERNAME, FARMER_EMAIL and FARMER_PASSWORD, if they do not exist."
+        "Create the superuser from ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD, plus a demo "
+        "farmer (FARMER_*) and a demo agronomist (AGRONOMIST_*), if they do not exist."
     )
 
     def handle(self, *args, **options):

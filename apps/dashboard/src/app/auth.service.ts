@@ -33,14 +33,13 @@ export interface LoginCredentials {
 
 /** A bootstrap account the login page offers in local development (DEBUG only). */
 export interface DevAccount extends LoginCredentials {
-  role: 'admin' | 'farmer';
+  role: Role;
 }
 
 export interface RegistrationDetails {
   username: string;
   email: string;
   first_name: string;
-  role: 'farmer' | 'agronomist';
   password: string;
 }
 
@@ -91,7 +90,7 @@ export class AuthService {
     );
   }
 
-  /** The bootstrap admin's credentials; the API only answers in local development. */
+  /** The bootstrap accounts' credentials; the API only answers in local development. */
   devCredentials(): Observable<DevAccount[]> {
     return this.http.get<DevAccount[]>(`${AUTH_API}/dev-credentials/`).pipe(catchError(() => of([])));
   }

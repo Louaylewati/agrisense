@@ -302,7 +302,7 @@ technical administrators a back office at no extra cost.
 `<app>/management/commands/`.
 
 **In AgriSense:** `python manage.py bootstrap_admin`
-(`accounts/management/commands/bootstrap_admin.py`) creates the admin account (and a demo farmer)
+(`accounts/management/commands/bootstrap_admin.py`) creates the admin account (and a demo farmer and agronomist)
 from environment variables, if they do not already exist. It runs automatically when the server
 starts.
 

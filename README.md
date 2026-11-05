@@ -48,6 +48,11 @@ ADMIN_PASSWORD=choose-a-password-of-12-or-more-characters
 FARMER_USERNAME=farmer
 FARMER_EMAIL=farmer@example.com
 FARMER_PASSWORD=choose-a-password-of-12-or-more-characters
+
+# Optional: demo agronomist account, created the same way
+AGRONOMIST_USERNAME=agronomist
+AGRONOMIST_EMAIL=agronomist@example.com
+AGRONOMIST_PASSWORD=choose-a-password-of-12-or-more-characters
 ```
 
 ## Run both apps with one command
@@ -79,7 +84,7 @@ Stop them all with `Ctrl+C`.
 ## Accounts and roles
 
 Sign-up offers the farmer and agronomist roles. The admin account comes from the `ADMIN_*`
-variables in `apps/backend/.env`, and an optional demo farmer from the `FARMER_*` variables:
+variables in `apps/backend/.env`, and optional demo farmer and agronomist accounts from the `FARMER_*` and `AGRONOMIST_*` variables:
 `npm run dev` runs `manage.py bootstrap_admin`, which creates them the first time and leaves them
 alone afterwards (changing `ADMIN_PASSWORD` later does not
 reset an existing account). Without those variables the step is skipped. With `DEBUG=True`, the login page shows a card for each

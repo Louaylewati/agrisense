@@ -35,7 +35,6 @@ export class SignupPage {
       first_name: ['', [Validators.required, Validators.maxLength(150)]],
       username: ['', [Validators.required, Validators.maxLength(150)]],
       email: ['', [Validators.required, Validators.email]],
-      role: ['farmer' as 'farmer' | 'agronomist', Validators.required],
       password: ['', [Validators.required, Validators.minLength(12)]],
       confirmPassword: ['', Validators.required],
     },
@@ -47,11 +46,11 @@ export class SignupPage {
       this.form.markAllAsTouched();
       return;
     }
-    const { first_name, username, email, role, password } = this.form.getRawValue();
+    const { first_name, username, email, password } = this.form.getRawValue();
     this.feedback.set(null);
     this.isSubmitting.set(true);
     this.auth
-      .register({ first_name: first_name.trim(), username, email, role, password })
+      .register({ first_name: first_name.trim(), username, email, password })
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: (user) => void this.router.navigateByUrl(homeFor(user)),

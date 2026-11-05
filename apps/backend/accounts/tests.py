@@ -1,15 +1,18 @@
 from io import StringIO
 from unittest import mock
 
+from django.core.cache import cache
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
+from rest_framework.throttling import SimpleRateThrottle
 
 from .models import User
 
 
 class AuthenticationApiTests(TestCase):
     def setUp(self):
+        cache.clear()  # Throttle counters live in the cache; start each test from zero.
         self.client = APIClient()
         self.password = "FieldNotes!2026"
         self.user = User.objects.create_user(
@@ -28,7 +31,6 @@ class AuthenticationApiTests(TestCase):
                 "email": "new@example.com",
                 "first_name": "New Grower",
                 "password": self.password,
-                "role": User.Role.AGRONOMIST,
             },
             format="json",
         )
@@ -36,26 +38,70 @@ class AuthenticationApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         created_user = User.objects.get(username="newgrower")
         self.assertTrue(created_user.check_password(self.password))
-        self.assertEqual(created_user.role, User.Role.AGRONOMIST)
+        self.assertEqual(created_user.role, User.Role.FARMER)
         self.assertNotIn("password", response.data)
         self.assertTrue(response.cookies["access"]["httponly"])
         self.assertTrue(response.cookies["refresh"]["httponly"])
 
-    def test_registration_rejects_admin_role(self):
+    def test_registration_only_creates_farmers(self):
+        for role in (User.Role.AGRONOMIST, User.Role.ADMIN):
+            with self.subTest(role=role):
+                response = self.client.post(
+                    "/api/auth/register/",
+                    {
+                        "username": f"new{role}",
+                        "email": f"{role}@example.com",
+                        "first_name": "Someone",
+                        "password": self.password,
+                        "role": role,
+                    },
+                    format="json",
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("farmer accounts only", str(response.data["role"]))
+                self.assertFalse(User.objects.filter(username=f"new{role}").exists())
+
+    def test_registration_still_accepts_an_explicit_farmer_role(self):
         response = self.client.post(
             "/api/auth/register/",
             {
-                "username": "newadmin",
-                "email": "admin@example.com",
-                "first_name": "New Admin",
+                "username": "oldclient",
+                "email": "old@example.com",
+                "first_name": "Old Client",
                 "password": self.password,
-                "role": User.Role.ADMIN,
+                "role": User.Role.FARMER,
             },
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(User.objects.filter(username="newadmin").exists())
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(User.objects.get(username="oldclient").role, User.Role.FARMER)
+
+    # DRF copies the rates onto the throttle class at import, so patch them there.
+    @mock.patch.dict(
+        SimpleRateThrottle.THROTTLE_RATES,
+        {"anon": "1000/min", "login": "3/min", "register": "2/hour"},
+    )
+    def test_sign_in_and_sign_up_have_their_own_rate_limits(self):
+        for attempt in range(3):
+            response = self.client.post(
+                "/api/auth/login/",
+                {"identifier": f"nobody{attempt}", "password": "whatever-password"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 401)
+        throttled = self.client.post(
+            "/api/auth/login/",
+            {"identifier": "nobody", "password": "whatever-password"},
+            format="json",
+        )
+        self.assertEqual(throttled.status_code, 429)
+
+        statuses = [
+            self.client.post("/api/auth/register/", {}, format="json").status_code for _ in range(3)
+        ]
+        self.assertEqual(statuses, [400, 400, 429])
 
     def test_login_accepts_username_or_email_and_me_uses_access_cookie(self):
         for identifier in ("fieldgrower", "GROWER@example.com"):
@@ -184,6 +230,17 @@ class BootstrapAdminCommandTests(TestCase):
         self.assertFalse(farmer.is_superuser)
         self.assertTrue(farmer.check_password("GreenField!2026"))
 
+    def test_creates_demo_agronomist_when_configured(self):
+        self.run_command(
+            {**self.env, "AGRONOMIST_USERNAME": "demoagro", "AGRONOMIST_PASSWORD": "LeafCheck!2026"}
+        )
+
+        agronomist = User.objects.get(username="demoagro")
+        self.assertEqual(agronomist.role, User.Role.AGRONOMIST)
+        self.assertFalse(agronomist.is_staff)
+        self.assertFalse(agronomist.is_superuser)
+        self.assertTrue(agronomist.check_password("LeafCheck!2026"))
+
 
 class DevCredentialsApiTests(TestCase):
     env = {
@@ -191,6 +248,8 @@ class DevCredentialsApiTests(TestCase):
         "ADMIN_PASSWORD": "HarvestGate!2026",
         "FARMER_USERNAME": "demofarmer",
         "FARMER_PASSWORD": "GreenField!2026",
+        "AGRONOMIST_USERNAME": "demoagro",
+        "AGRONOMIST_PASSWORD": "LeafCheck!2026",
     }
 
     def get(self, env=None):
@@ -207,12 +266,19 @@ class DevCredentialsApiTests(TestCase):
             [
                 {"role": "admin", "identifier": "siteadmin", "password": "HarvestGate!2026"},
                 {"role": "farmer", "identifier": "demofarmer", "password": "GreenField!2026"},
+                {"role": "agronomist", "identifier": "demoagro", "password": "LeafCheck!2026"},
             ],
         )
 
     @override_settings(DEBUG=True)
     def test_lists_only_configured_accounts(self):
-        only_admin = {**self.env, "FARMER_USERNAME": "", "FARMER_PASSWORD": ""}
+        only_admin = {
+            **self.env,
+            "FARMER_USERNAME": "",
+            "FARMER_PASSWORD": "",
+            "AGRONOMIST_USERNAME": "",
+            "AGRONOMIST_PASSWORD": "",
+        }
         self.assertEqual([account["role"] for account in self.get(only_admin).data], ["admin"])
 
         nothing = {key: "" for key in self.env}

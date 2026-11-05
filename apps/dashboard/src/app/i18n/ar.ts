@@ -107,8 +107,6 @@ export const ar: Record<MessageKey, Message> = {
   'signup.nameRequired': 'أدخل اسمك.',
   'signup.usernamePlaceholder': 'اختر اسم مستخدم',
   'signup.usernameInvalid': 'اختر اسم مستخدم لا يتجاوز 150 حرفًا.',
-  'signup.joiningAs': 'أنضمّ بصفتي',
-  'signup.roleLabel': 'نوع الحساب',
   'signup.email': 'البريد الإلكتروني',
   'signup.emailInvalid': 'أدخل بريدًا إلكترونيًا صالحًا.',
   'signup.passwordPlaceholder': '12 حرفًا على الأقل',

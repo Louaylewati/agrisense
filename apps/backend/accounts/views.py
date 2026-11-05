@@ -25,11 +25,15 @@ class RegistrationSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField()
     first_name = serializers.CharField(max_length=150)
+    # Sign-up only creates farmers; an admin promotes accounts to agronomist from the Users page.
+    # The field stays optional so older clients that still send "farmer" keep working.
     role = serializers.ChoiceField(
-        choices=(
-            (User.Role.FARMER, "Farmer"),
-            (User.Role.AGRONOMIST, "Agronomist"),
-        )
+        choices=((User.Role.FARMER, "Farmer"),),
+        required=False,
+        default=User.Role.FARMER,
+        error_messages={
+            "invalid_choice": "Sign-up creates farmer accounts only. Ask an admin for other roles."
+        },
     )
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
@@ -109,7 +113,11 @@ class DevCredentialsView(APIView):
         if not settings.DEBUG:
             return Response(status=status.HTTP_404_NOT_FOUND)
         accounts = []
-        for prefix, role in (("ADMIN", "admin"), ("FARMER", "farmer")):
+        for prefix, role in (
+            ("ADMIN", "admin"),
+            ("FARMER", "farmer"),
+            ("AGRONOMIST", "agronomist"),
+        ):
             username = config(f"{prefix}_USERNAME", default="")
             password = config(f"{prefix}_PASSWORD", default="")
             if username and password:
@@ -121,6 +129,7 @@ class DevCredentialsView(APIView):
 
 class RegistrationView(APIView):
     permission_classes = (AllowAny,)
+    throttle_scope = "register"
     authentication_classes = ()
 
     def post(self, request):
@@ -138,6 +147,7 @@ class RegistrationView(APIView):
 
 class LoginView(APIView):
     permission_classes = (AllowAny,)
+    throttle_scope = "login"
     authentication_classes = ()
 
     def post(self, request):

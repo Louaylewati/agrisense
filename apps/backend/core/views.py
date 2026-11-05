@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Avg, Count, F
 from django.db.models.functions import Coalesce, TruncDate
-from django.http import HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, serializers, status
@@ -15,7 +15,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsAdmin, IsAgronomist
+from accounts.permissions import IsAdmin, IsAgronomist, IsFarmer
 
 from .filters import SubmissionFilter
 from .inference import InferenceUnavailable
@@ -26,6 +26,7 @@ from .serializers import (
     RegionSerializer,
     ReviewSerializer,
     SubmissionSerializer,
+    submission_image_url,
 )
 from .tasks import apply_prediction, predict_submission, record_prediction_error
 
@@ -94,6 +95,12 @@ class SubmissionListCreateView(generics.ListCreateAPIView):
     search_fields = ("description", "crop__name", "farmer__username", "farmer__first_name")
     ordering_fields = ("submitted_at", "updated_at", "diagnosis__confidence", "status")
 
+    def get_permissions(self):
+        # Only farmers submit photos; everyone signed in can list what they are allowed to see.
+        if self.request.method == "POST":
+            return (IsFarmer(),)
+        return (IsAuthenticated(),)
+
     def get_queryset(self):
         return visible_submissions(self.request.user)
 
@@ -114,6 +121,28 @@ class SubmissionDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return visible_submissions(self.request.user)
+
+
+class SubmissionImageView(APIView):
+    """Serves a submission's photo to the people allowed to see the submission (rule 1).
+
+    Photos are never served as public /media/ files: farmers' images stay private.
+    """
+
+    def get(self, request, pk):
+        submission = get_object_or_404(visible_submissions(request.user), pk=pk)
+        try:
+            image = submission.image.open("rb")
+        except (FileNotFoundError, ValueError) as error:
+            raise Http404("This submission's image is missing.") from error
+        response = FileResponse(image, content_type=image_content_type(submission.image.name))
+        response["Cache-Control"] = "private, max-age=3600"
+        return response
+
+
+def image_content_type(name):
+    extension = name.rsplit(".", 1)[-1].lower()
+    return {"png": "image/png", "webp": "image/webp"}.get(extension, "image/jpeg")
 
 
 class SubmissionPredictionView(APIView):
@@ -447,7 +476,7 @@ class TrainingSetExportView(APIView):
             writer.writerow(
                 (
                     submission.pk,
-                    request.build_absolute_uri(submission.image.url),
+                    submission_image_url(request, submission),
                     submission.crop.name,
                     diagnosis.correction.corrected_class.name,
                     diagnosis.predicted_class,

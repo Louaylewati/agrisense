@@ -1,11 +1,12 @@
 from datetime import timedelta
-from io import BytesIO
+from io import BytesIO, StringIO
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from auditlog.models import LogEntry
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -37,6 +38,16 @@ def sample_image(name="leaf.png", content_type="image/png"):
     output = BytesIO()
     Image.new("RGB", (24, 24), color=(20, 140, 30)).save(output, format="PNG")
     return SimpleUploadedFile(name, output.getvalue(), content_type=content_type)
+
+
+def photo_with_gps_exif():
+    """A 40x20 JPEG tagged 'rotate 90°' with a GPS position, as a phone would save it."""
+    exif = Image.Exif()
+    exif[0x0112] = 6  # Orientation: rotate 90° clockwise to display.
+    exif[0x8825] = {1: "N", 2: (36.0, 27.0, 22.0), 3: "E", 4: (10.0, 44.0, 15.0)}  # GPSInfo
+    output = BytesIO()
+    Image.new("RGB", (40, 20), color=(20, 140, 30)).save(output, format="JPEG", exif=exif)
+    return SimpleUploadedFile("phone.jpg", output.getvalue(), content_type="image/jpeg")
 
 
 @override_settings(TASKS=IMMEDIATE_TASKS)
@@ -159,7 +170,7 @@ class SubmissionWorkflowTests(WorkflowTestCase):
 
     def test_only_farmers_can_submit(self):
         response = self.submit(user=self.agronomist)
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(Submission.objects.exists())
 
 
@@ -291,6 +302,73 @@ class BusinessRuleTests(WorkflowTestCase):
         self.assertEqual(too_large.status_code, 400)
         self.assertIn("5 MB", str(too_large.data["image"]))
         self.assertFalse(Submission.objects.exists())
+
+    def test_rule_5_checks_the_file_contents_not_the_claimed_type(self):
+        disguised = self.submit(
+            image=SimpleUploadedFile("leaf.png", b"<?php echo 'hi'; ?>", content_type="image/png")
+        )
+        self.assertEqual(disguised.status_code, 400)
+
+        gif = BytesIO()
+        Image.new("RGB", (8, 8)).save(gif, format="GIF")
+        unsupported = self.submit(
+            image=SimpleUploadedFile("leaf.png", gif.getvalue(), content_type="image/png")
+        )
+        self.assertEqual(unsupported.status_code, 400)
+        self.assertFalse(Submission.objects.exists())
+
+    def test_uploads_are_stored_without_exif_metadata(self):
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            pk = self.submit(image=photo_with_gps_exif()).data["id"]
+
+        with Image.open(Submission.objects.get(pk=pk).image.path) as stored:
+            self.assertEqual(stored.format, "JPEG")
+            self.assertEqual(len(stored.getexif()), 0)
+            # The EXIF rotation was applied to the pixels before it was dropped.
+            self.assertEqual(stored.size, (20, 40))
+
+
+class SubmissionImageTests(WorkflowTestCase):
+    def test_photos_are_only_served_to_people_who_can_see_the_submission(self):
+        pk = self.diagnosed_submission()["id"]
+        url = f"/api/submissions/{pk}/image/"
+
+        for user in (self.farmer, self.agronomist, self.admin):
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user)
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Content-Type"], "image/png")
+                self.assertIn("private", response["Cache-Control"])
+                self.assertTrue(b"".join(response.streaming_content).startswith(b"\x89PNG"))
+
+        self.client.force_authenticate(self.other_farmer)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+        self.client.force_authenticate(None)
+        self.assertIn(self.client.get(url).status_code, (401, 403))
+
+    def test_api_returns_the_protected_url_and_media_is_not_public(self):
+        submission = self.diagnosed_submission()
+
+        self.assertTrue(submission["image"].endswith(f"/api/submissions/{submission['id']}/image/"))
+        stored_name = Submission.objects.get(pk=submission["id"]).image.name
+        self.client.force_authenticate(self.farmer)
+        self.assertEqual(self.client.get(f"/media/{stored_name}").status_code, 404)
+
+    def test_strip_image_metadata_cleans_photos_stored_before_uploads_were_sanitized(self):
+        pk = self.diagnosed_submission()["id"]
+        submission = Submission.objects.get(pk=pk)
+        raw = photo_with_gps_exif()
+        submission.image.save("old.jpg", raw, save=True)
+        with Image.open(submission.image.path) as before:
+            self.assertGreater(len(before.getexif()), 0)
+
+        call_command("strip_image_metadata", stdout=StringIO(), stderr=StringIO())
+
+        submission.refresh_from_db()
+        with Image.open(submission.image.path) as after:
+            self.assertEqual(len(after.getexif()), 0)
 
 
 class FilterAndStatsTests(WorkflowTestCase):

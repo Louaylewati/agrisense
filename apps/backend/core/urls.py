@@ -10,6 +10,7 @@ from .views import (
     StatsView,
     SubmissionCloseView,
     SubmissionDetailView,
+    SubmissionImageView,
     SubmissionListCreateView,
     SubmissionPredictionView,
     SubmissionReviewView,
@@ -22,6 +23,7 @@ urlpatterns = [
     path("diseases/", DiseaseListView.as_view(), name="disease-list"),
     path("submissions/", SubmissionListCreateView.as_view(), name="submission-list"),
     path("submissions/<int:pk>/", SubmissionDetailView.as_view(), name="submission-detail"),
+    path("submissions/<int:pk>/image/", SubmissionImageView.as_view(), name="submission-image"),
     path(
         "submissions/<int:pk>/prediction/",
         SubmissionPredictionView.as_view(),

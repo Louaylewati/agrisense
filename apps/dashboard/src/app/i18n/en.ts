@@ -108,8 +108,6 @@ export const en = {
   'signup.nameRequired': 'Enter your name.',
   'signup.usernamePlaceholder': 'Choose a username',
   'signup.usernameInvalid': 'Choose a username up to 150 characters.',
-  'signup.joiningAs': 'I’m joining as',
-  'signup.roleLabel': 'Account role',
   'signup.email': 'Email address',
   'signup.emailInvalid': 'Enter a valid email address.',
   'signup.passwordPlaceholder': 'At least 12 characters',

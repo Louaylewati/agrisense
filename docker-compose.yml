@@ -70,7 +70,6 @@ services:
     ports:
       - "${DASHBOARD_PORT:-8080}:80"
     volumes:
-      - media:/srv/media:ro
       - static:/srv/static:ro
     depends_on:
       backend:
