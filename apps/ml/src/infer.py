@@ -80,6 +80,8 @@ def load_model(checkpoint: str | None = None, device: str = "cpu"):
         "trained_at": payload.get("trained_at"),
         "val_accuracy": payload.get("val_accuracy"),
         "epoch": payload.get("epoch"),
+        "task": payload.get("task", ""),
+        "subject": payload.get("subject", ""),
     }
     return model, meta, resolved
 
@@ -156,6 +158,8 @@ def warmup(checkpoint: str | None = None, device: str = "cpu") -> dict:
         "class_names": meta["class_names"],
         "image_size": meta["image_size"],
         "model_version": meta["version"],
+        "task": meta["task"],
+        "subject": meta["subject"],
         "device": str(resolved),
         "avg_inference_ms": round(per_image_ms, 2),
     }
