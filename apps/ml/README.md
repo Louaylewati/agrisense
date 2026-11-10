@@ -112,6 +112,7 @@ apps/ml/
 │   ├── get_data.py              # download + normalise + verify the leaf dataset
 │   ├── get_extra_data.py        # soil/tree datasets + scene-ready folders
 │   ├── build_scene_data.py      # build data/scene from the task datasets
+│   ├── predict.py               # classify one photo from the terminal
 │   └── evaluate.py              # evaluate a checkpoint, write figures + metrics
 ├── docs/
 │   ├── DATASETS.md              # dataset links, layouts, licensing notes
@@ -148,10 +149,11 @@ apps/ml/
 | `scripts/get_data.py` | One-time dataset setup from Kaggle. | download → normalise folders → verify counts → duplicate/leakage scan |
 | `scripts/get_extra_data.py` | Download soil/tree datasets. | soil moisture, soil type, tree species, tree health (Zenodo or local) → normalised task folders |
 | `scripts/build_scene_data.py` | Build stage-1 data from the task folders. | hard-link/copy into `data/scene/{split}/{leaf,soil,tree}` + manifest |
+| `scripts/predict.py` | Classify one photo from the terminal. | auto scene routing, `--subject` override, `--json` output |
 | `scripts/evaluate.py` | Offline evaluation with plots. | classification report + confusion matrix (counts + normalised) + confidence histogram + misclassified grid + `metrics_*.json` |
-| `app.py` | Interactive demo for a supervisor. | upload → display → **Predict** → class, confidence, time, all scores |
+| `app.py` | Interactive demo for a supervisor. | upload → auto/forced subject → condition, attributes, scores, time |
 | `predict_api.py` | Keeps the web backend decoupled from ML internals. | `predict`, `predict_hierarchical`, `warmup`, `predict_ensemble` |
-| `tests/*` | Guard behaviour against regressions. | 35 test cases (see below) |
+| `tests/*` | Guard behaviour against regressions. | 38 test cases (see below) |
 
 ---
 
@@ -264,12 +266,16 @@ pip install -r requirements.txt
 
 ## 6. Demo interface (Streamlit)
 
-A small web app to demo the trained model. Upload a leaf image, click **Predict**,
-and see the predicted class, confidence, inference time and the scores for all
-three classes.
+A small web app to demo the trained models. Upload a photo, click **Predict**,
+and see the detected subject (leaf / soil / tree), its primary condition, the
+per-attribute labels, inference time and the class scores.
 
-- Uses the real `src.infer.predict` and the checkpoint `artifacts/best_model.pt`.
-- Nothing is simulated or hardcoded; invalid files and errors are handled gracefully.
+- Uses the real `src.hierarchy.predict_hierarchical` and the promoted
+  checkpoints in `artifacts/`.
+- **Auto-detect** routes through the scene model. Pick **Leaf**, **Soil** or
+  **Tree** in the sidebar to skip stage 1 and use that branch directly.
+- Nothing is simulated or hardcoded; missing checkpoints, invalid files and
+  errors are handled gracefully.
 - Lives in `app.py` and does **not** modify the ML pipeline.
 
 ```powershell
@@ -285,6 +291,27 @@ server with `Ctrl+C`. If `streamlit` is missing:
 ```
 
 Accepted formats: JPG, JPEG, PNG, BMP, WEBP (max 15 MB).
+
+### Classify one photo from the terminal
+
+No server needed:
+
+```powershell
+cd apps\ml
+.\venv\Scripts\python.exe scripts\predict.py C:\path\to\photo.jpg
+.\venv\Scripts\python.exe scripts\predict.py C:\path\to\photo.jpg --subject soil
+.\venv\Scripts\python.exe scripts\predict.py C:\path\to\photo.jpg --json
+```
+
+`--subject` skips the scene model; `--json` prints the full result contract.
+Equivalent Python:
+
+```python
+from predict_api import predict_hierarchical
+
+result = predict_hierarchical("C:/path/to/photo.jpg")
+print(result["subject"], result["condition"])
+```
 
 ---
 
