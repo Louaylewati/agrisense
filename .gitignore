@@ -74,3 +74,6 @@ Thumbs.db
 
 # Windows download markers
 *:Zone.Identifier
+
+# Turborepo cache
+.turbo/

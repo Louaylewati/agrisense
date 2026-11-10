@@ -66,6 +66,40 @@ void main() {
       expect(auth.fieldErrors['username'], 'This username is already taken.');
     });
 
+    test('agronomists and admins are refused, and their session is revoked', () async {
+      for (final String role in <String>['agronomist', 'admin']) {
+        final MemoryTokenStore store = MemoryTokenStore();
+        final FakeBackend backend = FakeBackend()
+          ..on('POST', '/api/auth/token/', (_) => json(<String, dynamic>{
+                ...tokenResponse(),
+                'user': userJson(role: role),
+              }))
+          ..on('POST', '/api/auth/token/logout/', (_) => http.Response('', 204));
+        final AuthController auth = AuthController(backend.api(tokens: store));
+
+        expect(await auth.login('reviewer', 'FieldNotes!2026'), isFalse, reason: role);
+
+        expect(auth.isAuthenticated, isFalse);
+        expect(auth.error, AuthController.farmersOnlyMessage);
+        expect(backend.to('POST', '/api/auth/token/logout/'), hasLength(1));
+        expect(await store.read(), isNull);
+      }
+    });
+
+    test('a stored agronomist session is not restored', () async {
+      final MemoryTokenStore store = MemoryTokenStore(const AuthTokens(access: 'a', refresh: 'r'));
+      final FakeBackend backend = FakeBackend()
+        ..on('GET', '/api/auth/me/', (_) => json(userJson(role: 'agronomist')))
+        ..on('POST', '/api/auth/token/logout/', (_) => http.Response('', 204));
+      final AuthController auth = AuthController(backend.api(tokens: store));
+
+      await auth.restoreSession();
+
+      expect(auth.isAuthenticated, isFalse);
+      expect(auth.error, AuthController.farmersOnlyMessage);
+      expect(await store.read(), isNull);
+    });
+
     test('restores a stored session from /me', () async {
       final FakeBackend backend = FakeBackend()..on('GET', '/api/auth/me/', (_) => json(userJson()));
       final AuthController auth = AuthController(

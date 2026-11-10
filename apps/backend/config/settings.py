@@ -172,7 +172,11 @@ AXES_RESET_ON_SUCCESS = True
 
 # ---- CORS / CSRF ----
 FRONTEND_ORIGIN = config("FRONTEND_ORIGIN", default="http://localhost:4200")
-CORS_ALLOWED_ORIGINS = [FRONTEND_ORIGIN]
+# Extra browser origins allowed to call the API, e.g. the Flutter app run as a web app
+# (`flutter run -d web-server --web-port 5000` → http://localhost:5000). It signs in with Bearer
+# tokens, so it needs CORS but no cookies or CSRF.
+CORS_EXTRA_ORIGINS = config("CORS_EXTRA_ORIGINS", default="", cast=Csv())
+CORS_ALLOWED_ORIGINS = [FRONTEND_ORIGIN, *CORS_EXTRA_ORIGINS]
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = [FRONTEND_ORIGIN]
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -194,9 +193,8 @@ class ApiClient {
       return await http.Response.fromStream(streamed).timeout(timeout);
     } on TimeoutException {
       throw const ApiException(0, 'The AgriSense server is taking too long to answer. Try again.');
-    } on SocketException {
-      throw const ApiException(0, 'Cannot reach the AgriSense server. Check your connection.');
     } on http.ClientException {
+      // Both the mobile (IOClient) and browser clients report connection failures this way.
       throw const ApiException(0, 'Cannot reach the AgriSense server. Check your connection.');
     }
   }

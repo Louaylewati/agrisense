@@ -12,7 +12,7 @@ so a farmer sees the same cases on any phone and agronomists answer from the web
 
 | Screen | What it does |
 | --- | --- |
-| Sign in / Create account | Username-or-email sign-in; sign-up creates a farmer account. Server validation errors appear under their field |
+| Sign in / Create account | Username-or-email sign-in; sign-up creates a farmer account. Server validation errors appear under their field. Agronomist and admin accounts are refused (and their session revoked): they work from the web dashboard |
 | Dashboard | Greeting, "Check a crop", counts (submitted, analysing, reviewed), the three latest cases |
 | Check a crop | Camera or gallery photo (downscaled on the phone, max 5 MB), crop and region from the server, symptoms |
 | Submission | Photo, status, the model's diagnosis (class scores, advice), the agronomist's verdict and notes. Re-reads the case every 3 s while the model runs |
@@ -52,6 +52,17 @@ backend worker runs the model and the submission becomes `diagnosed`. If the mod
 worker retries for a few minutes and the case shows "Analysis delayed"; agronomists can re-run it.
 
 ## Running it
+
+### In the browser
+
+From the repository root, `npm run dev:all` starts Django, the worker, the dashboard and this app
+at <http://localhost:5000> (talking to Django on port 8000). Allow the app's origin once in
+`apps/backend/.env`: `CORS_EXTRA_ORIGINS=http://localhost:5000,http://127.0.0.1:5000`. On its own:
+`npm run dev` at the root, then `flutter run -d web-server --web-port 5000
+--dart-define=API_BASE_URL=http://localhost:8000` here. In a browser the tokens are kept in the
+browser's storage; on a phone they stay in the Keystore/Keychain.
+
+### On a phone or emulator
 
 Prerequisites: Flutter 3.47 (Dart 3.13), an Android emulator or phone, and the backend running
 (`npm run dev` at the repository root starts Django on port 8000 with the prediction worker).

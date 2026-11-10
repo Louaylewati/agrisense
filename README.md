@@ -121,8 +121,22 @@ crop and disease names are translated with the `name.*` keys. Messages that come
 ## Mobile app (Flutter)
 
 The farmer app lives in `apps/mobile` and talks to the same Django API as the dashboard (it signs
-in with Bearer tokens instead of cookies). With `npm run dev` running, start it on an Android
-emulator, which reaches your computer at `10.0.2.2`:
+in with Bearer tokens instead of cookies). It is for farmers only; agronomists and admins use the
+dashboard.
+
+**In the browser.** `npm run dev:all` starts everything `npm run dev` does plus the app at
+<http://localhost:5000> (it needs `flutter` on your `PATH`, which is why plain `npm run dev`
+leaves it out). The browser app calls Django from another origin, so allow it once in
+`apps/backend/.env`:
+
+```dotenv
+CORS_EXTRA_ORIGINS=http://localhost:5000,http://127.0.0.1:5000
+```
+
+`npm run test` and `npm run build` include the app (`flutter test`, `flutter build web`).
+
+**On Android.** With `npm run dev` running, start it on an emulator, which reaches your computer
+at `10.0.2.2`:
 
 ```bash
 cd apps/mobile

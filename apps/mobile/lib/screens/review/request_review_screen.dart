@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -32,6 +31,9 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
   Crop? _crop;
   Region? _region;
   XFile? _photo;
+
+  /// The picked photo, read once for both the preview and the upload.
+  Uint8List? _photoBytes;
   bool _picking = false;
   String? _referenceError;
   String? _submitError;
@@ -108,7 +110,8 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
       );
       if (file == null) return;
 
-      final int size = await file.length();
+      final Uint8List bytes = await file.readAsBytes();
+      final int size = bytes.length;
       if (!mounted) return;
       if (size == 0) {
         _snack('The selected image could not be read. Please try another photo.');
@@ -120,6 +123,7 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
       }
       setState(() {
         _photo = file;
+        _photoBytes = bytes;
         _submitError = null;
       });
     } catch (_) {
@@ -132,8 +136,9 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final XFile? photo = _photo;
+    final Uint8List? bytes = _photoBytes;
     final Crop? crop = _crop;
-    if (photo == null) {
+    if (photo == null || bytes == null) {
       _snack('Add a photo of the affected leaf first.');
       return;
     }
@@ -145,7 +150,6 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
     setState(() => _submitError = null);
     final SubmissionController controller = context.read<SubmissionController>();
     try {
-      final Uint8List bytes = await photo.readAsBytes();
       final Submission created = await controller.create(
         cropId: crop.id,
         regionId: _region?.id,
@@ -182,7 +186,10 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
           if (_photo != null && !busy)
             IconButton(
               tooltip: 'Remove photo',
-              onPressed: () => setState(() => _photo = null),
+              onPressed: () => setState(() {
+                _photo = null;
+                _photoBytes = null;
+              }),
               icon: const Icon(Icons.delete_outline_rounded),
             ),
         ],
@@ -193,7 +200,7 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: <Widget>[
               _PhotoPicker(
-                imagePath: _photo?.path,
+                imageBytes: _photoBytes,
                 picking: _picking,
                 onTap: busy ? null : _chooseSource,
               ),
@@ -305,18 +312,18 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
 
 class _PhotoPicker extends StatelessWidget {
   const _PhotoPicker({
-    required this.imagePath,
+    required this.imageBytes,
     required this.picking,
     required this.onTap,
   });
 
-  final String? imagePath;
+  final Uint8List? imageBytes;
   final bool picking;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bool hasImage = imagePath != null && File(imagePath!).existsSync();
+    final bool hasImage = imageBytes != null;
 
     return InkWell(
       onTap: onTap,
@@ -338,7 +345,7 @@ class _PhotoPicker extends StatelessWidget {
                 ? Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
-                      Image.file(File(imagePath!), fit: BoxFit.cover),
+                      Image.memory(imageBytes!, fit: BoxFit.cover),
                       Positioned(
                         right: 10,
                         bottom: 10,
