@@ -1,0 +1,9 @@
+{
+  "name": "@agrisense/mobile",
+  "private": true,
+  "scripts": {
+    "dev": "flutter run -d web-server --web-port 5000 --web-hostname localhost --dart-define=API_BASE_URL=http://localhost:8000",
+    "build": "flutter build web --dart-define=API_BASE_URL=${API_BASE_URL:-http://localhost:8000}",
+    "test": "flutter test"
+  }
+}

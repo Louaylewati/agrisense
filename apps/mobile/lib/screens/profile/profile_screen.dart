@@ -2,75 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_config.dart';
-import '../../core/formatters.dart';
 import '../../core/theme.dart';
-import '../../core/validators.dart';
 import '../../models/app_user.dart';
 import '../../services/auth_controller.dart';
-import '../../services/review_controller.dart';
-import '../../widgets/labeled_dropdown.dart';
-import '../../widgets/primary_button.dart';
+import '../../services/submission_controller.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name;
-  late final TextEditingController _phone;
-  String? _region;
-
-  @override
-  void initState() {
-    super.initState();
-    final AppUser? user = context.read<AuthController>().user;
-    _name = TextEditingController(text: user?.fullName ?? '');
-    _phone = TextEditingController(text: user?.phone ?? '');
-    _region = user?.region;
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _phone.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_region == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select your region.')),
-      );
-      return;
-    }
-
-    final AuthController auth = context.read<AuthController>();
-    final bool ok = await auth.updateProfile(
-      fullName: _name.text,
-      phone: _phone.text,
-      region: _region!,
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Profile updated.' : 'Could not update profile.')),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final AuthController auth = context.watch<AuthController>();
-    final ReviewController reviews = context.watch<ReviewController>();
-    final AppUser? user = auth.user;
+    final AppUser? user = context.watch<AuthController>().user;
+    final SubmissionController submissions = context.watch<SubmissionController>();
 
     if (user == null) {
       return const Center(child: Text('Not signed in'));
     }
+
+    final String role = '${user.role[0].toUpperCase()}${user.role.substring(1)}';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
@@ -92,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                user.fullName,
+                user.displayName,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 19,
@@ -114,9 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  user.role == 'farmer'
-                      ? 'Farmer account'
-                      : '${user.role[0].toUpperCase()}${user.role.substring(1)} account',
+                  '$role account',
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -130,99 +77,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 20),
         Row(
           children: <Widget>[
-            _MiniStat(label: 'Requests', value: '${reviews.total}'),
+            _MiniStat(label: 'Submitted', value: '${submissions.total}'),
             const SizedBox(width: 10),
-            _MiniStat(
-              label: 'Member since',
-              value: formatDate(user.createdAt),
-              wide: true,
-            ),
+            _MiniStat(label: 'Reviewed', value: '${submissions.reviewedCount}'),
           ],
         ),
         const SizedBox(height: 24),
         const _SectionTitle('Account details'),
         const SizedBox(height: 10),
-        Form(
-          key: _formKey,
-          child: Column(
-            children: <Widget>[
-              TextFormField(
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Full name',
-                  prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-                ),
-                validator: validateName,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  prefixIcon: Icon(Icons.phone_outlined, size: 20),
-                ),
-                validator: validatePhone,
-              ),
-              const SizedBox(height: 12),
-              LabeledDropdown(
-                label: 'Region',
-                icon: Icons.place_outlined,
-                value: _region,
-                items: AppConfig.regions,
-                onChanged: (String? value) => setState(() => _region = value),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                initialValue: user.email,
-                readOnly: true,
-                enabled: false,
-                decoration: const InputDecoration(
-                  labelText: 'Email (used to sign in)',
-                  prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
-                ),
-              ),
-              const SizedBox(height: 16),
-              PrimaryButton(
-                label: 'Save changes',
-                icon: Icons.save_outlined,
-                loading: auth.busy,
-                onPressed: auth.busy ? null : _save,
-              ),
-            ],
-          ),
+        _Panel(
+          children: <Widget>[
+            _InfoRow(icon: Icons.badge_outlined, label: 'Full name', value: user.fullName.isEmpty ? '—' : user.fullName),
+            _InfoRow(icon: Icons.person_outline_rounded, label: 'Username', value: user.username),
+            _InfoRow(icon: Icons.mail_outline_rounded, label: 'Email', value: user.email),
+          ],
         ),
         const SizedBox(height: 26),
         const _SectionTitle('App & connection'),
         const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            children: <Widget>[
-              _InfoRow(
-                icon: Icons.dns_outlined,
-                label: 'Backend',
-                value: AppConfig.usesBackend ? AppConfig.apiBaseUrl : 'Local demo data',
-              ),
-              const Divider(height: 1, indent: 14, endIndent: 14),
-              _InfoRow(
-                icon: Icons.memory_rounded,
-                label: 'ML service',
-                value: AppConfig.usesMl ? AppConfig.mlEndpoint : 'Not configured',
-              ),
-              const Divider(height: 1, indent: 14, endIndent: 14),
-              const _InfoRow(
-                icon: Icons.info_outline_rounded,
-                label: 'Version',
-                value: '${AppConfig.appName} ${AppConfig.appVersion}',
-              ),
-            ],
-          ),
+        const _Panel(
+          children: <Widget>[
+            _InfoRow(icon: Icons.dns_outlined, label: 'Server', value: AppConfig.apiBaseUrl),
+            _InfoRow(
+              icon: Icons.info_outline_rounded,
+              label: 'Version',
+              value: '${AppConfig.appName} ${AppConfig.appVersion}',
+            ),
+          ],
         ),
         const SizedBox(height: 20),
         OutlinedButton.icon(
@@ -242,6 +123,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.4),
         ),
       ],
+    );
+  }
+}
+
+/// A white rounded box listing rows separated by thin dividers.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < children.length; i++) ...<Widget>[
+            if (i > 0) const Divider(height: 1, indent: 14, endIndent: 14),
+            children[i],
+          ],
+        ],
+      ),
     );
   }
 }
@@ -268,17 +175,14 @@ class _MiniStat extends StatelessWidget {
   const _MiniStat({
     required this.label,
     required this.value,
-    this.wide = false,
   });
 
   final String label;
   final String value;
-  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      flex: wide ? 2 : 1,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
         decoration: BoxDecoration(

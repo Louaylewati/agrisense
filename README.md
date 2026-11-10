@@ -1,6 +1,27 @@
 # AgriSense
 
-AgriSense is a Turborepo monorepo with a Django API and an Angular dashboard.
+AgriSense lets a farmer photograph a crop leaf and get a disease diagnosis (Healthy, Powdery,
+Rust) from a deep learning model; agronomists check each result on a web dashboard and talk to
+the farmer about the case.
+
+It is a Turborepo monorepo with four apps:
+
+| Folder | What it is |
+| --- | --- |
+| `apps/backend` | Django REST API, the prediction worker, and the data (SQLite locally, PostgreSQL in Docker) |
+| `apps/dashboard` | Angular web dashboard for agronomists and admins (farmers can use it too) |
+| `apps/mobile` | Flutter app for farmers (Android, iOS, browser) |
+| `apps/ml` | PyTorch training and inference; the trained model is `apps/ml/artifacts/best_model.pt` |
+
+`docs/API.md` is the API contract and `report_agrisense/` holds the LaTeX project report.
+
+| Command (from the root) | What it does |
+| --- | --- |
+| `npm run dev` | Django API, prediction worker and dashboard |
+| `npm run dev:all` | The same, plus the Flutter app in the browser (needs `flutter` on your `PATH`) |
+| `npm test` | Django, dashboard and Flutter tests |
+| `npm run build` | Dashboard and Flutter web builds |
+| `docker compose up --build` | The whole web stack in containers |
 
 ## Run the whole stack with Docker
 
@@ -9,10 +30,10 @@ cp .env.example .env   # then replace the secrets
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. Compose starts PostgreSQL, the Django API (gunicorn), the prediction
+Open <http://localhost:8080> (set `DASHBOARD_PORT` in `.env` if that port is taken). Compose starts PostgreSQL, the Django API (gunicorn), the prediction
 worker, and the dashboard behind nginx (which also serves `/api`, `/admin`, `/media` and
-`/static`). The admin account comes from the `ADMIN_*` values in `.env`. To enable predictions,
-put a trained `best_model.pt` in `apps/ml/artifacts/`; it is mounted read-only into the backend
+`/static`). The admin account comes from the `ADMIN_*` values in `.env`. For predictions,
+the trained `apps/ml/artifacts/best_model.pt` (committed) is mounted read-only into the backend
 and the worker. Data lives in the `postgres` and `media` volumes; `docker compose down -v`
 deletes it.
 
@@ -55,7 +76,7 @@ AGRONOMIST_EMAIL=agronomist@example.com
 AGRONOMIST_PASSWORD=choose-a-password-of-12-or-more-characters
 ```
 
-## Run both apps with one command
+## Run it locally
 
 From the repository root:
 
@@ -120,22 +141,39 @@ crop and disease names are translated with the `name.*` keys. Messages that come
 
 ## Mobile app (Flutter)
 
-The farmer app lives in `apps/mobile`. It currently runs on on-device demo data and calls the ML
-inference API (`apps/ml/serve.py`) directly; it is not yet wired to the Django API. See
-`apps/mobile/README.md` for setup and `apps/mobile/PROJECT_REPORT.md` for the full report.
+The farmer app lives in `apps/mobile` and talks to the same Django API as the dashboard (it signs
+in with Bearer tokens instead of cookies). It is for farmers only; agronomists and admins use the
+dashboard.
+
+**In the browser.** `npm run dev:all` starts everything `npm run dev` does plus the app at
+<http://localhost:5000> (it needs `flutter` on your `PATH`, which is why plain `npm run dev`
+leaves it out). The browser app calls Django from another origin, so allow it once in
+`apps/backend/.env`:
+
+```dotenv
+CORS_EXTRA_ORIGINS=http://localhost:5000,http://127.0.0.1:5000
+```
+
+`npm run test` and `npm run build` include the app (`flutter test`, `flutter build web`).
+
+**On Android.** With `npm run dev` running, start it on an emulator, which reaches your computer
+at `10.0.2.2`:
 
 ```bash
 cd apps/mobile
 flutter pub get
-flutter run --dart-define=ML_ENDPOINT=http://10.0.2.2:8000
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
+
+Add `10.0.2.2` (or your computer's LAN IP, for a physical phone) to `ALLOWED_HOSTS` in
+`apps/backend/.env`. See `apps/mobile/README.md` for details.
 
 ## API
 
 The endpoint contract, which the Flutter app needs too, is in [`docs/API.md`](docs/API.md).
 The OpenAPI schema is served at <http://localhost:8000/api/schema/>.
 
-## Other Turborepo commands
+## Tests, builds and CI
 
 ```bash
 npm run build
@@ -143,7 +181,12 @@ npm test
 ```
 
 `npm test` runs the Django test suite (one test per business rule from the project
-overview, plus the workflow, stats, audit and permission tests) and the Angular Vitest specs.
+overview, plus the workflow, stats, audit and permission tests), the Angular Vitest specs and the
+Flutter tests. `npm run build` builds the dashboard and the Flutter web app.
+
+The model has its own Python environment and tests; see `apps/ml/README.md` for training,
+evaluation and the dataset (`apps/ml/data/` is not committed: download it with
+`scripts/get_data.py`).
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on `main`: Ruff,
 Bandit, a missing-migrations check, the Django tests on PostgreSQL with coverage (fails under

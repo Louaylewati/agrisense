@@ -147,6 +147,100 @@ class AuthenticationApiTests(TestCase):
         self.assertNotIn("access", response.cookies)
 
 
+class MobileTokenApiTests(TestCase):
+    """The Flutter app signs in with tokens in the body and sends them as a Bearer header."""
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient(enforce_csrf_checks=True)
+        self.password = "FieldNotes!2026"
+        self.user = User.objects.create_user(
+            username="fieldgrower",
+            email="grower@example.com",
+            first_name="Field Grower",
+            password=self.password,
+            role=User.Role.FARMER,
+        )
+
+    def token_login(self, identifier="grower@example.com", password=None):
+        return self.client.post(
+            "/api/auth/token/",
+            {"identifier": identifier, "password": password or self.password},
+            format="json",
+        )
+
+    def test_token_login_returns_tokens_in_the_body_and_no_cookies(self):
+        response = self.token_login()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["username"], "fieldgrower")
+        self.assertTrue(response.data["access"])
+        self.assertTrue(response.data["refresh"])
+        self.assertNotIn("access", response.cookies)
+
+    def test_bearer_token_authenticates_writes_without_csrf(self):
+        access = self.token_login().data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+
+        self.assertEqual(self.client.get("/api/auth/me/").data["username"], "fieldgrower")
+        # A POST with a Bearer token needs no CSRF token (enforce_csrf_checks is on).
+        response = self.client.post("/api/regions/", {"name": "Sfax", "country": "Tunisia"})
+        self.assertEqual(response.status_code, 403)  # Farmers cannot add regions: auth worked.
+
+    def test_invalid_bearer_token_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer not-a-token")
+        self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
+
+    def test_token_login_rejects_invalid_credentials(self):
+        response = self.token_login(password="incorrect-password")
+        self.assertEqual(response.status_code, 401)
+        self.assertNotIn("access", response.data)
+
+    def test_token_registration_creates_a_farmer_and_signs_in(self):
+        response = self.client.post(
+            "/api/auth/token/register/",
+            {
+                "username": "newgrower",
+                "email": "new@example.com",
+                "first_name": "New Grower",
+                "password": self.password,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["user"]["role"], "farmer")
+        self.assertTrue(response.data["access"])
+        self.assertNotIn("access", response.cookies)
+
+    def test_refresh_rotates_and_the_old_refresh_token_stops_working(self):
+        refresh = self.token_login().data["refresh"]
+
+        rotated = self.client.post("/api/auth/token/refresh/", {"refresh": refresh}, format="json")
+        self.assertEqual(rotated.status_code, 200)
+        self.assertNotEqual(rotated.data["refresh"], refresh)
+        self.assertEqual(rotated.data["user"]["id"], self.user.pk)
+
+        reused = self.client.post("/api/auth/token/refresh/", {"refresh": refresh}, format="json")
+        self.assertEqual(reused.status_code, 401)
+
+    def test_logout_revokes_the_refresh_token(self):
+        refresh = self.token_login().data["refresh"]
+
+        logout = self.client.post("/api/auth/token/logout/", {"refresh": refresh}, format="json")
+        self.assertEqual(logout.status_code, 204)
+
+        response = self.client.post("/api/auth/token/refresh/", {"refresh": refresh}, format="json")
+        self.assertEqual(response.status_code, 401)
+
+    def test_refresh_rejects_tokens_of_deactivated_users(self):
+        refresh = self.token_login().data["refresh"]
+        User.objects.filter(pk=self.user.pk).update(is_active=False)
+
+        response = self.client.post("/api/auth/token/refresh/", {"refresh": refresh}, format="json")
+        self.assertEqual(response.status_code, 401)
+
+
 class UserManagementApiTests(TestCase):
     def setUp(self):
         self.client = APIClient()

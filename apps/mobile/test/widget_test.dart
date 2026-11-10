@@ -1,270 +1,222 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:agrisense/app.dart';
 import 'package:agrisense/core/theme.dart';
-import 'package:agrisense/core/validators.dart';
-import 'package:agrisense/models/app_user.dart';
-import 'package:agrisense/models/diagnosis.dart';
-import 'package:agrisense/models/review_request.dart';
+import 'package:agrisense/models/submission.dart';
+import 'package:agrisense/screens/auth/signup_screen.dart';
+import 'package:agrisense/screens/chat/chat_screen.dart';
 import 'package:agrisense/screens/review/history_screen.dart';
 import 'package:agrisense/screens/review/request_detail_screen.dart';
+import 'package:agrisense/services/api_client.dart';
 import 'package:agrisense/services/auth_controller.dart';
-import 'package:agrisense/services/local_store.dart';
-import 'package:agrisense/services/review_controller.dart';
+import 'package:agrisense/services/submission_controller.dart';
+import 'package:agrisense/services/token_store.dart';
+import 'package:agrisense/widgets/authenticated_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// A valid 1x1 PNG so `Image.file` can decode the test photo.
-const String _tinyPng =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+import 'fake_backend.dart';
 
-ReviewRequest _request({
-  required String id,
-  required String farmerId,
-  required String crop,
-  required String status,
-  String? imagePath,
-  Diagnosis? diagnosis,
-}) {
-  return ReviewRequest(
-    id: id,
-    farmerId: farmerId,
-    farmerName: 'Test Farmer',
-    crop: crop,
-    region: 'Souss-Massa',
-    symptoms: '',
-    status: status,
-    createdAt: DateTime(2026, 1, 1),
-    updatedAt: DateTime(2026, 1, 1),
-    imagePath: imagePath,
-    diagnosis: diagnosis,
-  );
-}
+/// A backend with a signed-in farmer, photos, and an empty submission list.
+FakeBackend signedInBackend() => FakeBackend()
+  ..on('GET', '/api/auth/me/', (_) => json(userJson()))
+  ..on('GET', '/api/submissions/', (_) => json(<String, dynamic>{'next': null, 'results': <Object>[]}))
+  ..on('GET', '/api/submissions/7/image/', (_) => http.Response.bytes(tinyPng, 200));
 
-Widget _provide(
-  AuthController auth,
-  ReviewController reviews,
-  Widget child,
-) {
-  return MultiProvider(
-    providers: [
-      ChangeNotifierProvider<AuthController>.value(value: auth),
-      ChangeNotifierProvider<ReviewController>.value(value: reviews),
-    ],
-    child: MaterialApp(
-      theme: buildAppTheme(),
-      home: child,
+/// Signs in, then shows [screen] inside the app's providers and theme.
+Future<(AuthController, SubmissionController)> pumpScreen(
+  WidgetTester tester,
+  FakeBackend backend,
+  Widget screen,
+) async {
+  useTallPhone(tester);
+  final ApiClient api = backend.api(tokens: MemoryTokenStore(const AuthTokens(access: 'a', refresh: 'r')));
+  final AuthController auth = AuthController(api);
+  final SubmissionController submissions = SubmissionController(api);
+  await auth.restoreSession();
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthController>.value(value: auth),
+        ChangeNotifierProvider<SubmissionController>.value(value: submissions),
+      ],
+      child: MaterialApp(theme: buildAppTheme(), home: screen),
     ),
   );
+  return (auth, submissions);
 }
 
-/// Seeds a signed-in farmer without going through `AuthController.signup`,
-/// whose simulated delay would stall the widget-test fake clock.
-Future<AppUser> _seedSignedInUser(
-  LocalStore store,
-  AuthController auth, {
-  String email = 'test@example.com',
-}) async {
-  final AppUser user = AppUser(
-    id: 'u_test',
-    fullName: 'Test Farmer',
-    email: email,
-    phone: '',
-    region: 'Souss-Massa',
-    role: 'farmer',
-    createdAt: DateTime(2026, 1, 1),
-  );
-  await store.writeList('agrisense.users', <Map<String, dynamic>>[
-    <String, dynamic>{
-      ...user.toJson(),
-      'passwordHash': 'not-used-in-widget-tests',
-      'salt': 'salt',
-    },
-  ]);
-  await store.writeString('agrisense.session', user.id);
-  await auth.restoreSession();
-  return user;
+/// A 400x1600 phone, so detail screens build their whole list without scrolling.
+void useTallPhone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(400, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }
+
+/// Unmounts the tree so screens cancel their polling timers before the test ends.
+Future<void> unmount(WidgetTester tester) => tester.pumpWidget(const SizedBox());
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(AuthenticatedImage.clearCache);
 
-  group('validators', () {
-    test('accepts a well-formed email', () {
-      expect(validateEmail('farmer@example.com'), isNull);
-    });
+  testWidgets('signing in with wrong credentials shows the server message, then succeeds', (WidgetTester tester) async {
+    bool acceptPassword = false;
+    final FakeBackend backend = signedInBackend()
+      ..on('POST', '/api/auth/token/', (_) => acceptPassword
+          ? json(tokenResponse())
+          : json(<String, String>{'detail': 'Invalid username/email or password.'}, 401));
+    final ApiClient api = backend.api();
+    await tester.pumpWidget(AgriSenseApp(auth: AuthController(api), submissions: SubmissionController(api)));
+    await tester.pumpAndSettle();
 
-    test('rejects a malformed email', () {
-      expect(validateEmail('farmer@'), isNotNull);
-      expect(validateEmail(''), isNotNull);
-    });
+    await tester.enterText(find.byType(TextFormField).at(0), 'fieldgrower');
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invalid username/email or password.'), findsOneWidget);
 
-    test('requires a password of at least six characters', () {
-      expect(validatePassword('123'), isNotNull);
-      expect(validatePassword('123456'), isNull);
-    });
+    acceptPassword = true;
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello, Field'), findsOneWidget);
+    expect(find.text('No submissions yet'), findsOneWidget);
+    await unmount(tester);
   });
 
-  testWidgets('shows the sign-in screen when no session exists',
-      (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+  testWidgets('sign-up shows server validation errors under their field', (WidgetTester tester) async {
+    final FakeBackend backend = FakeBackend()
+      ..on('POST', '/api/auth/token/register/', (_) => json(<String, dynamic>{
+            'email': <String>['An account with this email already exists.'],
+          }, 400));
+    await pumpScreen(tester, backend, const SignupScreen());
 
-    final LocalStore store = LocalStore();
-    await store.init();
-    final AuthController auth = AuthController(store);
-    final ReviewController reviews = ReviewController(store, auth);
-
-    await tester.pumpWidget(AgriSenseApp(auth: auth, reviews: reviews));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Full name'), 'New Grower');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Username'), 'newgrower');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'grower@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'FieldNotes!2026');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Confirm password'), 'FieldNotes!2026');
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Try the demo account'), findsOneWidget);
+    expect(find.text('An account with this email already exists.'), findsOneWidget);
+    expect(backend.to('POST', '/api/auth/token/register/'), hasLength(1));
   });
 
-  testWidgets('demo sign-in opens the dashboard', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+  testWidgets('the detail screen waits for the model, then shows the diagnosis', (WidgetTester tester) async {
+    Map<String, dynamic> current = submissionJson(status: 'submitted', diagnosed: false);
+    final FakeBackend backend = signedInBackend()..on('GET', '/api/submissions/7/', (_) => json(current));
+    await pumpScreen(tester, backend, const RequestDetailScreen(submissionId: 7, isNew: true));
+    await tester.pump();
+    await tester.pump();
 
-    final LocalStore store = LocalStore();
-    await store.init();
-    final AuthController auth = AuthController(store);
-    final ReviewController reviews = ReviewController(store, auth);
+    expect(find.text('Analysing your photo…'), findsOneWidget);
 
-    await tester.pumpWidget(AgriSenseApp(auth: auth, reviews: reviews));
-    await tester.pumpAndSettle();
+    current = submissionJson();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
 
-    await tester.tap(find.text('Try the demo account'));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Hello,'), findsOneWidget);
-    expect(find.text('Check a sick crop'), findsOneWidget);
+    expect(find.text('Rust'), findsWidgets); // The headline and its class-score row.
+    expect(find.text('91.0% confidence'), findsOneWidget);
+    expect(find.textContaining('apply a fungicide'), findsOneWidget);
+    expect(backend.to('GET', '/api/submissions/7/'), hasLength(2));
+    await unmount(tester);
   });
 
-  testWidgets('history filters requests by status', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-
-    final LocalStore store = LocalStore();
-    await store.init();
-    final AuthController auth = AuthController(store);
-    final AppUser user = await _seedSignedInUser(
-      store,
-      auth,
-      email: 'history@example.com',
-    );
-
-    final Diagnosis diagnosis = Diagnosis(
-      predictedClass: 'Rust',
-      confidence: 0.9,
-      scores: <String, double>{'Rust': 0.9},
-      advisory: Diagnosis.advisoryFor('Rust'),
-      createdAt: DateTime(2026, 1, 1),
-    );
-    await store.writeList('agrisense.requests', <Map<String, dynamic>>[
-      _request(
-        id: 'r_pending',
-        farmerId: user.id,
-        crop: 'Tomato',
-        status: RequestStatus.pending,
-      ).toJson(),
-      _request(
-        id: 'r_diagnosed',
-        farmerId: user.id,
-        crop: 'Potato',
-        status: RequestStatus.diagnosed,
-        diagnosis: diagnosis,
-      ).toJson(),
-    ]);
-
-    final ReviewController reviews = ReviewController(store, auth);
-    await reviews.load();
-
-    await tester.pumpWidget(
-      _provide(auth, reviews, const Scaffold(body: HistoryScreen())),
-    );
+  testWidgets('the detail screen shows the agronomist verdict and notes', (WidgetTester tester) async {
+    final FakeBackend backend = signedInBackend()
+      ..on('GET', '/api/submissions/7/', (_) => json(submissionJson(
+            status: 'reviewed',
+            verifiedLabel: 'Powdery',
+            correction: <String, dynamic>{
+              'corrected_class_name': 'Powdery',
+              'confirms_prediction': false,
+              'notes': 'White coating, not rust.',
+              'agronomist_name': 'Dr Ben Ali',
+              'created_at': '2026-11-10T11:00:00Z',
+            },
+          )));
+    await pumpScreen(tester, backend, const RequestDetailScreen(submissionId: 7));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tomato'), findsOneWidget);
-    expect(find.textContaining('Potato'), findsOneWidget);
-
-    await tester.tap(find.text('Pending'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Tomato'), findsOneWidget);
-    expect(find.textContaining('Potato'), findsNothing);
-
-    await tester.tap(find.text('Diagnosed'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Tomato'), findsNothing);
-    expect(find.textContaining('Potato'), findsOneWidget);
+    expect(find.text('Agronomist review'), findsOneWidget);
+    expect(find.text('Dr Ben Ali corrected the diagnosis to Powdery.'), findsOneWidget);
+    expect(find.text('White coating, not rust.'), findsOneWidget);
+    await unmount(tester);
   });
 
-  testWidgets('pending detail offers retry and shows the new diagnosis',
-      (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(1000, 2000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets('chat shows the thread, sends a message and picks up replies', (WidgetTester tester) async {
+    final List<Map<String, dynamic>> thread = <Map<String, dynamic>>[messageJson(1, body: 'Is it rust?')];
+    final FakeBackend backend = signedInBackend()
+      ..on('GET', '/api/submissions/7/messages/', (http.Request r) {
+        final int after = int.tryParse(r.url.queryParameters['after'] ?? '') ?? 0;
+        return json(thread.where((Map<String, dynamic> m) => (m['id'] as int) > after).toList());
+      })
+      ..on('POST', '/api/submissions/7/messages/', (http.Request r) {
+        final Map<String, dynamic> message =
+            messageJson(thread.length + 1, body: jsonDecode(r.body)['body'] as String);
+        thread.add(message);
+        return json(message, 201);
+      });
+    final Submission submission = Submission.fromJson(submissionJson());
+    await pumpScreen(tester, backend, ChatScreen(submission: submission));
+    await tester.pump();
+    await tester.pump();
 
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final Directory tempDir = Directory.systemTemp.createTempSync('agrisense-w-');
-    addTearDown(() {
-      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
-    });
-    final File image = File('${tempDir.path}/leaf.png')
-      ..writeAsBytesSync(base64Decode(_tinyPng));
+    expect(find.text('Is it rust?'), findsOneWidget);
 
-    final LocalStore store = LocalStore();
-    await store.init();
-    final AuthController auth = AuthController(store);
-    final AppUser user = await _seedSignedInUser(
-      store,
-      auth,
-      email: 'retry@example.com',
-    );
+    await tester.enterText(find.byType(TextField), 'Photo attached above.');
+    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Photo attached above.'), findsOneWidget);
 
-    await store.writeList('agrisense.requests', <Map<String, dynamic>>[
-      _request(
-        id: 'r_retry',
-        farmerId: user.id,
-        crop: 'Tomato',
-        status: RequestStatus.pending,
-        imagePath: image.path,
-      ).toJson(),
-    ]);
+    thread.add(messageJson(3, sender: 5, role: 'agronomist', body: 'Yes, leaf rust.'));
+    await tester.pump(ChatScreen.pollInterval);
+    await tester.pump();
+    expect(find.text('Yes, leaf rust.'), findsOneWidget);
+    expect(find.textContaining('Dr Ben Ali · Agronomist'), findsOneWidget);
+    await unmount(tester);
+  });
 
-    final ReviewController reviews = ReviewController(
-      store,
-      auth,
-      predictor: (File file) async => Diagnosis(
-        predictedClass: 'Powdery',
-        confidence: 0.87,
-        scores: <String, double>{'Powdery': 0.87},
-        advisory: Diagnosis.advisoryFor('Powdery'),
-        createdAt: DateTime(2026, 1, 1),
-      ),
-    );
-    await reviews.load();
+  testWidgets('closed cases show a read-only chat', (WidgetTester tester) async {
+    final FakeBackend backend = signedInBackend()
+      ..on('GET', '/api/submissions/7/messages/', (_) => json(<Object>[messageJson(1)]));
+    await pumpScreen(tester, backend, ChatScreen(submission: Submission.fromJson(submissionJson(status: 'closed'))));
+    await tester.pump();
+    await tester.pump();
 
-    await tester.pumpWidget(
-      _provide(
-        auth,
-        reviews,
-        const RequestDetailScreen(requestId: 'r_retry', isNew: true),
-      ),
-    );
+    expect(find.text('This case is closed, so the conversation is read-only.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('history filters submissions by status', (WidgetTester tester) async {
+    final FakeBackend backend = signedInBackend()
+      ..on('GET', '/api/submissions/', (_) => json(<String, dynamic>{
+            'next': null,
+            'results': <Object>[
+              submissionJson(id: 7),
+              submissionJson(id: 8, status: 'reviewed', verifiedLabel: 'Rust'),
+            ],
+          }))
+      ..on('GET', '/api/submissions/8/image/', (_) => http.Response.bytes(tinyPng, 200));
+    final (_, SubmissionController submissions) =
+        await pumpScreen(tester, backend, const Scaffold(body: HistoryScreen()));
+    await submissions.load();
     await tester.pumpAndSettle();
 
-    expect(find.text('Queued for expert review'), findsOneWidget);
-    expect(find.text('Retry AI analysis'), findsOneWidget);
+    expect(find.textContaining('#7 ·'), findsOneWidget);
+    expect(find.textContaining('#8 ·'), findsOneWidget);
 
-    await tester.tap(find.text('Retry AI analysis'));
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Reviewed'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Reviewed'));
     await tester.pumpAndSettle();
 
-    expect(find.text('AI diagnosis'), findsOneWidget);
-    expect(find.text('Powdery'), findsOneWidget);
-    expect(find.text('87.0% confidence'), findsOneWidget);
-    expect(find.textContaining('Diagnosis ready'), findsOneWidget);
-    expect(find.text('Queued for expert review'), findsNothing);
-    expect(reviews.findById('r_retry')?.status, RequestStatus.diagnosed);
+    expect(find.textContaining('#7 ·'), findsNothing);
+    expect(find.textContaining('#8 ·'), findsOneWidget);
+    expect(find.text('Verified by an agronomist: Rust'), findsOneWidget);
   });
 }

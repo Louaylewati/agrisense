@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,16 +6,17 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_config.dart';
 import '../../core/theme.dart';
-import '../../models/review_request.dart';
-import '../../services/auth_controller.dart';
-import '../../services/image_store.dart';
-import '../../services/review_controller.dart';
+import '../../models/reference.dart';
+import '../../models/submission.dart';
+import '../../services/api_client.dart';
+import '../../services/submission_controller.dart';
+import '../../widgets/error_banner.dart';
 import '../../widgets/labeled_dropdown.dart';
 import '../../widgets/primary_button.dart';
 import 'request_detail_screen.dart';
 
-/// Capture a leaf photo, tag it with crop/region, and submit it for AI
-/// diagnosis and (when needed) expert review.
+/// Capture a leaf photo, tag it with crop and region, and send it to the
+/// server, which diagnoses it and queues it for agronomist review.
 class RequestReviewScreen extends StatefulWidget {
   const RequestReviewScreen({super.key});
 
@@ -24,25 +25,38 @@ class RequestReviewScreen extends StatefulWidget {
 }
 
 class _RequestReviewScreenState extends State<RequestReviewScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _symptoms = TextEditingController();
   final ImagePicker _picker = ImagePicker();
 
-  String? _crop;
-  String? _region;
-  String? _imagePath;
+  Crop? _crop;
+  Region? _region;
+  XFile? _photo;
+
+  /// The picked photo, read once for both the preview and the upload.
+  Uint8List? _photoBytes;
   bool _picking = false;
+  String? _referenceError;
+  String? _submitError;
 
   @override
   void initState() {
     super.initState();
-    _region = context.read<AuthController>().user?.region;
+    _loadReferenceData();
   }
 
   @override
   void dispose() {
     _symptoms.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadReferenceData() async {
+    setState(() => _referenceError = null);
+    try {
+      await context.read<SubmissionController>().loadReferenceData();
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _referenceError = error.message);
+    }
   }
 
   Future<void> _chooseSource() async {
@@ -86,48 +100,34 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
   Future<void> _pick(ImageSource source) async {
     setState(() => _picking = true);
     try {
+      // Downscaled and re-compressed on the phone, which keeps uploads well under
+      // the server's 5 MB limit and fast on rural connections.
       final XFile? file = await _picker.pickImage(
         source: source,
         maxWidth: 1600,
-        imageQuality: 88,
+        maxHeight: 1600,
+        imageQuality: 85,
       );
       if (file == null) return;
 
-      final String saved = await ImageStore.persist(file.path);
-      final File savedFile = File(saved);
-      final bool exists = await savedFile.exists();
-      final int size = exists ? await savedFile.length() : 0;
-
+      final Uint8List bytes = await file.readAsBytes();
+      final int size = bytes.length;
       if (!mounted) return;
-      if (!exists || size == 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('The selected image could not be read. Please try another photo.'),
-          ),
-        );
+      if (size == 0) {
+        _snack('The selected image could not be read. Please try another photo.');
         return;
       }
       if (size > AppConfig.maxUploadBytes) {
-        await savedFile.delete();
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'That image is larger than 15 MB. Please choose a smaller photo.',
-            ),
-          ),
-        );
+        _snack('That image is larger than 5 MB. Please choose a smaller photo.');
         return;
       }
-
-      setState(() => _imagePath = saved);
+      setState(() {
+        _photo = file;
+        _photoBytes = bytes;
+        _submitError = null;
+      });
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open the camera or gallery. Check app permissions.'),
-        ),
-      );
+      if (mounted) _snack('Could not open the camera or gallery. Check app permissions.');
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -135,119 +135,151 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_crop == null || _region == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a crop and a region first.')),
-      );
+    final XFile? photo = _photo;
+    final Uint8List? bytes = _photoBytes;
+    final Crop? crop = _crop;
+    if (photo == null || bytes == null) {
+      _snack('Add a photo of the affected leaf first.');
+      return;
+    }
+    if (crop == null) {
+      _snack('Select the crop first.');
       return;
     }
 
-    final ReviewController reviews = context.read<ReviewController>();
-    final ReviewRequest? request = await reviews.createRequest(
-      crop: _crop!,
-      region: _region!,
-      symptoms: _symptoms.text,
-      imagePath: _imagePath,
-    );
-
-    if (!mounted) return;
-    if (request == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(reviews.error ?? 'Could not submit your request.')),
+    setState(() => _submitError = null);
+    final SubmissionController controller = context.read<SubmissionController>();
+    try {
+      final Submission created = await controller.create(
+        cropId: crop.id,
+        regionId: _region?.id,
+        description: _symptoms.text,
+        imageBytes: bytes,
+        filename: photo.name,
       );
-      return;
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => RequestDetailScreen(submissionId: created.id, isNew: true),
+        ),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _submitError = error.fieldErrors['image'] ?? error.message);
     }
+  }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => RequestDetailScreen(requestId: request.id, isNew: true),
-      ),
-    );
+  void _snack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    final ReviewController reviews = context.watch<ReviewController>();
-    final bool busy = reviews.submitting;
+    final SubmissionController controller = context.watch<SubmissionController>();
+    final bool busy = controller.submitting;
+    final bool referenceReady = controller.crops.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New sickness review'),
+        title: const Text('Check a crop'),
         actions: <Widget>[
-          if (_imagePath != null && !busy)
+          if (_photo != null && !busy)
             IconButton(
               tooltip: 'Remove photo',
-              onPressed: () => setState(() => _imagePath = null),
+              onPressed: () => setState(() {
+                _photo = null;
+                _photoBytes = null;
+              }),
               icon: const Icon(Icons.delete_outline_rounded),
             ),
         ],
       ),
       body: Stack(
         children: <Widget>[
-          Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: <Widget>[
-                _PhotoPicker(
-                  imagePath: _imagePath,
-                  picking: _picking,
-                  onTap: busy ? null : _chooseSource,
+          ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: <Widget>[
+              _PhotoPicker(
+                imageBytes: _photoBytes,
+                picking: _picking,
+                onTap: busy ? null : _chooseSource,
+              ),
+              const SizedBox(height: 18),
+              const _SectionLabel(
+                icon: Icons.eco_outlined,
+                label: 'Crop details',
+              ),
+              const SizedBox(height: 10),
+              if (_referenceError != null) ...<Widget>[
+                ErrorBanner(message: _referenceError!),
+                TextButton.icon(
+                  onPressed: _loadReferenceData,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text('Try again'),
                 ),
-                const SizedBox(height: 18),
-                const _SectionLabel(
-                  icon: Icons.eco_outlined,
-                  label: 'Crop details',
-                ),
-                const SizedBox(height: 10),
-                LabeledDropdown(
+              ] else if (!referenceReady)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else ...<Widget>[
+                LabeledDropdown<Crop>(
                   label: 'Crop',
                   icon: Icons.grass_rounded,
                   value: _crop,
-                  items: AppConfig.crops,
-                  onChanged: (String? value) => setState(() => _crop = value),
+                  items: controller.crops,
+                  itemLabel: (Crop crop) => crop.name,
+                  onChanged: busy ? null : (Crop? value) => setState(() => _crop = value),
                 ),
                 const SizedBox(height: 12),
-                LabeledDropdown(
-                  label: 'Region',
+                LabeledDropdown<Region>(
+                  label: 'Region (optional)',
                   icon: Icons.place_outlined,
                   value: _region,
-                  items: AppConfig.regions,
-                  onChanged: (String? value) => setState(() => _region = value),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _symptoms,
-                  minLines: 3,
-                  maxLines: 5,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Symptoms (optional)',
-                    hintText: 'e.g. yellow spots on lower leaves, spreading for 5 days',
-                    alignLabelWithHint: true,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const _AiNotice(),
-                const SizedBox(height: 22),
-                PrimaryButton(
-                  label: 'Submit for diagnosis',
-                  icon: Icons.auto_awesome_rounded,
-                  loading: busy,
-                  onPressed: busy ? null : _submit,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _imagePath == null
-                      ? 'Without a photo the case is queued directly for expert review.'
-                      : 'Your photo is analysed on the AgriSense ML service. If it is '
-                          'unreachable, the case is queued for expert review instead.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                  items: controller.regions,
+                  itemLabel: (Region region) => region.label,
+                  hint: controller.regions.isEmpty ? 'No regions configured yet' : 'Select your region',
+                  onChanged: busy || controller.regions.isEmpty
+                      ? null
+                      : (Region? value) => setState(() => _region = value),
                 ),
               ],
-            ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _symptoms,
+                enabled: !busy,
+                minLines: 3,
+                maxLines: 5,
+                maxLength: 5000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Symptoms (optional)',
+                  hintText: 'e.g. yellow spots on lower leaves, spreading for 5 days',
+                  alignLabelWithHint: true,
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 18),
+              const _AiNotice(),
+              if (_submitError != null) ...<Widget>[
+                const SizedBox(height: 14),
+                ErrorBanner(message: _submitError!),
+              ],
+              const SizedBox(height: 22),
+              PrimaryButton(
+                label: 'Submit for diagnosis',
+                icon: Icons.auto_awesome_rounded,
+                loading: busy,
+                onPressed: busy || !referenceReady ? null : _submit,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Your photo is stored privately on the AgriSense server. Only you '
+                'and the agronomists can see it.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+              ),
+            ],
           ),
           if (busy)
             Container(
@@ -265,13 +297,8 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
                     CircularProgressIndicator(),
                     SizedBox(height: 14),
                     Text(
-                      'Analysing your leaf photo…',
+                      'Uploading your leaf photo…',
                       style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'This usually takes a few seconds.',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -285,18 +312,18 @@ class _RequestReviewScreenState extends State<RequestReviewScreen> {
 
 class _PhotoPicker extends StatelessWidget {
   const _PhotoPicker({
-    required this.imagePath,
+    required this.imageBytes,
     required this.picking,
     required this.onTap,
   });
 
-  final String? imagePath;
+  final Uint8List? imageBytes;
   final bool picking;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bool hasImage = imagePath != null && File(imagePath!).existsSync();
+    final bool hasImage = imageBytes != null;
 
     return InkWell(
       onTap: onTap,
@@ -318,7 +345,7 @@ class _PhotoPicker extends StatelessWidget {
                 ? Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
-                      Image.file(File(imagePath!), fit: BoxFit.cover),
+                      Image.memory(imageBytes!, fit: BoxFit.cover),
                       Positioned(
                         right: 10,
                         bottom: 10,

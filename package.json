@@ -9,9 +9,10 @@
   ],
   "main": "index.js",
   "scripts": {
-    "dev": "turbo run dev worker",
+    "dev": "turbo run dev worker --filter=!@agrisense/mobile",
     "build": "turbo run build",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "dev:all": "turbo run dev worker"
   },
   "repository": {
     "type": "git",

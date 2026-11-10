@@ -1,24 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_config.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../models/chat_message.dart';
-import '../../models/review_request.dart';
+import '../../models/submission.dart';
+import '../../services/api_client.dart';
 import '../../services/auth_controller.dart';
-import '../../services/review_controller.dart';
+import '../../services/submission_controller.dart';
 import '../../widgets/status_chip.dart';
 
-/// Conversation with an agronomist.
+/// The conversation between the farmer and the agronomists about one case.
 ///
-/// With no [caseRequest] this is the general expert thread (embedded in the
-/// home shell). With a request it becomes a case-specific chat opened from the
-/// request detail screen, and provides its own app bar.
+/// Messages live on the server, so agronomists answer from the web dashboard
+/// and their replies appear here within a few seconds.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, this.caseRequest});
+  const ChatScreen({super.key, required this.submission});
 
-  final ReviewRequest? caseRequest;
+  final Submission submission;
+
+  /// How often to ask the server for new messages while the chat is open.
+  static const Duration pollInterval = Duration(seconds: 5);
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -29,34 +33,80 @@ class _ChatScreenState extends State<ChatScreen> {
   final ScrollController _scroll = ScrollController();
   final List<ChatMessage> _messages = <ChatMessage>[];
 
-  bool _expertTyping = false;
-  late final String _threadId;
-
-  bool get _demoMode => AppConfig.demoExpertReplies && !AppConfig.usesBackend;
+  Timer? _poll;
+  bool _loaded = false;
+  bool _fetching = false;
+  bool _sending = false;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    final user = context.read<AuthController>().user;
-    _threadId =
-        widget.caseRequest?.id ?? ReviewController.generalThreadIdFor(user?.id);
-    _reload();
+    _fetch();
+    _poll = Timer.periodic(ChatScreen.pollInterval, (_) => _fetch());
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  void _reload() {
-    final List<ChatMessage> loaded =
-        context.read<ReviewController>().messagesFor(_threadId);
+  /// Loads the thread the first time, then only messages newer than the last one.
+  Future<void> _fetch() async {
+    if (_fetching) return;
+    _fetching = true;
+    try {
+      final List<ChatMessage> incoming = await context.read<SubmissionController>().messages(
+            widget.submission.id,
+            after: _messages.isEmpty ? null : _messages.last.id,
+          );
+      if (!mounted) return;
+      setState(() {
+        _loaded = true;
+        _error = null;
+      });
+      _append(incoming);
+    } on ApiException catch (error) {
+      // Keep what is on screen; the next poll retries.
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      _fetching = false;
+    }
+  }
+
+  Future<void> _send([String? preset]) async {
+    final String text = (preset ?? _input.text).trim();
+    if (text.isEmpty || _sending) return;
+
+    setState(() => _sending = true);
+    try {
+      final ChatMessage sent =
+          await context.read<SubmissionController>().sendMessage(widget.submission.id, text);
+      if (!mounted) return;
+      _input.clear();
+      setState(() => _error = null);
+      _append(<ChatMessage>[sent]);
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  void _append(List<ChatMessage> incoming) {
+    final Set<int> known = _messages.map((ChatMessage m) => m.id).toSet();
+    final List<ChatMessage> fresh =
+        incoming.where((ChatMessage m) => !known.contains(m.id)).toList();
+    if (fresh.isEmpty) return;
     setState(() {
       _messages
-        ..clear()
-        ..addAll(loaded);
+        ..addAll(fresh)
+        ..sort((ChatMessage a, ChatMessage b) => a.id.compareTo(b.id));
     });
     _scrollToBottom();
   }
@@ -72,139 +122,77 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  Future<void> _send([String? preset]) async {
-    final String text = (preset ?? _input.text).trim();
-    if (text.isEmpty || _expertTyping) return;
-
-    final ReviewController reviews = context.read<ReviewController>();
-    _input.clear();
-    await reviews.addMessage(_threadId, text: text, isExpert: false);
-    if (!mounted) return;
-    _reload();
-
-    if (_demoMode) {
-      setState(() => _expertTyping = true);
-      _scrollToBottom();
-      await Future<void>.delayed(const Duration(milliseconds: 1400));
-      if (!mounted) return;
-      await reviews.addMessage(
-        _threadId,
-        text: _demoReply(text),
-        isExpert: true,
-      );
-      if (!mounted) return;
-      setState(() => _expertTyping = false);
-      _reload();
-    }
-  }
-
-  String _demoReply(String text) {
-    final String lower = text.toLowerCase();
-    if (lower.contains('rust')) {
-      return 'Leaf rust spreads quickly in humid weather. Remove and destroy '
-          'heavily infected leaves, avoid overhead irrigation, and apply a '
-          'registered fungicide following the label dose. Send a clear photo '
-          'here and I will confirm the diagnosis.';
-    }
-    if (lower.contains('powdery') || lower.contains('white') || lower.contains('mildew')) {
-      return 'That sounds like powdery mildew. Improve air circulation, water at '
-          'the base of the plant, and apply a sulphur- or potassium-bicarbonate '
-          'based product. Avoid excess nitrogen, which favours the disease.';
-    }
-    if (lower.contains('yellow') || lower.contains('yellowing')) {
-      return 'Yellowing can come from nutrient deficiency, water stress or an '
-          'early disease. Check whether the older or newer leaves are affected '
-          'first. A photo of the whole plant plus one close-up of the leaf would '
-          'help me narrow it down.';
-    }
-    if (lower.contains('photo') || lower.contains('image') || lower.contains('picture')) {
-      return 'Open "New sickness review" from the menu, take a close-up of the '
-          'affected leaf in good light, select the crop and region, then submit. '
-          'The AI result and your case will appear in Request history.';
-    }
-    if (lower.contains('water') || lower.contains('irrigat')) {
-      return 'For most leaf diseases, keep the foliage dry: water early in the '
-          'morning at the base, space plants for airflow, and remove fallen '
-          'infected leaves. Which crop are you growing?';
-    }
-    return 'Thanks for the details. Could you tell me the crop, the region, and '
-        'how long the symptoms have been present? If you can attach a close-up '
-        'photo of the affected leaf, I can give more specific advice.';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final Widget body = _buildBody(context);
-    if (widget.caseRequest == null) return body;
+    final int? myId = context.watch<AuthController>().user?.id;
+    final bool closed = widget.submission.isClosed;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Case chat'),
+        title: const Text('Case conversation'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(height: 1, color: AppColors.border),
         ),
       ),
-      body: body,
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    final ReviewRequest? request = widget.caseRequest;
-
-    return Column(
-      children: <Widget>[
-        if (request != null) _CaseBanner(request: request),
-        if (_demoMode)
-          Container(
-            width: double.infinity,
-            color: AppColors.warning.withValues(alpha: 0.1),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            child: const Row(
-              children: <Widget>[
-                Icon(Icons.science_outlined, size: 14, color: AppColors.warning),
-                SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Demo mode — expert replies are simulated on this device.',
-                    style: TextStyle(fontSize: 11, color: AppColors.ink),
-                  ),
-                ),
-              ],
+      body: Column(
+        children: <Widget>[
+          _CaseBanner(submission: widget.submission),
+          if (_error != null)
+            Container(
+              width: double.infinity,
+              color: AppColors.danger.withValues(alpha: 0.08),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              child: Text(_error!, style: const TextStyle(fontSize: 11.5, color: AppColors.danger)),
             ),
+          Expanded(
+            child: !_loaded && _error == null
+                ? const Center(child: CircularProgressIndicator())
+                : _messages.isEmpty
+                    ? _EmptyChat(onSuggestion: closed ? null : _send)
+                    : ListView.builder(
+                        controller: _scroll,
+                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
+                        itemCount: _messages.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final ChatMessage message = _messages[index];
+                          return _MessageBubble(message: message, mine: message.senderId == myId);
+                        },
+                      ),
           ),
-        Expanded(
-          child: _messages.isEmpty && !_expertTyping
-              ? _EmptyChat(onSuggestion: _send)
-              : ListView.builder(
-                  controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
-                  itemCount: _messages.length + (_expertTyping ? 1 : 0),
-                  itemBuilder: (BuildContext context, int index) {
-                    if (index == _messages.length) {
-                      return const _TypingBubble();
-                    }
-                    return _MessageBubble(message: _messages[index]);
-                  },
+          if (closed)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: const SafeArea(
+                top: false,
+                child: Text(
+                  'This case is closed, so the conversation is read-only.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                 ),
-        ),
-        _Composer(
-          controller: _input,
-          enabled: !_expertTyping,
-          onSend: _send,
-        ),
-      ],
+              ),
+            )
+          else
+            _Composer(controller: _input, enabled: !_sending, onSend: _send),
+        ],
+      ),
     );
   }
 }
 
 class _CaseBanner extends StatelessWidget {
-  const _CaseBanner({required this.request});
+  const _CaseBanner({required this.submission});
 
-  final ReviewRequest request;
+  final Submission submission;
 
   @override
   Widget build(BuildContext context) {
+    final String? label = submission.label;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
@@ -218,8 +206,7 @@ class _CaseBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '${request.crop} · ${request.region}'
-              '${request.hasDiagnosis ? ' · ${request.diagnosis!.predictedClass}' : ''}',
+              '#${submission.id} · ${submission.title}${label == null ? '' : ' · $label'}',
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 12.5,
@@ -229,7 +216,7 @@ class _CaseBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          StatusChip(status: request.status),
+          StatusChip(status: submission.status),
         ],
       ),
     );
@@ -237,13 +224,16 @@ class _CaseBanner extends StatelessWidget {
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message});
+  const _MessageBubble({required this.message, required this.mine});
 
   final ChatMessage message;
 
+  /// Sent by the signed-in user: drawn on the right, in the brand colour.
+  final bool mine;
+
   @override
   Widget build(BuildContext context) {
-    final bool expert = message.isExpert;
+    final bool expert = !mine;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -256,8 +246,11 @@ class _MessageBubble extends StatelessWidget {
             CircleAvatar(
               radius: 16,
               backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-              child: const Icon(Icons.support_agent_rounded,
-                  size: 17, color: AppColors.primary),
+              child: Icon(
+                message.isExpert ? Icons.support_agent_rounded : Icons.person_outline_rounded,
+                size: 17,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(width: 8),
           ],
@@ -279,7 +272,7 @@ class _MessageBubble extends StatelessWidget {
                     border: expert ? Border.all(color: AppColors.border) : null,
                   ),
                   child: Text(
-                    message.text,
+                    message.body,
                     style: TextStyle(
                       fontSize: 13.5,
                       height: 1.4,
@@ -289,7 +282,9 @@ class _MessageBubble extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${expert ? 'Expert' : 'You'} · ${formatTime(message.createdAt)}',
+                  '${mine ? 'You' : message.senderName}'
+                  '${message.isExpert && !mine ? ' · Agronomist' : ''}'
+                  ' · ${formatTime(message.createdAt)}',
                   style: const TextStyle(fontSize: 10, color: AppColors.muted),
                 ),
               ],
@@ -316,52 +311,18 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
-class _TypingBubble extends StatelessWidget {
-  const _TypingBubble();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: <Widget>[
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-            child: const Icon(Icons.support_agent_rounded,
-                size: 17, color: AppColors.primary),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: const SizedBox(
-              width: 30,
-              height: 10,
-              child: LinearProgressIndicator(minHeight: 3),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _EmptyChat extends StatelessWidget {
   const _EmptyChat({required this.onSuggestion});
 
-  final ValueChanged<String> onSuggestion;
+  /// Null when the case is closed and nothing can be sent.
+  final ValueChanged<String>? onSuggestion;
 
   @override
   Widget build(BuildContext context) {
     const List<String> suggestions = <String>[
-      'How do I treat leaf rust?',
-      'My tomato leaves are turning yellow',
-      'How do I send a leaf photo?',
+      'Is the diagnosis certain?',
+      'How should I treat this?',
+      'Should I remove the affected leaves?',
     ];
 
     return ListView(
@@ -376,53 +337,45 @@ class _EmptyChat extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.support_agent_rounded,
-                size: 32, color: AppColors.primary),
+            child: const Icon(Icons.support_agent_rounded, size: 32, color: AppColors.primary),
           ),
         ),
         const SizedBox(height: 16),
         const Text(
-          'Talk to an agronomist',
+          'Ask an agronomist',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
-          ),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Describe the problem, or open a request from history to discuss a '
-          'specific case. Photos and symptoms help the expert answer faster.',
+          'The agronomists reviewing this case see your messages on their '
+          'dashboard and reply here, usually within a working day.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.45),
         ),
-        const SizedBox(height: 22),
-        ...suggestions.map(
-          (String text) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: OutlinedButton(
-              onPressed: () => onSuggestion(text),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(44),
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              child: Row(
-                children: <Widget>[
-                  const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      text,
-                      style: const TextStyle(fontSize: 12.5),
-                    ),
-                  ),
-                ],
+        if (onSuggestion != null) ...<Widget>[
+          const SizedBox(height: 22),
+          ...suggestions.map(
+            (String text) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: OutlinedButton(
+                onPressed: () => onSuggestion!(text),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -459,11 +412,13 @@ class _Composer extends StatelessWidget {
                 minLines: 1,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
+                maxLength: 2000,
                 textInputAction: TextInputAction.send,
                 onSubmitted: enabled ? onSend : null,
                 decoration: InputDecoration(
-                  hintText: enabled ? 'Write a message…' : 'Expert is replying…',
+                  hintText: enabled ? 'Write a message…' : 'Sending…',
                   isDense: true,
+                  counterText: '',
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),

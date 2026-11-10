@@ -6,7 +6,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/home/home_shell.dart';
 import 'screens/splash_screen.dart';
 import 'services/auth_controller.dart';
-import 'services/review_controller.dart';
+import 'services/submission_controller.dart';
 
 /// Root widget: wires the controllers and decides which screen to show based
 /// on the authentication state.
@@ -14,11 +14,11 @@ class AgriSenseApp extends StatefulWidget {
   const AgriSenseApp({
     super.key,
     required this.auth,
-    required this.reviews,
+    required this.submissions,
   });
 
   final AuthController auth;
-  final ReviewController reviews;
+  final SubmissionController submissions;
 
   @override
   State<AgriSenseApp> createState() => _AgriSenseAppState();
@@ -36,7 +36,7 @@ class _AgriSenseAppState extends State<AgriSenseApp> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthController>.value(value: widget.auth),
-        ChangeNotifierProvider<ReviewController>.value(value: widget.reviews),
+        ChangeNotifierProvider<SubmissionController>.value(value: widget.submissions),
       ],
       child: MaterialApp(
         title: 'AgriSense',
@@ -58,6 +58,6 @@ class _AuthGate extends StatelessWidget {
     if (auth.loading) return const SplashScreen();
     if (!auth.isAuthenticated) return const LoginScreen();
 
-    return HomeShell(key: ValueKey<String>(auth.user!.id));
+    return HomeShell(key: ValueKey<int>(auth.user!.id));
   }
 }

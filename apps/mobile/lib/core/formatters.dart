@@ -31,10 +31,10 @@ String timeAgo(DateTime date) {
 }
 
 String statusLabel(String status) => switch (status) {
-      'pending' => 'Pending review',
+      'submitted' => 'Analysing',
       'diagnosed' => 'Diagnosed',
       'reviewed' => 'Reviewed',
-      'rejected' => 'Rejected',
+      'closed' => 'Closed',
       _ => status,
     };
 

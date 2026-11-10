@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../services/auth_controller.dart';
 import '../../widgets/brand_header.dart';
+import '../../widgets/error_banner.dart';
 import '../../widgets/primary_button.dart';
 import 'signup_screen.dart';
 
@@ -17,13 +18,13 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _email = TextEditingController();
+  final TextEditingController _identifier = TextEditingController();
   final TextEditingController _password = TextEditingController();
   bool _obscure = true;
 
   @override
   void dispose() {
-    _email.dispose();
+    _identifier.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -31,12 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    await context.read<AuthController>().login(_email.text, _password.text);
-  }
-
-  Future<void> _demo() async {
-    FocusScope.of(context).unfocus();
-    await context.read<AuthController>().loginDemo();
+    await context.read<AuthController>().login(_identifier.text, _password.text);
   }
 
   @override
@@ -70,15 +66,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 22),
                     TextFormField(
-                      controller: _email,
+                      controller: _identifier,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autocorrect: false,
+                      autofillHints: const <String>[AutofillHints.username],
                       decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
+                        labelText: 'Username or email',
+                        prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
                       ),
-                      validator: validateEmail,
+                      validator: validateIdentifier,
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -86,6 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: _obscure,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
+                      autofillHints: const <String>[AutofillHints.password],
                       decoration: InputDecoration(
                         labelText: 'Password',
                         prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
@@ -100,11 +98,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ),
-                      validator: validatePassword,
+                      validator: validatePasswordPresent,
                     ),
                     if (auth.error != null) ...<Widget>[
                       const SizedBox(height: 14),
-                      _ErrorBanner(message: auth.error!),
+                      ErrorBanner(message: auth.error!),
                     ],
                     const SizedBox(height: 22),
                     PrimaryButton(
@@ -112,12 +110,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: Icons.login_rounded,
                       loading: auth.busy,
                       onPressed: _submit,
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: auth.busy ? null : _demo,
-                      icon: const Icon(Icons.bolt_rounded, size: 20),
-                      label: const Text('Try the demo account'),
                     ),
                     const SizedBox(height: 20),
                     Row(
@@ -148,36 +140,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: <Widget>[
-          const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
-            ),
-          ),
-        ],
       ),
     );
   }
