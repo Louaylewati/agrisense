@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/app_config.dart';
+import 'services/api_client.dart';
 import 'services/auth_controller.dart';
-import 'services/local_store.dart';
-import 'services/review_controller.dart';
+import 'services/submission_controller.dart';
+import 'services/token_store.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final LocalStore store = LocalStore();
-  await store.init();
+  final ApiClient api = ApiClient(baseUrl: AppConfig.apiBaseUrl, tokens: SecureTokenStore());
+  final AuthController auth = AuthController(api);
+  final SubmissionController submissions = SubmissionController(api);
 
-  final AuthController auth = AuthController(store);
-  final ReviewController reviews = ReviewController(store, auth);
-
-  runApp(AgriSenseApp(auth: auth, reviews: reviews));
+  runApp(AgriSenseApp(auth: auth, submissions: submissions));
 }

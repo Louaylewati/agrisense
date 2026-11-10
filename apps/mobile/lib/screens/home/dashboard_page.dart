@@ -3,10 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../models/app_user.dart';
-import '../../models/review_request.dart';
+import '../../models/submission.dart';
 import '../../services/auth_controller.dart';
-import '../../services/review_controller.dart';
-import '../../widgets/request_card.dart';
+import '../../services/submission_controller.dart';
+import '../../widgets/error_banner.dart';
+import '../../widgets/submission_card.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({
@@ -18,19 +19,16 @@ class DashboardPage extends StatelessWidget {
 
   final VoidCallback onNewRequest;
   final VoidCallback onViewHistory;
-  final ValueChanged<String> onOpenRequest;
+  final ValueChanged<int> onOpenRequest;
 
   @override
   Widget build(BuildContext context) {
     final AppUser? user = context.watch<AuthController>().user;
-    final ReviewController reviews = context.watch<ReviewController>();
-    final List<ReviewRequest> recent = reviews.requests.take(3).toList();
+    final SubmissionController submissions = context.watch<SubmissionController>();
+    final List<Submission> recent = submissions.submissions.take(3).toList();
 
     return RefreshIndicator(
-      onRefresh: () async {
-        await reviews.load();
-        await reviews.syncPendingDiagnoses(force: true);
-      },
+      onRefresh: submissions.load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -42,7 +40,7 @@ class DashboardPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Hello, ${_firstName(user?.fullName)}',
+                      'Hello, ${_firstName(user?.displayName)}',
                       style: const TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
@@ -52,14 +50,12 @@ class DashboardPage extends StatelessWidget {
                     const SizedBox(height: 3),
                     Row(
                       children: <Widget>[
-                        const Icon(Icons.place_outlined,
+                        const Icon(Icons.person_outline_rounded,
                             size: 14, color: AppColors.muted),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
-                            user?.region.isNotEmpty == true
-                                ? user!.region
-                                : 'Region not set',
+                            '@${user?.username ?? ''}',
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12.5,
@@ -88,26 +84,30 @@ class DashboardPage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           _CheckCropCard(onTap: onNewRequest),
+          if (submissions.error != null) ...<Widget>[
+            const SizedBox(height: 14),
+            ErrorBanner(message: submissions.error!),
+          ],
           const SizedBox(height: 16),
           Row(
             children: <Widget>[
               _StatCard(
-                label: 'Requests',
-                value: '${reviews.total}',
+                label: 'Submitted',
+                value: '${submissions.total}',
                 icon: Icons.assignment_outlined,
                 color: AppColors.info,
               ),
               const SizedBox(width: 10),
               _StatCard(
-                label: 'Pending',
-                value: '${reviews.pendingCount}',
+                label: 'Analysing',
+                value: '${submissions.awaitingCount}',
                 icon: Icons.schedule_rounded,
                 color: AppColors.warning,
               ),
               const SizedBox(width: 10),
               _StatCard(
-                label: 'Diagnosed',
-                value: '${reviews.diagnosedCount}',
+                label: 'Reviewed',
+                value: '${submissions.reviewedCount}',
                 icon: Icons.verified_rounded,
                 color: AppColors.success,
               ),
@@ -118,7 +118,7 @@ class DashboardPage extends StatelessWidget {
             children: <Widget>[
               const Expanded(
                 child: Text(
-                  'Recent requests',
+                  'Recent submissions',
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
@@ -126,7 +126,7 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ),
               ),
-              if (reviews.requests.isNotEmpty)
+              if (submissions.submissions.isNotEmpty)
                 TextButton(
                   onPressed: onViewHistory,
                   child: const Text('View all'),
@@ -134,7 +134,7 @@ class DashboardPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          if (reviews.loading && reviews.requests.isEmpty)
+          if (submissions.loading && !submissions.loaded)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 28),
               child: Center(child: CircularProgressIndicator()),
@@ -143,11 +143,11 @@ class DashboardPage extends StatelessWidget {
             _EmptyRecent(onTap: onNewRequest)
           else
             ...recent.map(
-              (ReviewRequest request) => Padding(
+              (Submission submission) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: RequestCard(
-                  request: request,
-                  onTap: () => onOpenRequest(request.id),
+                child: SubmissionCard(
+                  submission: submission,
+                  onTap: () => onOpenRequest(submission.id),
                 ),
               ),
             ),
@@ -220,7 +220,7 @@ class _CheckCropCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Photograph a symptomatic leaf and receive an AI-assisted diagnosis '
-            'in seconds, then share it with an agronomist.',
+            'in seconds. An agronomist then confirms or corrects it.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
               fontSize: 13,
@@ -311,7 +311,7 @@ class _EmptyRecent extends StatelessWidget {
           const Icon(Icons.spa_outlined, size: 32, color: AppColors.muted),
           const SizedBox(height: 8),
           const Text(
-            'No requests yet',
+            'No submissions yet',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -349,8 +349,8 @@ class _ExpertHint extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Need advice? Open "Chat with expert" from the menu to talk with '
-              'an agronomist.',
+              'Questions about a case? Open it and tap "Discuss with an agronomist", '
+              'or find all your chats under Conversations.',
               style: TextStyle(fontSize: 12.5, color: AppColors.ink, height: 1.35),
             ),
           ),

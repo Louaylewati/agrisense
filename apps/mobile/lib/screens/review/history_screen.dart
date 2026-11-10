@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/formatters.dart';
 import '../../core/theme.dart';
-import '../../models/review_request.dart';
-import '../../services/review_controller.dart';
+import '../../models/submission.dart';
+import '../../services/submission_controller.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/request_card.dart';
+import '../../widgets/error_banner.dart';
+import '../../widgets/submission_card.dart';
 import 'request_detail_screen.dart';
 import 'request_review_screen.dart';
 
@@ -19,37 +21,45 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   String? _filter; // null = all
 
+  static const List<String> _statuses = <String>[
+    SubmissionStatus.submitted,
+    SubmissionStatus.diagnosed,
+    SubmissionStatus.reviewed,
+    SubmissionStatus.closed,
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final ReviewController reviews = context.watch<ReviewController>();
-    final List<ReviewRequest> visible = _filter == null
-        ? reviews.requests
-        : reviews.requests.where((ReviewRequest r) => r.status == _filter).toList();
+    final SubmissionController controller = context.watch<SubmissionController>();
+    final List<Submission> visible = _filter == null
+        ? controller.submissions
+        : controller.submissions.where((Submission s) => s.status == _filter).toList();
 
     return RefreshIndicator(
-      onRefresh: () async {
-        await reviews.load();
-        await reviews.syncPendingDiagnoses(force: true);
-      },
+      onRefresh: controller.load,
       child: Column(
         children: <Widget>[
           SizedBox(
             height: 54,
-            child: ListView(
+            child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              children: <Widget>[
-                _chip(null, 'All (${reviews.total})'),
-                _chip(RequestStatus.pending, 'Pending'),
-                _chip(RequestStatus.diagnosed, 'Diagnosed'),
-                _chip(RequestStatus.reviewed, 'Reviewed'),
-                _chip(RequestStatus.rejected, 'Rejected'),
-              ],
+              child: Row(
+                children: <Widget>[
+                  _chip(null, 'All (${controller.total})'),
+                  for (final String status in _statuses) _chip(status, statusLabel(status)),
+                ],
+              ),
             ),
           ),
           const Divider(height: 1),
+          if (controller.error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: ErrorBanner(message: controller.error!),
+            ),
           Expanded(
-            child: reviews.loading && reviews.requests.isEmpty
+            child: controller.loading && !controller.loaded
                 ? const Center(child: CircularProgressIndicator())
                 : visible.isEmpty
                     ? ListView(
@@ -59,13 +69,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             height: MediaQuery.sizeOf(context).height * 0.55,
                             child: EmptyState(
                               icon: Icons.assignment_outlined,
-                              title: _filter == null
-                                  ? 'No requests yet'
-                                  : 'Nothing in this filter',
+                              title: _filter == null ? 'No submissions yet' : 'Nothing in this filter',
                               message: _filter == null
                                   ? 'Submit a leaf photo to get an AI-assisted '
                                       'diagnosis and expert advice.'
-                                  : 'Try another status to see your other requests.',
+                                  : 'Try another status to see your other submissions.',
                               actionLabel: _filter == null ? 'Check a crop' : null,
                               onAction: _filter == null
                                   ? () => Navigator.of(context).push(
@@ -85,19 +93,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         separatorBuilder: (BuildContext context, int index) =>
                             const SizedBox(height: 10),
                         itemBuilder: (BuildContext context, int index) {
-                          final ReviewRequest request = visible[index];
-                          return RequestCard(
-                            request: request,
-                            onTap: () async {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => RequestDetailScreen(
-                                    requestId: request.id,
-                                  ),
-                                ),
-                              );
-                              if (context.mounted) reviews.load();
-                            },
+                          final Submission submission = visible[index];
+                          return SubmissionCard(
+                            submission: submission,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => RequestDetailScreen(submissionId: submission.id),
+                              ),
+                            ),
                           );
                         },
                       ),

@@ -120,15 +120,18 @@ crop and disease names are translated with the `name.*` keys. Messages that come
 
 ## Mobile app (Flutter)
 
-The farmer app lives in `apps/mobile`. It currently runs on on-device demo data and calls the ML
-inference API (`apps/ml/serve.py`) directly; it is not yet wired to the Django API. See
-`apps/mobile/README.md` for setup and `apps/mobile/PROJECT_REPORT.md` for the full report.
+The farmer app lives in `apps/mobile` and talks to the same Django API as the dashboard (it signs
+in with Bearer tokens instead of cookies). With `npm run dev` running, start it on an Android
+emulator, which reaches your computer at `10.0.2.2`:
 
 ```bash
 cd apps/mobile
 flutter pub get
-flutter run --dart-define=ML_ENDPOINT=http://10.0.2.2:8000
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
+
+Add `10.0.2.2` (or your computer's LAN IP, for a physical phone) to `ALLOWED_HOSTS` in
+`apps/backend/.env`. See `apps/mobile/README.md` for details.
 
 ## API
 

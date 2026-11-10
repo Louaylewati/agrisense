@@ -55,7 +55,7 @@ class AppDrawer extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    user?.fullName ?? 'Farmer',
+                    user?.displayName ?? 'Farmer',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -66,7 +66,7 @@ class AppDrawer extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    user?.region.isNotEmpty == true ? user!.region : 'AgriSense',
+                    user?.email.isNotEmpty == true ? user!.email : 'AgriSense',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 12.5,
@@ -94,7 +94,7 @@ class AppDrawer extends StatelessWidget {
               context,
               icon: Icons.chat_bubble_outline_rounded,
               selectedIcon: Icons.chat_bubble_rounded,
-              label: 'Chat with expert',
+              label: 'Conversations',
               index: 2,
             ),
             _item(

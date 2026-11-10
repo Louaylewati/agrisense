@@ -1,66 +1,37 @@
 import '../core/formatters.dart';
 
-/// A registered AgriSense user. Farmers use the mobile app; agronomists /
-/// admins use the web dashboard, but the role is part of the shared model.
+/// The signed-in account, as returned by `/api/auth/me/`.
 class AppUser {
   const AppUser({
     required this.id,
-    required this.fullName,
+    required this.username,
     required this.email,
-    required this.phone,
-    required this.region,
+    required this.fullName,
     required this.role,
-    required this.createdAt,
   });
 
-  final String id;
-  final String fullName;
+  final int id;
+  final String username;
   final String email;
-  final String phone;
-  final String region;
+
+  /// Django's `first_name`, which sign-up fills with the full name.
+  final String fullName;
   final String role;
-  final DateTime createdAt;
 
-  bool get isExpert => role == 'agronomist' || role == 'admin';
+  bool get isFarmer => role == 'farmer';
 
-  String get initials => initialsOf(fullName);
+  /// What to call the user: the full name, or the username when it is empty.
+  String get displayName => fullName.trim().isEmpty ? username : fullName.trim();
+
+  String get initials => initialsOf(displayName);
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
     return AppUser(
-      id: json['id'] as String? ?? '',
-      fullName: json['fullName'] as String? ?? '',
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      username: json['username'] as String? ?? '',
       email: json['email'] as String? ?? '',
-      phone: json['phone'] as String? ?? '',
-      region: json['region'] as String? ?? '',
+      fullName: json['first_name'] as String? ?? '',
       role: json['role'] as String? ?? 'farmer',
-      createdAt:
-          DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'fullName': fullName,
-        'email': email,
-        'phone': phone,
-        'region': region,
-        'role': role,
-        'createdAt': createdAt.toIso8601String(),
-      };
-
-  AppUser copyWith({
-    String? fullName,
-    String? phone,
-    String? region,
-  }) {
-    return AppUser(
-      id: id,
-      fullName: fullName ?? this.fullName,
-      email: email,
-      phone: phone ?? this.phone,
-      region: region ?? this.region,
-      role: role,
-      createdAt: createdAt,
     );
   }
 }

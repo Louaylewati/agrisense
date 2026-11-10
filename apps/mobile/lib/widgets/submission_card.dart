@@ -1,23 +1,34 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../core/formatters.dart';
 import '../core/theme.dart';
-import '../models/review_request.dart';
+import '../models/submission.dart';
+import 'authenticated_image.dart';
 import 'status_chip.dart';
 
-/// Compact request summary used in the dashboard and history lists.
-class RequestCard extends StatelessWidget {
-  const RequestCard({super.key, required this.request, this.onTap});
+/// Compact submission summary used in the dashboard, history and chat lists.
+class SubmissionCard extends StatelessWidget {
+  const SubmissionCard({super.key, required this.submission, this.onTap, this.trailingIcon});
 
-  final ReviewRequest request;
+  final Submission submission;
   final VoidCallback? onTap;
+
+  /// Shown instead of the status chip, e.g. a chat icon in the conversations list.
+  final IconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
-    final bool hasImage =
-        request.imagePath != null && File(request.imagePath!).existsSync();
+    final String? label = submission.label;
+    final String summary;
+    if (submission.verifiedLabel != null) {
+      summary = 'Verified by an agronomist: ${submission.verifiedLabel}';
+    } else if (label != null) {
+      summary = '$label · ${(submission.diagnosis!.confidence * 100).toStringAsFixed(1)}% confidence';
+    } else if (submission.modelFailed) {
+      summary = 'Analysis delayed — an agronomist can still review it';
+    } else {
+      summary = 'The model is analysing your photo…';
+    }
 
     return Card(
       elevation: 0,
@@ -39,15 +50,7 @@ class RequestCard extends StatelessWidget {
                 child: SizedBox(
                   width: 60,
                   height: 60,
-                  child: hasImage
-                      ? Image.file(File(request.imagePath!), fit: BoxFit.cover)
-                      : Container(
-                          color: AppColors.primary.withValues(alpha: 0.08),
-                          child: const Icon(
-                            Icons.eco_rounded,
-                            color: AppColors.primary,
-                          ),
-                        ),
+                  child: AuthenticatedImage(url: submission.imageUrl),
                 ),
               ),
               const SizedBox(width: 12),
@@ -59,7 +62,7 @@ class RequestCard extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            '${request.crop} · ${request.region}',
+                            submission.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -70,17 +73,15 @@ class RequestCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        StatusChip(status: request.status),
+                        if (trailingIcon != null)
+                          Icon(trailingIcon, size: 20, color: AppColors.primary)
+                        else
+                          StatusChip(status: submission.status),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      request.hasDiagnosis
-                          ? '${request.diagnosis!.predictedClass} · '
-                              '${(request.diagnosis!.confidence * 100).toStringAsFixed(1)}% confidence'
-                          : request.symptoms.isEmpty
-                              ? 'Awaiting expert review'
-                              : request.symptoms,
+                      summary,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -91,7 +92,7 @@ class RequestCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      timeAgo(request.createdAt),
+                      '#${submission.id} · ${timeAgo(submission.submittedAt)}',
                       style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
                     ),
                   ],

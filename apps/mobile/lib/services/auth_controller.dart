@@ -1,214 +1,127 @@
-import 'dart:convert';
-import 'dart:math';
-
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/app_user.dart';
-import 'local_store.dart';
+import 'api_client.dart';
+import 'token_store.dart';
 
-/// Owns authentication state for the whole app.
+/// Owns the signed-in account for the whole app.
 ///
-/// The demo build stores accounts locally (password hashed with a per-user
-/// salt). When `AppConfig.apiBaseUrl` is set, the same controller can be wired
-/// to the Django backend's `/auth` endpoints via `ApiClient`.
+/// Sign-in goes through the backend's mobile token endpoints; the tokens are
+/// kept by [ApiClient] in secure storage, never the password.
 class AuthController extends ChangeNotifier {
-  AuthController(this._store);
+  AuthController(this._api) {
+    _api.onSessionExpired = _onSessionExpired;
+  }
 
-  final LocalStore _store;
-
-  static const String _usersKey = 'agrisense.users';
-  static const String _sessionKey = 'agrisense.session';
+  final ApiClient _api;
 
   AppUser? _user;
   bool _loading = true;
   bool _busy = false;
   String? _error;
+  Map<String, String> _fieldErrors = const <String, String>{};
 
   AppUser? get user => _user;
   bool get loading => _loading;
   bool get busy => _busy;
   String? get error => _error;
+
+  /// Server-side validation messages by field (`username`, `email`, `password`).
+  Map<String, String> get fieldErrors => _fieldErrors;
   bool get isAuthenticated => _user != null;
 
   void clearError() {
-    if (_error == null) return;
+    if (_error == null && _fieldErrors.isEmpty) return;
     _error = null;
+    _fieldErrors = const <String, String>{};
     notifyListeners();
   }
 
+  /// Resumes the stored session, if the server still accepts it.
   Future<void> restoreSession() async {
     _loading = true;
-    final String? id = _store.readString(_sessionKey);
-    if (id != null && id.isNotEmpty) {
-      final Map<String, dynamic>? record = _findRecordById(id);
-      if (record != null) {
-        _user = AppUser.fromJson(record);
+    notifyListeners();
+    if (await _api.hasSession()) {
+      try {
+        _user = AppUser.fromJson(await _api.get('/api/auth/me/') as Map<String, dynamic>);
+      } on ApiException catch (error) {
+        // Offline: keep the tokens so the next launch can try again, but show sign-in.
+        if (!error.isNetworkError) await _api.clearTokens();
+        _error = error.isNetworkError ? error.message : null;
       }
     }
     _loading = false;
     notifyListeners();
   }
 
+  /// [identifier] is a username or an email address.
+  Future<bool> login(String identifier, String password) {
+    return _authenticate(
+      '/api/auth/token/',
+      <String, dynamic>{'identifier': identifier.trim(), 'password': password},
+    );
+  }
+
+  /// Creates a farmer account and signs it in.
   Future<bool> signup({
+    required String username,
     required String fullName,
     required String email,
-    required String phone,
-    required String region,
     required String password,
-  }) async {
-    _busy = true;
-    _error = null;
-    notifyListeners();
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-
-    final String normalized = email.trim().toLowerCase();
-    if (_findRecordByEmail(normalized) != null) {
-      _error = 'An account with this email already exists.';
-      _busy = false;
-      notifyListeners();
-      return false;
-    }
-
-    final String salt = _randomSalt();
-    final AppUser user = AppUser(
-      id: _newId(),
-      fullName: fullName.trim(),
-      email: normalized,
-      phone: phone.trim(),
-      region: region.trim(),
-      role: 'farmer',
-      createdAt: DateTime.now(),
-    );
-
-    final List<Map<String, dynamic>> records = _records()
-      ..add(<String, dynamic>{
-        ...user.toJson(),
-        'passwordHash': _hash(password, salt),
-        'salt': salt,
-      });
-    await _store.writeList(_usersKey, records);
-    await _store.writeString(_sessionKey, user.id);
-
-    _user = user;
-    _busy = false;
-    notifyListeners();
-    return true;
-  }
-
-  Future<bool> login(String email, String password) async {
-    _busy = true;
-    _error = null;
-    notifyListeners();
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-
-    final String normalized = email.trim().toLowerCase();
-    final Map<String, dynamic>? record = _findRecordByEmail(normalized);
-    if (record == null) {
-      _error = 'No account found for that email.';
-      _busy = false;
-      notifyListeners();
-      return false;
-    }
-
-    final String salt = record['salt'] as String? ?? '';
-    final String expected = record['passwordHash'] as String? ?? '';
-    if (_hash(password, salt) != expected) {
-      _error = 'Incorrect password. Please try again.';
-      _busy = false;
-      notifyListeners();
-      return false;
-    }
-
-    final AppUser user = AppUser.fromJson(record);
-    await _store.writeString(_sessionKey, user.id);
-    _user = user;
-    _busy = false;
-    notifyListeners();
-    return true;
-  }
-
-  /// Convenience for demos: creates (or reuses) a ready-made farmer account.
-  Future<bool> loginDemo() async {
-    const String email = 'demo@agrisense.app';
-    const String password = 'demo1234';
-    if (_findRecordByEmail(email) == null) {
-      return signup(
-        fullName: 'Demo Farmer',
-        email: email,
-        phone: '+212 600 000 000',
-        region: 'Souss-Massa',
-        password: password,
-      );
-    }
-    return login(email, password);
-  }
-
-  Future<bool> updateProfile({
-    required String fullName,
-    required String phone,
-    required String region,
-  }) async {
-    final AppUser? current = _user;
-    if (current == null) return false;
-
-    _busy = true;
-    notifyListeners();
-    final AppUser updated = current.copyWith(
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      region: region.trim(),
-    );
-
-    final List<Map<String, dynamic>> records = _records();
-    final int index = records.indexWhere((Map<String, dynamic> r) => r['id'] == current.id);
-    if (index >= 0) {
-      records[index] = <String, dynamic>{...records[index], ...updated.toJson()};
-      await _store.writeList(_usersKey, records);
-    }
-
-    _user = updated;
-    _busy = false;
-    notifyListeners();
-    return true;
+  }) {
+    return _authenticate('/api/auth/token/register/', <String, dynamic>{
+      'username': username.trim(),
+      'first_name': fullName.trim(),
+      'email': email.trim().toLowerCase(),
+      'password': password,
+    });
   }
 
   Future<void> logout() async {
-    await _store.remove(_sessionKey);
+    final String? refresh = await _api.refreshToken();
+    if (refresh != null) {
+      try {
+        // Revokes the refresh token server-side; signing out works offline too.
+        await _api.post('/api/auth/token/logout/', <String, dynamic>{'refresh': refresh},
+            authenticated: false);
+      } on ApiException {
+        // Ignore: the local tokens are dropped either way.
+      }
+    }
+    await _api.clearTokens();
     _user = null;
     _error = null;
+    _fieldErrors = const <String, String>{};
     notifyListeners();
   }
 
-  // --- internals -----------------------------------------------------------
-
-  List<Map<String, dynamic>> _records() => _store.readList(_usersKey);
-
-  Map<String, dynamic>? _findRecordByEmail(String email) {
-    for (final Map<String, dynamic> record in _records()) {
-      if ((record['email'] as String? ?? '').toLowerCase() == email) {
-        return record;
-      }
+  Future<bool> _authenticate(String path, Map<String, dynamic> body) async {
+    _busy = true;
+    _error = null;
+    _fieldErrors = const <String, String>{};
+    notifyListeners();
+    try {
+      final Map<String, dynamic> data =
+          await _api.post(path, body, authenticated: false) as Map<String, dynamic>;
+      await _api.saveTokens(
+        AuthTokens(access: data['access'] as String, refresh: data['refresh'] as String),
+      );
+      _user = AppUser.fromJson(data['user'] as Map<String, dynamic>);
+      return true;
+    } on ApiException catch (error) {
+      _error = error.message;
+      _fieldErrors = error.fieldErrors;
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
     }
-    return null;
   }
 
-  Map<String, dynamic>? _findRecordById(String id) {
-    for (final Map<String, dynamic> record in _records()) {
-      if (record['id'] == id) return record;
-    }
-    return null;
+  void _onSessionExpired() {
+    if (_user == null) return;
+    _user = null;
+    _error = 'Your session has expired. Please sign in again.';
+    notifyListeners();
   }
-
-  String _hash(String password, String salt) =>
-      sha256.convert(utf8.encode('$salt::$password')).toString();
-
-  String _randomSalt() {
-    final Random random = Random.secure();
-    return List<int>.generate(16, (_) => random.nextInt(256))
-        .map((int b) => b.toRadixString(16).padLeft(2, '0'))
-        .join();
-  }
-
-  String _newId() => 'u_${DateTime.now().microsecondsSinceEpoch}';
 }

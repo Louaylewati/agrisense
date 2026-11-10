@@ -1,45 +1,53 @@
-/// The AI diagnosis attached to a review request.
+/// The agronomist's verdict on a diagnosis.
+class Correction {
+  const Correction({
+    required this.correctedClassName,
+    required this.confirmsPrediction,
+    required this.notes,
+    required this.agronomistName,
+    required this.createdAt,
+  });
+
+  final String correctedClassName;
+  final bool confirmsPrediction;
+  final String notes;
+  final String agronomistName;
+  final DateTime createdAt;
+
+  factory Correction.fromJson(Map<String, dynamic> json) {
+    return Correction(
+      correctedClassName: json['corrected_class_name'] as String? ?? '',
+      confirmsPrediction: json['confirms_prediction'] as bool? ?? false,
+      notes: json['notes'] as String? ?? '',
+      agronomistName: json['agronomist_name'] as String? ?? 'An agronomist',
+      createdAt: parseDate(json['created_at']),
+    );
+  }
+}
+
+/// The model's prediction for a submission, made on the server.
 class Diagnosis {
   const Diagnosis({
     required this.predictedClass,
     required this.confidence,
     required this.scores,
-    required this.advisory,
+    required this.advice,
     required this.createdAt,
     this.modelVersion,
     this.inferenceMs,
+    this.correction,
   });
 
   final String predictedClass;
   final double confidence;
   final Map<String, double> scores;
-  final String advisory;
+
+  /// Treatment advice for the predicted disease, maintained by the agronomists.
+  final String advice;
   final DateTime createdAt;
   final String? modelVersion;
   final double? inferenceMs;
-
-  /// Build a diagnosis from the response of the ML inference API
-  /// (`apps/ml/serve.py`, contract defined in `src/infer.py`).
-  factory Diagnosis.fromMl(Map<String, dynamic> json) {
-    final Map<String, double> scores = <String, double>{};
-    final Object? rawScores = json['scores'];
-    if (rawScores is Map) {
-      rawScores.forEach((Object? key, Object? value) {
-        if (value is num) scores[key.toString()] = value.toDouble();
-      });
-    }
-
-    final String predicted = json['predicted_class'] as String? ?? 'Unknown';
-    return Diagnosis(
-      predictedClass: predicted,
-      confidence: (json['confidence'] as num?)?.toDouble() ?? 0,
-      scores: scores,
-      advisory: advisoryFor(predicted),
-      modelVersion: json['model_version'] as String?,
-      inferenceMs: (json['inference_ms'] as num?)?.toDouble(),
-      createdAt: DateTime.now(),
-    );
-  }
+  final Correction? correction;
 
   factory Diagnosis.fromJson(Map<String, dynamic> json) {
     final Map<String, double> scores = <String, double>{};
@@ -49,42 +57,19 @@ class Diagnosis {
         if (value is num) scores[key.toString()] = value.toDouble();
       });
     }
+    final Object? correction = json['correction'];
     return Diagnosis(
-      predictedClass: json['predictedClass'] as String? ?? 'Unknown',
+      predictedClass: json['predicted_class'] as String? ?? 'Unknown',
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0,
       scores: scores,
-      advisory: json['advisory'] as String? ?? '',
-      modelVersion: json['modelVersion'] as String?,
-      inferenceMs: (json['inferenceMs'] as num?)?.toDouble(),
-      createdAt:
-          DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+      advice: json['advice'] as String? ?? '',
+      modelVersion: json['model_version'] as String?,
+      inferenceMs: (json['inference_ms'] as num?)?.toDouble(),
+      createdAt: parseDate(json['created_at']),
+      correction: correction is Map ? Correction.fromJson(Map<String, dynamic>.from(correction)) : null,
     );
   }
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'predictedClass': predictedClass,
-        'confidence': confidence,
-        'scores': scores,
-        'advisory': advisory,
-        'modelVersion': modelVersion,
-        'inferenceMs': inferenceMs,
-        'createdAt': createdAt.toIso8601String(),
-      };
-
-  /// Curated, static treatment guidance (V1 is not LLM-generated).
-  static String advisoryFor(String className) {
-    switch (className) {
-      case 'Healthy':
-        return 'No disease detected. Keep monitoring your crop and maintain '
-            'good field hygiene and balanced irrigation.';
-      case 'Powdery':
-        return 'Powdery mildew detected. Remove affected leaves, improve air '
-            'circulation, and apply a suitable fungicide. Avoid overhead watering.';
-      case 'Rust':
-        return 'Leaf rust detected. Apply a recommended fungicide, remove heavily '
-            'infected leaves, and avoid overhead irrigation to limit spread.';
-      default:
-        return 'An agronomist will review this case and follow up with advice.';
-    }
-  }
 }
+
+DateTime parseDate(Object? value) =>
+    (value is String ? DateTime.tryParse(value)?.toLocal() : null) ?? DateTime.now();

@@ -8,29 +8,45 @@ All bodies are JSON unless noted. Lists are paginated 20 per page as
 `{count, next, previous, results}` and accept `?page=N`. Errors come back as
 `{"detail": "..."}` or `{"<field>": ["..."]}`.
 
-## Authentication (all clients, including Flutter)
+## Authentication
 
-Auth uses **httpOnly cookies**, not bearer tokens:
+The web dashboard and the mobile app sign in differently; both get the same 10-minute access
+token and 1-day rotating refresh token, and every other endpoint accepts either.
+
+### Web dashboard: httpOnly cookies
 
 1. `GET /auth/csrf/` sets the `csrftoken` cookie.
 2. `POST /auth/login/` with `{identifier, password}` (`identifier` is username or email) sets the
-   `access` (10 minutes) and `refresh` (1 day, rotating) cookies and returns the user.
+   `access` and `refresh` cookies and returns the user.
 3. On every `POST`/`PATCH`, send header `X-CSRFToken: <value of the csrftoken cookie>`.
 4. When a call returns `401`, `POST /auth/refresh/` once and replay the call. If refresh also
    returns `401`, send the user to sign in. Refresh tokens are single use, so don't run two
    refreshes in parallel.
 
-A Flutter client needs a persistent cookie jar (for example `dio` with `dio_cookie_manager` and
-`cookie_jar`) and an interceptor that copies `csrftoken` into the `X-CSRFToken` header.
-
 | Method | Path | Body | Notes |
 | --- | --- | --- | --- |
 | GET | `/auth/csrf/` | | Sets `csrftoken` |
-| POST | `/auth/register/` | `{username, email, first_name, role: "farmer"\|"agronomist", password}` | Password at least 12 characters; signs the user in |
+| POST | `/auth/register/` | `{username, email, first_name, password}` | Creates a farmer (admins promote agronomists); password at least 12 characters; signs the user in |
 | POST | `/auth/login/` | `{identifier, password}` | `401` bad credentials, `429` after 5 failures (1 hour lock) |
 | GET | `/auth/me/` | | Current user |
 | POST | `/auth/refresh/` | `{}` | Rotates cookies, returns user |
 | POST | `/auth/logout/` | `{}` | `204`, clears cookies |
+
+### Mobile app: Bearer tokens
+
+The tokens come back in the JSON body; the app keeps them in the platform's secure storage and
+sends `Authorization: Bearer <access>`. No cookies and no CSRF token are involved: a browser never
+attaches the header on its own, so cross-site requests cannot carry it.
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| POST | `/auth/token/` | `{identifier, password}` | `{access, refresh, user}`; same `401`/`429` rules as `/auth/login/` |
+| POST | `/auth/token/register/` | `{username, email, first_name, password}` | `201` `{access, refresh, user}`; creates a farmer |
+| POST | `/auth/token/refresh/` | `{refresh}` | `{access, refresh, user}`; the old refresh token stops working |
+| POST | `/auth/token/logout/` | `{refresh}` | `204`; revokes the refresh token |
+
+On a `401`, call `/auth/token/refresh/` once (one refresh at a time) and replay the request; if
+the refresh is rejected, sign the user out. `/auth/me/` works with the Bearer header too.
 
 User object: `{id, username, email, first_name, role: "farmer"|"agronomist"|"admin"}`.
 

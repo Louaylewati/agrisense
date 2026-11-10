@@ -1,13 +1,12 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../services/auth_controller.dart';
-import '../../services/review_controller.dart';
+import '../../services/submission_controller.dart';
 import '../../widgets/app_drawer.dart';
-import '../chat/chat_screen.dart';
+import '../../widgets/authenticated_image.dart';
+import '../chat/conversations_screen.dart';
 import '../profile/profile_screen.dart';
 import '../review/history_screen.dart';
 import '../review/request_detail_screen.dart';
@@ -24,12 +23,11 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
-  Timer? _syncTimer;
 
   static const List<String> _titles = <String>[
     'AgriSense',
-    'Request history',
-    'Expert chat',
+    'My submissions',
+    'Conversations',
     'My profile',
   ];
 
@@ -39,29 +37,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final ReviewController reviews = context.read<ReviewController>();
-      reviews.clear();
-      reviews.load();
-    });
-    // Retry pending AI diagnoses while the app is open, so a submission made
-    // offline is processed once the network returns.
-    _syncTimer = Timer.periodic(const Duration(seconds: 45), (_) {
-      if (!mounted) return;
-      context.read<ReviewController>().syncPendingDiagnoses();
+      // A new account starts from a clean slate: no previous user's data or photos.
+      AuthenticatedImage.clearCache();
+      context.read<SubmissionController>()
+        ..clear()
+        ..load();
     });
   }
 
   @override
   void dispose() {
-    _syncTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Diagnoses and agronomist reviews happen on the server while the app is away.
     if (state == AppLifecycleState.resumed && mounted) {
-      context.read<ReviewController>().syncPendingDiagnoses();
+      context.read<SubmissionController>().load();
     }
   }
 
@@ -74,17 +68,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const RequestReviewScreen()),
     );
-    if (mounted) context.read<ReviewController>().load();
+    if (mounted) context.read<SubmissionController>().load();
   }
 
-  void _openRequest(String id) {
+  void _openRequest(int id) {
     setState(() => _index = 1);
     // Give the history tab a frame, then open the detail page.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => RequestDetailScreen(requestId: id),
+          builder: (_) => RequestDetailScreen(submissionId: id),
         ),
       );
     });
@@ -106,7 +100,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         actions: <Widget>[
           if (_index == 0)
             IconButton(
-              tooltip: 'New sickness review',
+              tooltip: 'Check a crop',
               onPressed: _openNewRequest,
               icon: const Icon(Icons.add_a_photo_outlined),
             ),
@@ -132,7 +126,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenRequest: _openRequest,
           ),
           const HistoryScreen(),
-          const ChatScreen(),
+          const ConversationsScreen(),
           const ProfileScreen(),
         ],
       ),

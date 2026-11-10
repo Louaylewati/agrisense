@@ -20,6 +20,20 @@ class CookieJWTAuthentication(JWTAuthentication):
         return user, token
 
 
+class BearerJWTAuthentication(JWTAuthentication):
+    """`Authorization: Bearer <access>` for the mobile app.
+
+    No CSRF check: the token is never sent automatically by a browser, so a forged cross-site
+    request cannot carry it. The web dashboard keeps using the HttpOnly cookies above.
+    """
+
+    def authenticate(self, request):
+        result = super().authenticate(request)
+        if result is not None:
+            record_audit_actor(result[0])
+        return result
+
+
 def record_audit_actor(user):
     """AuditlogMiddleware captures request.user before DRF has read the JWT cookie,
     so hand it the authenticated user here; it is read when each log entry is saved."""

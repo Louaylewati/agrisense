@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/formatters.dart';
 import '../core/theme.dart';
-import '../models/review_request.dart';
+import '../models/submission.dart';
 
 /// Coloured pill reflecting a request's review status.
 class StatusChip extends StatelessWidget {
@@ -13,10 +13,10 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color color, IconData icon) = switch (status) {
-      RequestStatus.pending => (AppColors.warning, Icons.schedule_rounded),
-      RequestStatus.diagnosed => (AppColors.info, Icons.auto_awesome_rounded),
-      RequestStatus.reviewed => (AppColors.success, Icons.verified_rounded),
-      RequestStatus.rejected => (AppColors.danger, Icons.cancel_rounded),
+      SubmissionStatus.submitted => (AppColors.warning, Icons.schedule_rounded),
+      SubmissionStatus.diagnosed => (AppColors.info, Icons.auto_awesome_rounded),
+      SubmissionStatus.reviewed => (AppColors.success, Icons.verified_rounded),
+      SubmissionStatus.closed => (AppColors.muted, Icons.inventory_2_outlined),
       _ => (AppColors.muted, Icons.help_outline_rounded),
     };
 

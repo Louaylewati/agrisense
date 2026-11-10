@@ -154,34 +154,115 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        identifier = serializer.validated_data["identifier"]
-        username = identifier
-        if "@" in identifier:
-            account = User.objects.filter(email__iexact=identifier).only("username").first()
-            if account is not None:
-                username = account.username
-
-        # django-axes flags lockouts on the underlying HttpRequest, not DRF's wrapper.
-        user = authenticate(
-            request._request,
-            username=username,
-            password=serializer.validated_data["password"],
-        )
-        if getattr(request._request, "axes_locked_out", False):
-            return Response(
-                {"detail": "Too many failed sign-in attempts. Try again in one hour."},
-                status=status.HTTP_429_TOO_MANY_REQUESTS,
-            )
-        if user is None:
-            return Response(
-                {"detail": "Invalid username/email or password."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
+        user, failure = sign_in(request, serializer.validated_data)
+        if failure is not None:
+            return failure
 
         response = Response(PublicUserSerializer(user).data)
         get_token(request)
         set_auth_cookies(response, user)
         return response
+
+
+def sign_in(request, credentials):
+    """Checks a username-or-email and password. Returns (user, None) or (None, error response)."""
+    identifier = credentials["identifier"]
+    username = identifier
+    if "@" in identifier:
+        account = User.objects.filter(email__iexact=identifier).only("username").first()
+        if account is not None:
+            username = account.username
+
+    # django-axes flags lockouts on the underlying HttpRequest, not DRF's wrapper.
+    user = authenticate(request._request, username=username, password=credentials["password"])
+    if getattr(request._request, "axes_locked_out", False):
+        return None, Response(
+            {"detail": "Too many failed sign-in attempts. Try again in one hour."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    if user is None:
+        return None, Response(
+            {"detail": "Invalid username/email or password."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+    return user, None
+
+
+def token_pair(user):
+    refresh = RefreshToken.for_user(user)
+    return {"access": str(refresh.access_token), "refresh": str(refresh)}
+
+
+class TokenLoginView(APIView):
+    """Mobile sign-in: the tokens come back in the body for the app's secure storage."""
+
+    permission_classes = (AllowAny,)
+    throttle_scope = "login"
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user, failure = sign_in(request, serializer.validated_data)
+        if failure is not None:
+            return failure
+        return Response({**token_pair(user), "user": PublicUserSerializer(user).data})
+
+
+class TokenRegistrationView(APIView):
+    """Mobile sign-up: creates a farmer account and signs it in with tokens."""
+
+    permission_classes = (AllowAny,)
+    throttle_scope = "register"
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = RegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(
+            {**token_pair(user), "user": PublicUserSerializer(user).data},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class RefreshTokenField(serializers.Serializer):
+    refresh = serializers.CharField()
+
+
+class TokenRefreshView(APIView):
+    """Swaps a refresh token for a new pair; the old refresh token stops working."""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = RefreshTokenField(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            old_refresh = RefreshToken(serializer.validated_data["refresh"])
+            user = User.objects.get(pk=old_refresh[api_settings.USER_ID_CLAIM], is_active=True)
+        except (TokenError, User.DoesNotExist, KeyError):
+            return Response(
+                {"detail": "Session expired. Please sign in again."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        old_refresh.blacklist()
+        return Response({**token_pair(user), "user": PublicUserSerializer(user).data})
+
+
+class TokenLogoutView(APIView):
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = RefreshTokenField(data=request.data)
+        if serializer.is_valid():
+            try:
+                RefreshToken(serializer.validated_data["refresh"]).blacklist()
+            except TokenError:
+                pass
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class CurrentUserView(APIView):
