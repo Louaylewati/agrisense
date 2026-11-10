@@ -17,7 +17,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 
 from .inference import InferenceUnavailable
-from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
+from .models import Correction, Crop, Diagnosis, Disease, Message, Region, Submission
 from .tasks import predict_submission
 
 IMMEDIATE_TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}
@@ -553,3 +553,69 @@ class ReferenceDataTests(WorkflowTestCase):
         self.assertEqual(
             self.client.post("/api/crops/", {"name": "Olive"}, format="json").status_code, 201
         )
+
+
+class MessageTests(WorkflowTestCase):
+    def messages_url(self, pk):
+        return f"/api/submissions/{pk}/messages/"
+
+    def post_message(self, user, pk, body):
+        self.client.force_authenticate(user)
+        return self.client.post(self.messages_url(pk), {"body": body}, format="json")
+
+    def test_farmer_and_agronomist_can_chat_about_a_submission(self):
+        pk = self.diagnosed_submission()["id"]
+
+        question = self.post_message(self.farmer, pk, "  Should I spray today?  ")
+        self.assertEqual(question.status_code, 201)
+        self.assertEqual(question.data["body"], "Should I spray today?")
+        self.assertEqual(question.data["sender_role"], "farmer")
+        self.assertEqual(question.data["submission"], pk)
+
+        answer = self.post_message(self.agronomist, pk, "Wait until the leaves are dry.")
+        self.assertEqual(answer.status_code, 201)
+        self.assertEqual(answer.data["sender_name"], "agronomist")
+
+        self.client.force_authenticate(self.farmer)
+        thread = self.client.get(self.messages_url(pk))
+        self.assertEqual(thread.status_code, 200)
+        self.assertEqual(
+            [m["body"] for m in thread.data],
+            ["Should I spray today?", "Wait until the leaves are dry."],
+        )
+
+        newer = self.client.get(self.messages_url(pk), {"after": question.data["id"]})
+        self.assertEqual([m["id"] for m in newer.data], [answer.data["id"]])
+
+    def test_other_farmers_cannot_read_or_post_in_a_thread(self):
+        pk = self.diagnosed_submission()["id"]
+        self.post_message(self.farmer, pk, "Private question")
+
+        self.client.force_authenticate(self.other_farmer)
+        self.assertEqual(self.client.get(self.messages_url(pk)).status_code, 404)
+        self.assertEqual(self.post_message(self.other_farmer, pk, "Hi").status_code, 404)
+        self.assertEqual(Message.objects.count(), 1)
+
+    def test_anonymous_users_cannot_read_threads(self):
+        pk = self.diagnosed_submission()["id"]
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(self.messages_url(pk)).status_code, 401)
+
+    def test_messages_must_have_text_and_stay_under_the_limit(self):
+        pk = self.diagnosed_submission()["id"]
+        self.assertEqual(self.post_message(self.farmer, pk, "   ").status_code, 400)
+        self.assertEqual(self.post_message(self.farmer, pk, "x" * 2001).status_code, 400)
+
+    def test_after_must_be_a_message_id(self):
+        pk = self.diagnosed_submission()["id"]
+        self.client.force_authenticate(self.farmer)
+        self.assertEqual(self.client.get(self.messages_url(pk), {"after": "abc"}).status_code, 400)
+
+    def test_closed_cases_are_read_only(self):
+        pk = self.diagnosed_submission()["id"]
+        self.post_message(self.farmer, pk, "Before closing")
+        Submission.objects.filter(pk=pk).update(status=Submission.Status.CLOSED)
+
+        self.assertEqual(self.post_message(self.agronomist, pk, "After closing").status_code, 400)
+        self.client.force_authenticate(self.farmer)
+        self.assertEqual(len(self.client.get(self.messages_url(pk)).data), 1)

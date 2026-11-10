@@ -73,6 +73,7 @@ class Submission(models.Model):
 | `Submission` | A leaf photo uploaded by a farmer |
 | `Diagnosis` | The AI model's prediction for a submission |
 | `Correction` | The agronomist's verdict on that prediction |
+| `Message` | A chat message between the farmer and agronomists about a submission |
 
 **Model features we use:**
 

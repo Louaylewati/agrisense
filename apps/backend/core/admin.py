@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
+from .models import Correction, Crop, Diagnosis, Disease, Message, Region, Submission
 
 
 @admin.register(Crop)
@@ -41,3 +41,10 @@ class DiagnosisAdmin(admin.ModelAdmin):
 class CorrectionAdmin(admin.ModelAdmin):
     list_display = ("diagnosis", "corrected_class", "agronomist", "created_at")
     list_filter = ("corrected_class",)
+
+
+@admin.register(Message)
+class MessageAdmin(admin.ModelAdmin):
+    list_display = ("submission", "sender", "created_at")
+    search_fields = ("body", "sender__username")
+    readonly_fields = ("created_at",)

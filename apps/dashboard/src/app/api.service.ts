@@ -86,6 +86,16 @@ export interface Submission {
   closed_at: string | null;
 }
 
+export interface Message {
+  id: number;
+  submission: number;
+  sender: number;
+  sender_name: string;
+  sender_role: Role;
+  body: string;
+  created_at: string;
+}
+
 export interface NewSubmission {
   crop: number;
   region: number | null;
@@ -256,6 +266,17 @@ export class ApiService {
       body.set('longitude', details.longitude.toFixed(6));
     }
     return this.http.post<Submission>(`${API}/submissions/`, body);
+  }
+
+  /** A submission's chat thread, oldest first; with `after`, only messages newer than that id. */
+  messages(submissionId: number, after?: number): Observable<Message[]> {
+    return this.http.get<Message[]>(`${API}/submissions/${submissionId}/messages/`, {
+      params: toParams({ after }),
+    });
+  }
+
+  sendMessage(submissionId: number, body: string): Observable<Message> {
+    return this.http.post<Message>(`${API}/submissions/${submissionId}/messages/`, { body });
   }
 
   review(id: number, correctedClass: number, notes: string): Observable<Submission> {

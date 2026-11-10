@@ -166,6 +166,25 @@ class Correction(models.Model):
         return self.corrected_class.name == self.diagnosis.predicted_class
 
 
+class Message(models.Model):
+    """A chat message between the farmer and the agronomists about one submission."""
+
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ("created_at", "id")
+
+    def __str__(self):
+        return f"Message #{self.pk} on submission #{self.submission_id}"
+
+
 auditlog.register(Submission)
 auditlog.register(Diagnosis)
 auditlog.register(Correction)

@@ -8,6 +8,7 @@ import { ApiService, Disease, STATUS_LABELS, Submission, SubmissionStatus, await
 import { AuthService, authErrorMessage } from '../auth.service';
 import { DiagnosisSummary } from '../shared/diagnosis-summary';
 import { StatusBadge } from '../shared/status-badge';
+import { SubmissionChat } from './submission-chat';
 import { NamePipe, TranslatePipe } from '../i18n/translate.pipe';
 
 const STEPS: SubmissionStatus[] = ['submitted', 'diagnosed', 'reviewed', 'closed'];
@@ -15,7 +16,7 @@ const STEPS: SubmissionStatus[] = ['submitted', 'diagnosed', 'reviewed', 'closed
 @Component({
   selector: 'app-submission-detail-page',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, DiagnosisSummary, StatusBadge, TranslatePipe, NamePipe],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, DiagnosisSummary, StatusBadge, SubmissionChat, TranslatePipe, NamePipe],
   templateUrl: './submission-detail-page.html',
 })
 export class SubmissionDetailPage implements OnInit {

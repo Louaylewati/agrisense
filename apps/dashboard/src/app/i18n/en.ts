@@ -206,6 +206,18 @@ export const en = {
   'detail.close': 'Close case',
   'detail.loading': 'Loading submission…',
 
+  // Chat about a submission
+  'chat.title': 'Conversation',
+  'chat.introFarmer': 'Ask the agronomists about this case. They usually reply within a working day.',
+  'chat.introAgronomist': 'Messages here go to the farmer who sent this photo.',
+  'chat.you': 'You',
+  'chat.empty': 'No messages yet.',
+  'chat.label': 'Your message',
+  'chat.placeholder': 'Write a message… (Enter to send, Shift+Enter for a new line)',
+  'chat.send': 'Send',
+  'chat.sending': 'Sending…',
+  'chat.closed': 'This case is closed, so the conversation is read-only.',
+
   // Agronomist: review queue
   'review.eyebrow': 'AGRONOMIST REVIEW',
   'review.intro':
