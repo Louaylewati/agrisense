@@ -316,6 +316,9 @@ The script downloads the dataset, normalises the folder layout to
 # all three public Kaggle datasets (~7.8 GB compressed)
 .\venv\Scripts\python.exe scripts\get_extra_data.py --only soil-moisture,soil-type,tree-species
 
+# if the Kaggle soil-moisture upload 404s, use the SoilWet-5 fallback (~134 MB)
+.\venv\Scripts\python.exe scripts\get_extra_data.py --only soil-moisture --soil-moisture-zenodo
+
 # tree health: Zenodo (~2.37 GB) or a local folder
 .\venv\Scripts\python.exe scripts\get_extra_data.py --only tree-health --tree-health-zenodo
 .\venv\Scripts\python.exe scripts\get_extra_data.py --only tree-health --tree-health-src D:\data\tree_health

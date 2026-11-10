@@ -19,6 +19,11 @@ Kaggle credentials are the same ones documented in ``scripts/get_data.py``.
 The soil-type archive only ships Train/test, so this script carves a seeded
 validation split out of Train.  Tree health has no single small public archive,
 so it is copied from any local folder you point at (see docs/DATASETS.md).
+
+If the Kaggle soil-moisture dataset is unavailable, pass
+``--soil-moisture-zenodo`` to use SoilWet-5 (Zenodo 19200797) instead.  Its five
+wetness levels are mapped to Dry / Moderate / Wet, and augmented siblings are
+kept together so train/val/test do not leak.
 """
 
 from __future__ import annotations
@@ -46,8 +51,25 @@ TREE_SPECIES_REF = "muhammadfahadbashir/tree-species-classification-dataset-paki
 
 TREE_HEALTH_RGB_URL = "https://zenodo.org/records/13120763/files/rgb_trees.zip?download=1"
 TREE_HEALTH_LABELS_URL = "https://zenodo.org/records/13120763/files/labels.zip?download=1"
+# Fallback for the Kaggle soil-moisture dataset, which currently downloads as 404.
+# SoilWet-5: 750 originals x 7 variants over five wetness levels.
+SOIL_MOISTURE_ZENODO_URL = (
+    "https://zenodo.org/records/19200797/files/"
+    "Original%20and%20Agumented%20Loam%20Soil%20Dataset.zip?download=1"
+)
 
 SOIL_MOISTURE_MAP = {"dry": "Dry", "moderate": "Moderate", "wet": "Wet"}
+SOIL_WETNESS_MAP = {
+    "verywet": "Wet",
+    "very wet": "Wet",
+    "wet": "Wet",
+    "moisture": "Moderate",
+    "moderate": "Moderate",
+    "moist": "Moderate",
+    "dry": "Dry",
+    "verydry": "Dry",
+    "very dry": "Dry",
+}
 SOIL_TYPE_MAP = {
     "alluvial soil": "Alluvial",
     "black soil": "Black",
@@ -200,6 +222,52 @@ def seeded_split(
     return train, val, test
 
 
+def _wetness_group(path: Path) -> str:
+    """Group an image with its ``*_flipH`` / ``*_rot090`` augmented siblings."""
+    marker = "_proc_"
+    stem = path.stem
+    if marker in stem:
+        return stem.split(marker, 1)[0]
+    return stem
+
+
+def _zenodo_tree_group(path: Path) -> str:
+    """Group Zenodo tree images by the original, ignoring a leading ``<n>_``."""
+    stem = path.stem
+    head, sep, tail = stem.partition("_")
+    return tail if sep and head.isdigit() else stem
+
+
+def seeded_group_split(
+    classes: dict[str, list[Path]],
+    group_key,
+    val_ratio: float,
+    seed: int,
+    test_ratio: float = 0.0,
+) -> tuple[dict[str, list[Path]], dict[str, list[Path]], dict[str, list[Path]]]:
+    """Seeded split that keeps every group (augmented siblings) in one split."""
+    rng = random.Random(seed)
+    train: dict[str, list[Path]] = {}
+    val: dict[str, list[Path]] = {}
+    test: dict[str, list[Path]] = {}
+    for label, files in sorted(classes.items()):
+        groups: dict[str, list[Path]] = {}
+        for path in sorted(files):
+            groups.setdefault(group_key(path), []).append(path)
+        keys = sorted(groups)
+        rng.shuffle(keys)
+        count = len(keys)
+        n_test = max(1, int(round(count * test_ratio))) if test_ratio and count >= 3 else 0
+        n_val = max(1, int(round(count * val_ratio))) if count - n_test >= 2 else 0
+        if count - n_test - n_val < 1:
+            n_val = 0
+            n_test = 0
+        test[label] = [path for key in keys[:n_test] for path in groups[key]]
+        val[label] = [path for key in keys[n_test:n_test + n_val] for path in groups[key]]
+        train[label] = [path for key in keys[n_test + n_val:] for path in groups[key]]
+    return train, val, test
+
+
 def prepare_destination(destination: Path, force: bool) -> bool:
     if destination.exists() and any(destination.rglob("*")):
         if not force:
@@ -230,7 +298,56 @@ def mirror_splits(
         print(f"  {split:5s} {count:5d} images")
 
 
+def collect_wetness_classes(source: Path) -> dict[str, list[Path]]:
+    """Map SoilWet-5 folders (VeryWet/Wet/Moisture/Dry/VeryDry) to 3 classes."""
+    found: dict[str, list[Path]] = {}
+    for entry in sorted(source.iterdir()):
+        if not entry.is_dir():
+            continue
+        label = SOIL_WETNESS_MAP.get(entry.name.strip().lower())
+        if label is None:
+            continue
+        files = images_in(entry)
+        if files:
+            found.setdefault(label, []).extend(files)
+    return found
+
+
+def install_soil_moisture_zenodo(destination: Path, args) -> None:
+    """Use SoilWet-5 when the original Kaggle soil-moisture dataset is unavailable."""
+    raw = RAW / "soil_moisture_zenodo"
+    archive = download_url(SOIL_MOISTURE_ZENODO_URL, raw / "soilwet5.zip", args.force)
+    extracted = raw / "extracted"
+    with zipfile.ZipFile(archive) as bundle:
+        bundle.extractall(extracted)
+
+    processed = next(
+        (path for path in extracted.rglob("*") if path.is_dir() and path.name.lower() == "processed"),
+        extracted,
+    )
+    classes = collect_wetness_classes(processed)
+    if not classes:
+        fail(
+            f"no wetness class folders found under {processed}. "
+            "Delete data/_raw/soil_moisture_zenodo and retry."
+        )
+    classes = limit_per_class(classes, args.max_per_class)
+    if not prepare_destination(destination, args.force):
+        return
+
+    train, val, test = seeded_group_split(
+        classes, _wetness_group, val_ratio=0.15, test_ratio=0.15, seed=args.seed
+    )
+    print(f"  train {copy_classes(train, destination / 'train'):5d} images")
+    print(f"  val   {copy_classes(val, destination / 'val'):5d} images")
+    print(f"  test  {copy_classes(test, destination / 'test'):5d} images")
+
+
 def install_soil_moisture(destination: Path, args) -> None:
+    if args.soil_moisture_zenodo:
+        print("  source: Zenodo 19200797 (SoilWet-5)")
+        install_soil_moisture_zenodo(destination, args)
+        return
     raw = download(SOIL_MOISTURE_REF, RAW / "soil_moisture", args.force)
     base = find_dir(raw, "dataset_split_1mb", "soil_moisture")
     if base is None:
@@ -331,7 +448,9 @@ def install_tree_health_zenodo(destination: Path, args) -> None:
     prepared = limit_per_class(prepared, args.max_per_class)
     if not prepare_destination(destination, args.force):
         return
-    train, val, test = seeded_split(prepared, val_ratio=0.15, test_ratio=0.15, seed=args.seed)
+    train, val, test = seeded_group_split(
+        prepared, _zenodo_tree_group, val_ratio=0.15, test_ratio=0.15, seed=args.seed
+    )
     print(f"  train {copy_classes(train, destination / 'train'):5d} images")
     print(f"  val   {copy_classes(val, destination / 'val'):5d} images")
     print(f"  test  {copy_classes(test, destination / 'test'):5d} images")
@@ -398,6 +517,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="local folder with tree health photos (train/val/test or flat classes)")
     parser.add_argument("--tree-health-zenodo", action="store_true",
                         help="download the labelled RGB tree-health dataset from Zenodo (~2.4 GB)")
+    parser.add_argument("--soil-moisture-zenodo", action="store_true",
+                        help="use SoilWet-5 from Zenodo (~134 MB) if the Kaggle dataset is unavailable")
     parser.add_argument("--max-per-class", type=int, default=None,
                         help="cap images per class (useful for quick experiments)")
     parser.add_argument("--seed", type=int, default=42)
@@ -437,6 +558,8 @@ def main(argv: list[str] | None = None) -> int:
             raw = RAW / folder
             if raw.is_dir() and raw.name.replace("_", "-") in selected:
                 shutil.rmtree(raw, ignore_errors=True)
+        if "soil-moisture" in selected and args.soil_moisture_zenodo:
+            shutil.rmtree(RAW / "soil_moisture_zenodo", ignore_errors=True)
         if "tree-health" in selected and args.tree_health_zenodo:
             shutil.rmtree(RAW / "tree_health_zenodo", ignore_errors=True)
         if RAW.is_dir() and not any(RAW.iterdir()):

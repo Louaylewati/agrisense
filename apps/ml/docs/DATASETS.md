@@ -24,7 +24,8 @@ inference. It is defined once in [`src/taxonomy.py`](../src/taxonomy.py).
 | Task | Public source | Size | Raw layout used by the script |
 |---|---|---|---|
 | leaf | Kaggle [`rashikrahmanpritom/plant-disease-recognition-dataset`](https://www.kaggle.com/datasets/rashikrahmanpritom/plant-disease-recognition-dataset) | ~1.3 GB | `{Train,Validation,Test}/{Healthy,Powdery,Rust}` |
-| soil moisture | Kaggle [`shaonmondal/soil-moisture-dacope-khulna-bangladesh`](https://www.kaggle.com/datasets/shaonmondal/soil-moisture-dacope-khulna-bangladesh) | ~4.65 GB | `dataset_split_1mb/{train,val,test}/{dry,moderate,wet}` |
+| soil moisture | Kaggle [`shaonmondal/soil-moisture-dacope-khulna-bangladesh`](https://www.kaggle.com/datasets/shaonmondal/soil-moisture-dacope-khulna-bangladesh) (currently a broken/empty upload) | ~4.65 GB | `dataset_split_1mb/{train,val,test}/{dry,moderate,wet}` |
+| soil moisture (fallback) | Zenodo [`10.5281/zenodo.19200797`](https://doi.org/10.5281/zenodo.19200797) (SoilWet-5) | ~134 MB | `Processed/{VeryWet,Wet,Moisture,Dry,VeryDry}` |
 | soil type | Kaggle [`jhislainematchouath/soil-types-dataset`](https://www.kaggle.com/datasets/jhislainematchouath/soil-types-dataset) | ~209 MB | `Dataset/{Train,test}/<class>` |
 | tree species | Kaggle [`muhammadfahadbashir/tree-species-classification-dataset-pakistan`](https://www.kaggle.com/datasets/muhammadfahadbashir/tree-species-classification-dataset-pakistan) | ~2.89 GB | `Tree Species Classification Dataset/{train,val,test}/{kikar,mango,sufaida}` |
 | tree health (recommended automatic) | Zenodo [`10.5281/zenodo.13120763`](https://doi.org/10.5281/zenodo.13120763) | ~2.37 GB + 27 KB labels | `rgb_trees.zip` + `labels/health_stat_*.csv` |
@@ -40,8 +41,14 @@ redistributing images or trained weights.
 
 - **Leaf** — the original dataset. `scripts/get_data.py` keeps the
   `data/{train,val,test}/{class}` layout and runs a duplicate/leakage scan.
-- **Soil moisture** — 4,608 RGB images, 1,536 per class, already split
-  70/15/15 group-wise. The dataset is large because each image is ~1 MB.
+- **Soil moisture** — the Kaggle dataset has 4,608 RGB images, 1,536 per class,
+  already split 70/15/15 group-wise, but its current Kaggle upload downloads as
+  a 404. Use the fallback:
+  `--soil-moisture-zenodo` downloads **SoilWet-5** (750 originals × 7
+  augmented variants over five wetness levels) and maps
+  `VeryWet/Wet → Wet`, `Moisture → Moderate`, `Dry/VeryDry → Dry`. All variants
+  of the same original image stay in the same split, so there is no augment
+  leakage. Result: 5,250 images (3,682 / 784 / 784).
 - **Soil type** — 1,555 images over four classes. The archive only has
   `Train` and `test`, so the setup script carves a **seeded 15 % validation
   split** out of `Train` (seed 42). Raw class folders are renamed:
@@ -116,6 +123,13 @@ python scripts/get_extra_data.py --only soil-type,tree-species
 
 Kaggle credentials are the same as for `scripts/get_data.py`; the script prints
 the exact location if they are missing.
+
+If the Kaggle soil-moisture dataset fails with a 404 (its current upload is
+empty), use the SoilWet-5 fallback:
+
+```powershell
+python scripts/get_extra_data.py --only soil-moisture --soil-moisture-zenodo
+```
 
 ### 3.3 Tree health
 
@@ -277,6 +291,7 @@ the taxonomy names makes the report and API easier to read.
 
 - Leaf disease: <https://www.kaggle.com/datasets/rashikrahmanpritom/plant-disease-recognition-dataset>
 - Soil moisture: <https://www.kaggle.com/datasets/shaonmondal/soil-moisture-dacope-khulna-bangladesh>
+- Soil moisture fallback (SoilWet-5): <https://doi.org/10.5281/zenodo.19200797>
 - Soil types: <https://www.kaggle.com/datasets/jhislainematchouath/soil-types-dataset>
 - Tree species (Pakistan): <https://www.kaggle.com/datasets/muhammadfahadbashir/tree-species-classification-dataset-pakistan>
 - Tree health RGB + labels: <https://doi.org/10.5281/zenodo.13120763>
