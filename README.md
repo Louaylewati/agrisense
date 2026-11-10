@@ -118,6 +118,18 @@ page; the choice is saved in the browser and the page reloads in that language. 
 crop and disease names are translated with the `name.*` keys. Messages that come from the API
 (validation errors, disease advice text) are still in English.
 
+## Mobile app (Flutter)
+
+The farmer app lives in `apps/mobile`. It currently runs on on-device demo data and calls the ML
+inference API (`apps/ml/serve.py`) directly; it is not yet wired to the Django API. See
+`apps/mobile/README.md` for setup and `apps/mobile/PROJECT_REPORT.md` for the full report.
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run --dart-define=ML_ENDPOINT=http://10.0.2.2:8000
+```
+
 ## API
 
 The endpoint contract, which the Flutter app needs too, is in [`docs/API.md`](docs/API.md).
