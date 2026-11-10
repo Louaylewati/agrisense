@@ -46,7 +46,7 @@ Augmented siblings are grouped so no original image crosses train/val/test
 | `soil_type` | Alluvial / Black / Clay / Red | 0.9559 | 0.9431 | 0.9393 | 9 | 326 s |
 | `tree_health` | Healthy / Damaged | 0.8408 | 0.8104 | 0.6245 | 6 | 325 s |
 | `tree_species` | Mango / Kikar / Sufaida | 0.9786 | 0.9788 | 0.9678 | 9 | 80 s |
-| `leaf_condition` | Healthy / Powdery / Rust | see below | — | — | — | pre-existing |
+| `leaf_condition` | Healthy / Powdery / Rust | — | — | — | — | pre-existing |
 
 `leaf_condition` keeps the original `artifacts/best_model.pt`, which is not
 retrained by the hierarchy commands.
