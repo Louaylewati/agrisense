@@ -1,8 +1,9 @@
-# Dataset
-apps/ml/data/*
+# Dataset (download with scripts/get_data.py)
+/data/*
+!/data/.gitkeep
 
-# Training outputs and checkpoints
-apps/ml/outputs/
+# Training runs and evaluation figures
+/outputs/
 
 # Python
 __pycache__/

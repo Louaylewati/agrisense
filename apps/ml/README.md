@@ -106,7 +106,7 @@ apps/ml/
 │   ├── conftest.py              # adds the project root to sys.path
 │   ├── test_data_and_models.py  # data + model correctness
 │   └── test_train_and_infer.py  # end-to-end train + inference contract
-├── artifacts/                   # trained model (best_model.pt)  [git-ignored]
+├── artifacts/                   # trained model (best_model.pt)  [committed]
 ├── data/                        # dataset: train/ val/ test/       [git-ignored]
 ├── outputs/                     # training runs + evaluation figures [git-ignored]
 ├── requirements.txt             # direct dependencies (pinned)
@@ -392,8 +392,9 @@ files: `state_dict`, `arch`, `unfreeze`, `image_size`, `class_names`, `epoch`,
 `val_accuracy`. Current shipped checkpoint: `efficientnet_b0`, `image_size=128`,
 best `epoch=9`, `val_accuracy=0.9833`, ~15.6 MB.
 
-Everything under `artifacts/`, `outputs/`, `data/` and any `*.pt` file is
-git-ignored — the repository stays small and no large binaries are committed.
+`data/` and `outputs/` are git-ignored. The one exception to "no binaries in git" is
+`artifacts/best_model.pt` (~15.6 MB): it is committed because the backend, the worker and
+the Docker stack load it, so a fresh clone can diagnose photos without training first.
 
 ---
 
@@ -516,9 +517,10 @@ same thing everywhere.
 `scripts/get_data.py` hashes every image (MD5) and reports duplicates that appear
 across splits.
 
-**Why is the data / model not in git?**
-They are large (dataset ~1.3 GB, checkpoint ~15.6 MB) and reproducible; `.gitignore`
-excludes `data/`, `artifacts/`, `outputs/` and `*.pt`.
+**Why is the data not in git?**
+It is large (~1.3 GB) and reproducible with `scripts/get_data.py`; `.gitignore` excludes
+`data/` and `outputs/`. The shipped checkpoint `artifacts/best_model.pt` (~15.6 MB) is
+committed so the backend works straight after cloning.
 
 **Why does training not overwrite the demo model automatically?**
 Promotion is opt-in (`--promote`) so an experiment cannot silently replace the
