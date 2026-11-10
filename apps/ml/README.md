@@ -114,10 +114,11 @@ apps/ml/
 │   ├── build_scene_data.py      # build data/scene from the task datasets
 │   └── evaluate.py              # evaluate a checkpoint, write figures + metrics
 ├── docs/
-│   └── DATASETS.md              # dataset links, layouts, licensing notes
+│   ├── DATASETS.md              # dataset links, layouts, licensing notes
+│   └── RESULTS.md               # reference run metrics + reproduction commands
 ├── app.py                       # Streamlit demo interface (uses src.infer)
 ├── predict_api.py               # tiny backend wrapper around src.infer/hierarchy
-├── tests/                       # automated tests (35 cases)
+├── tests/                       # automated tests (38 cases)
 │   ├── conftest.py              # adds the project root to sys.path
 │   ├── test_data_and_models.py  # data + model correctness
 │   ├── test_train_and_infer.py  # end-to-end train + inference contract
@@ -342,6 +343,10 @@ and licensing notes.
 
 The original leaf command is unchanged and still promotes to
 `artifacts/best_model.pt`.
+
+Reference metrics from the completed run (dataset sizes, accuracy/F1 per task,
+per-class notes and reproduction commands) are in
+[`docs/RESULTS.md`](docs/RESULTS.md).
 
 ### Train
 
