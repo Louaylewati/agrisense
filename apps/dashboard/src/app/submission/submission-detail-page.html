@@ -87,6 +87,8 @@
       }
     </section>
   </div>
+
+  <app-submission-chat [submissionId]="item.id" [closed]="item.status === 'closed'" />
 } @else if (!error()) {
   <p class="empty-state">{{ 'detail.loading' | t }}</p>
 }

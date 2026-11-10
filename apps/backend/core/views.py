@@ -19,10 +19,11 @@ from accounts.permissions import IsAdmin, IsAgronomist, IsFarmer
 
 from .filters import SubmissionFilter
 from .inference import InferenceUnavailable
-from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
+from .models import Correction, Crop, Diagnosis, Disease, Message, Region, Submission
 from .serializers import (
     CropSerializer,
     DiseaseSerializer,
+    MessageSerializer,
     RegionSerializer,
     ReviewSerializer,
     SubmissionSerializer,
@@ -32,6 +33,7 @@ from .tasks import apply_prediction, predict_submission, record_prediction_error
 
 TREND_DAYS = 30
 MAP_POINT_LIMIT = 2000
+MESSAGE_LIMIT = 500
 # Agreement per confidence band shows whether low-confidence predictions are wrong more often.
 CONFIDENCE_BANDS = ((0.0, 0.6, "Below 60%"), (0.6, 0.8, "60–80%"), (0.8, 1.01, "80% and above"))
 
@@ -207,6 +209,43 @@ class SubmissionCloseView(APIView):
 
         submission = visible_submissions(request.user).get(pk=pk)
         return Response(SubmissionSerializer(submission, context={"request": request}).data)
+
+
+class SubmissionMessagesView(generics.ListCreateAPIView):
+    """The chat thread of one submission.
+
+    Whoever can see the submission can read and post: its farmer (rule 1), agronomists and
+    admins. Closed cases are archived, so their thread is read-only. `?after=<id>` returns
+    only newer messages, which keeps polling cheap.
+    """
+
+    serializer_class = MessageSerializer
+    pagination_class = None
+    filter_backends = ()
+
+    def get_submission(self):
+        if not hasattr(self, "_submission"):
+            self._submission = get_object_or_404(
+                visible_submissions(self.request.user), pk=self.kwargs["pk"]
+            )
+        return self._submission
+
+    def get_queryset(self):
+        messages = Message.objects.filter(submission=self.get_submission()).select_related("sender")
+        after = self.request.query_params.get("after")
+        if after:
+            if not after.isdigit():
+                raise serializers.ValidationError({"after": "Must be a message id."})
+            return messages.filter(id__gt=int(after))[:MESSAGE_LIMIT]
+        # The most recent messages, oldest first.
+        latest = messages.order_by("-created_at", "-id")[:MESSAGE_LIMIT]
+        return list(reversed(latest))
+
+    def perform_create(self, serializer):
+        submission = self.get_submission()
+        if submission.status == Submission.Status.CLOSED:
+            raise serializers.ValidationError({"detail": "This case is closed, so its chat is read-only."})
+        serializer.save(submission=submission, sender=self.request.user)
 
 
 class StatsView(APIView):

@@ -32,4 +32,20 @@ describe('ApiService', () => {
     expect(body.get('image')).toBe(image);
     backend.verify();
   });
+
+  it('reads a whole chat thread, then only messages after the last one', () => {
+    const api = TestBed.inject(ApiService);
+    const backend = TestBed.inject(HttpTestingController);
+
+    api.messages(42).subscribe();
+    api.messages(42, 7).subscribe();
+    api.sendMessage(42, 'Hello').subscribe();
+
+    backend.expectOne((r) => r.method === 'GET' && r.url === '/api/submissions/42/messages/' && !r.params.has('after')).flush([]);
+    backend.expectOne((r) => r.method === 'GET' && r.url === '/api/submissions/42/messages/' && r.params.get('after') === '7').flush([]);
+    const post = backend.expectOne((r) => r.method === 'POST');
+    expect(post.request.url).toBe('/api/submissions/42/messages/');
+    expect(post.request.body).toEqual({ body: 'Hello' });
+    backend.verify();
+  });
 });

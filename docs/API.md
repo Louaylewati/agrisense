@@ -109,6 +109,23 @@ Submission object:
 until an agronomist has reviewed it. Show the farmer `verified_label` when it is present, and
 otherwise `diagnosis.predicted_class`.
 
+### Chat about a submission
+
+The farmer who sent a submission, agronomists and admins can read and post in its thread. Other
+farmers get `404`, as for the submission itself.
+
+| Method | Path | Body | Notes |
+| --- | --- | --- | --- |
+| GET | `/submissions/{id}/messages/` | | Oldest first, at most the 500 most recent. `?after={message id}` returns only newer ones; poll with the last id you have |
+| POST | `/submissions/{id}/messages/` | `{body}` | 1–2000 characters after trimming; `400` once the case is `closed` (the thread becomes read-only) |
+
+```json
+{
+  "id": 7, "submission": 42, "sender": 3, "sender_name": "Dr Ben Ali",
+  "sender_role": "agronomist", "body": "Wait until the leaves are dry.", "created_at": "…"
+}
+```
+
 ### Agronomist and admin actions
 
 | Method | Path | Body | Allowed when |

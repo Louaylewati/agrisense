@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import serializers
 
 from .images import InvalidImage, sanitize_image
-from .models import Correction, Crop, Diagnosis, Disease, Region, Submission
+from .models import Correction, Crop, Diagnosis, Disease, Message, Region, Submission
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
@@ -177,3 +177,22 @@ class PredictionResultSerializer(serializers.Serializer):
 class ReviewSerializer(serializers.Serializer):
     corrected_class = serializers.PrimaryKeyRelatedField(queryset=Disease.objects.all())
     notes = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
+
+
+class MessageSerializer(serializers.ModelSerializer):
+    sender_name = serializers.SerializerMethodField()
+    sender_role = serializers.CharField(source="sender.role", read_only=True)
+
+    class Meta:
+        model = Message
+        fields = ("id", "submission", "sender", "sender_name", "sender_role", "body", "created_at")
+        read_only_fields = ("id", "submission", "sender", "sender_name", "sender_role", "created_at")
+
+    def get_sender_name(self, message):
+        return message.sender.get_full_name() or message.sender.username
+
+    def validate_body(self, body):
+        body = body.strip()
+        if not body:
+            raise serializers.ValidationError("Message cannot be empty.")
+        return body

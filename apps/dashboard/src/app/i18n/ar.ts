@@ -205,6 +205,18 @@ export const ar: Record<MessageKey, Message> = {
   'detail.close': 'إغلاق الحالة',
   'detail.loading': 'جارٍ تحميل الطلب…',
 
+  // Chat about a submission
+  'chat.title': 'المحادثة',
+  'chat.introFarmer': 'اسأل المهندسين الزراعيين عن هذه الحالة. يردّون عادةً خلال يوم عمل.',
+  'chat.introAgronomist': 'تصل الرسائل هنا إلى المزارع الذي أرسل هذه الصورة.',
+  'chat.you': 'أنت',
+  'chat.empty': 'لا توجد رسائل بعد.',
+  'chat.label': 'رسالتك',
+  'chat.placeholder': 'اكتب رسالة… (Enter للإرسال، Shift+Enter لسطر جديد)',
+  'chat.send': 'إرسال',
+  'chat.sending': 'جارٍ الإرسال…',
+  'chat.closed': 'هذه الحالة مغلقة، لذا المحادثة للقراءة فقط.',
+
   // Agronomist: review queue
   'review.eyebrow': 'مراجعة المهندس الزراعي',
   'review.intro':
