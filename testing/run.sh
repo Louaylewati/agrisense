@@ -35,6 +35,9 @@ Layers:
   perf            Locust, 20 users for 3 min on a throwaway Docker stack (gunicorn, PostgreSQL,
                   nginx, worker) seeded with 5,000 submissions; target p95 < 500 ms on reads.
                   PERF_USERS / PERF_DURATION to change the load. HTML + CSV + summary JSON
+  reliability     REL-7: data written through the API (reviewed case, chat, photo, and a case whose
+                  diagnosis is still queued) survives docker compose down + up on a throwaway
+                  stack (port 8090). REL-5/6 are Django tests in unit-backend. JSON result
   e2e             Playwright on Chromium, Firefox and WebKit against the real stack (starts it),
                   HTML report + JUnit XML + traces. E2E_BROWSERS=chromium,firefox to choose
   all             ${OFFLINE_LAYERS[*]}
@@ -249,6 +252,45 @@ upload = next((e for e in s['endpoints'] if 'upload' in e['name']), None)
 print(f\"{s['requests']} requests, {s['failures']} failed, {s['requests_per_second']} req/s, p95 all {s['p95_all_ms']} ms; slowest read p95 {slowest['p95_ms']} ms ({slowest['name']})\" + (f\"; upload p95 {upload['p95_ms']} ms\" if upload else ''))
 " 2>/dev/null)"
   record perf "$code" "$users users, $duration: ${summary:-see console.log}; ${backlog:-worker not checked}"
+}
+
+layer_reliability() {
+  prepare reliability
+  local compose=(docker compose -f "$ROOT/testing/perf/docker-compose.perf.yml")
+  local check=("$PY/python" "$ROOT/testing/reliability/restart_check.py")
+  local state="$OUT/rel7-state.json" code=1
+
+  step() { echo "--- $*" | tee -a "$LOG"; }
+  step "start the stack"
+  "${compose[@]}" up -d --build --wait 2>&1 | tail -3 | tee -a "$LOG"
+  "${compose[@]}" exec -T backend python manage.py shell -c "
+from accounts.models import User
+for name, password, role in (('rel_farmer', 'Rel-Farmer-Pass-2026', 'farmer'),
+                             ('rel_agronomist', 'Rel-Agronomist-Pass-2026', 'agronomist')):
+    User.objects.filter(username=name).exists() or User.objects.create_user(name, password=password, role=role)
+" 2>&1 | tee -a "$LOG"
+
+  if step "case A: upload, diagnosis, review, message" && "${check[@]}" before "$state" case-a 2>&1 | tee -a "$LOG" && [[ ${PIPESTATUS[0]} -eq 0 ]] \
+     && step "stop the worker, then case B: upload left queued" && "${compose[@]}" stop worker 2>&1 | tail -1 >> "$LOG" \
+     && "${check[@]}" before "$state" case-b 2>&1 | tee -a "$LOG" && [[ ${PIPESTATUS[0]} -eq 0 ]]; then
+    step "docker compose down (volumes kept) and up again: every container is recreated"
+    "${compose[@]}" down 2>&1 | tail -2 >> "$LOG"
+    "${compose[@]}" up -d --wait 2>&1 | tail -3 | tee -a "$LOG"
+    step "after the restart"
+    "${check[@]}" after "$state" 2>&1 | tee -a "$LOG"
+    code=${PIPESTATUS[0]}
+  else
+    echo "The 'before' phase failed; see above." | tee -a "$LOG"
+  fi
+
+  "${compose[@]}" logs > "$OUT/stack.log" 2>&1
+  "${compose[@]}" down -v 2>&1 | tail -2 >> "$LOG"
+  local summary; summary="$(python3 -c "
+import json; r = json.load(open('$OUT/rel7-result.json'))
+failed = [c['check'] for c in r['checks'] if not c['ok']]
+print(f\"REL-7 {r['passed']}/{r['total']} checks after down + up\" + (f'; failed: {failed}' if failed else ''))
+" 2>/dev/null)"
+  record reliability "$code" "${summary:-before phase failed, see console.log}"
 }
 
 layer_e2e() {

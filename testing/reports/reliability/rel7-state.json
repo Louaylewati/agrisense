@@ -1,0 +1,13 @@
+{
+  "crop_id": 1,
+  "case_a": {
+    "id": 1,
+    "status": "reviewed",
+    "verified_label": "Healthy",
+    "photo_sha256": "91110b5795cf68c36abf1be0060fdcf6c5a76e2bdffe038e897686eed5401fac"
+  },
+  "case_b": {
+    "id": 2,
+    "photo_sha256": "91110b5795cf68c36abf1be0060fdcf6c5a76e2bdffe038e897686eed5401fac"
+  }
+}

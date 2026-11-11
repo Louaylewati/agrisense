@@ -20,7 +20,8 @@
     "test:layers": "testing/run.sh all",
     "test:e2e": "testing/run.sh e2e",
     "test:api": "testing/run.sh api",
-    "test:perf": "testing/run.sh perf"
+    "test:perf": "testing/run.sh perf",
+    "test:reliability": "testing/run.sh reliability"
   },
   "repository": {
     "type": "git",

@@ -1,4 +1,4 @@
-Run of 'sast' on 2026-11-11 10:07:13 +0100 at commit 4ec4441
+Run of 'sast' on 2026-11-11 10:12:35 +0100 at commit 14c11d8
 [main]	INFO	profile include tests: None
 [main]	INFO	profile exclude tests: None
 [main]	INFO	cli include tests: None

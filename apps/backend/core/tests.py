@@ -8,8 +8,8 @@ from auditlog.models import LogEntry
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.db import IntegrityError
-from django.test import TestCase, override_settings
+from django.db import DatabaseError, IntegrityError
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from django_tasks_db.models import DBTaskResult
 from PIL import Image
@@ -804,3 +804,110 @@ class SubmissionCrudTests(WorkflowTestCase):
             [LogEntry.Action.CREATE, LogEntry.Action.UPDATE, LogEntry.Action.DELETE],
         )
         self.assertTrue(all(entry.actor == self.farmer for entry in entries[1:]))
+
+
+def fail_on_call(exception_class=DatabaseError):
+    def fail(*args, **kwargs):
+        raise exception_class("simulated database failure")
+
+    return fail
+
+
+@override_settings(TASKS=DATABASE_TASKS)
+class RefusedUploadTests(TransactionTestCase):
+    """REL-5: a refused or failed upload leaves no row, no photo file and no queued task.
+
+    TransactionTestCase: the requests run in autocommit, as in production, so what a failed
+    request leaves in the database is really there (TestCase would roll it all back).
+    """
+
+    serialized_rollback = True  # keep the crops and diseases loaded by the migrations
+    setUp_shared = WorkflowTestCase.setUp
+    submit = WorkflowTestCase.submit
+
+    def setUp(self):
+        self.setUp_shared()
+        self.client.raise_request_exception = False
+
+    def stored_files(self):
+        return [path for path in Path(self.media_directory.name).rglob("*") if path.is_file()]
+
+    def assert_nothing_left(self):
+        self.assertEqual(Submission.objects.count(), 0)
+        self.assertEqual(self.stored_files(), [])
+        self.assertEqual(DBTaskResult.objects.count(), 0)
+
+    def test_rel5_refused_uploads_leave_nothing_behind(self):
+        too_large = SimpleUploadedFile("big.png", b"\x89PNG" + b"0" * (5 * 1024 * 1024 + 1))
+        refused = {
+            "not an image": {"image": SimpleUploadedFile("leaf.png", b"plain text, not a photo")},
+            "over 5 MB": {"image": too_large},
+            "half a location": {"longitude": ""},
+            "unknown crop": {"crop": 999999},
+        }
+        for label, overrides in refused.items():
+            with self.subTest(label):
+                self.assertEqual(self.submit(**overrides).status_code, 400)
+                self.assert_nothing_left()
+
+    def test_rel5_database_failure_while_saving_leaves_no_orphan_photo(self):
+        # Django writes the photo to storage before inserting the row.
+        with patch.object(Submission, "_do_insert", fail_on_call()):
+            self.assertEqual(self.submit().status_code, 500)
+        self.assert_nothing_left()
+
+    def test_rel5_failure_to_queue_the_diagnosis_keeps_nothing(self):
+        # A row without a queued task would wait for the model forever.
+        failing_task = patch("core.views.predict_submission")
+        with failing_task as task:
+            task.enqueue.side_effect = fail_on_call()
+            self.assertEqual(self.submit().status_code, 500)
+        self.assert_nothing_left()
+
+
+class RollbackOnErrorTests(WorkflowTestCase):
+    """REL-6: a database error in the middle of a change rolls back the whole change."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.raise_request_exception = False
+
+    def test_rel6_review_is_all_or_nothing(self):
+        pk = self.diagnosed_submission()["id"]
+        self.client.force_authenticate(self.agronomist)
+        # The correction is inserted, then saving the new status fails.
+        with patch.object(Submission, "save", fail_on_call()):
+            response = self.client.post(
+                f"/api/submissions/{pk}/review/", {"corrected_class": self.powdery.pk}, format="json"
+            )
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(Submission.objects.get(pk=pk).status, Submission.Status.DIAGNOSED)
+        self.assertFalse(Correction.objects.filter(diagnosis__submission_id=pk).exists())
+        # And the case can still be reviewed normally afterwards.
+        retry = self.client.post(
+            f"/api/submissions/{pk}/review/", {"corrected_class": self.powdery.pk}, format="json"
+        )
+        self.assertEqual(retry.status_code, 200)
+
+    @patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION)
+    def test_rel6_diagnosis_is_all_or_nothing(self, _predict):
+        with self.settings(TASKS=DATABASE_TASKS):
+            pk = self.submit().data["id"]
+        # The diagnosis is inserted, then saving the new status fails.
+        with patch.object(Submission, "save", fail_on_call()), self.assertRaises(DatabaseError):
+            predict_submission.call(pk)
+        self.assertEqual(Submission.objects.get(pk=pk).status, Submission.Status.SUBMITTED)
+        self.assertFalse(Diagnosis.objects.filter(submission_id=pk).exists())
+        predict_submission.call(pk)
+        self.assertEqual(Submission.objects.get(pk=pk).status, Submission.Status.DIAGNOSED)
+
+    def test_rel6_failed_delete_keeps_the_row_and_the_photo(self):
+        with self.settings(TASKS=DATABASE_TASKS):
+            pk = self.submit().data["id"]
+        photo = Path(Submission.objects.get(pk=pk).image.path)
+        with patch.object(Submission, "delete", fail_on_call()), self.captureOnCommitCallbacks(
+            execute=True
+        ):
+            self.assertEqual(self.client.delete(f"/api/submissions/{pk}/").status_code, 500)
+        self.assertTrue(Submission.objects.filter(pk=pk).exists())
+        self.assertTrue(photo.exists())

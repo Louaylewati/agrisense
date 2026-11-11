@@ -150,10 +150,18 @@ class SubmissionListCreateView(generics.ListCreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        submission = serializer.save(farmer=request.user)
-        # The worker diagnoses it; the farmer polls the submission until it is diagnosed. With
-        # the database backend the task row commits with the request's transaction, if any.
-        predict_submission.enqueue(submission.pk)
+        # REL-5: the row and its queued diagnosis are saved together or not at all. A row without
+        # a task would wait for the model forever, and the farmer would send it again.
+        try:
+            with transaction.atomic():
+                submission = serializer.save(farmer=request.user)
+                # The worker diagnoses it; the farmer polls the submission until it is diagnosed.
+                # With the database backend the task row commits with this transaction.
+                predict_submission.enqueue(submission.pk)
+        except Exception:
+            if serializer.instance is not None:
+                serializer.instance.image.delete(save=False)
+            raise
 
         submission = visible_submissions(request.user).get(pk=submission.pk)
         return Response(self.get_serializer(submission).data, status=status.HTTP_201_CREATED)

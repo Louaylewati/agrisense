@@ -93,6 +93,7 @@ npm run test:security               # sast sca
 npm run test:api                    # Newman API contract tests; starts its own backend
 npm run test:e2e                    # Playwright; starts its own backend, worker and dashboard
 npm run test:perf                   # Locust, 20 users for 3 min on a throwaway Docker stack
+npm run test:reliability            # REL-7: data survives docker compose down + up
 E2E_BROWSERS=chromium,firefox testing/run.sh e2e
 ```
 
@@ -149,8 +150,6 @@ Kept up to date after each work session. Done items move to section 2.2.
 - [ ] `manage.py check --deploy` on the production settings (ISO 6.6; a few seconds).
 - ~~OWASP ZAP baseline scan~~: skipped by decision (2026-11-11). ISO 6.6 rests on the security
   tests, the API rights matrix, SAST and SCA; the conformity report must say DAST was not done.
-- [ ] Reliability scenarios REL-5 (refused upload leaves nothing), REL-6 (rollback on error),
-      REL-7 (data survives a container restart) (ISO 6.5).
 - [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8).
 - [ ] **Test tools in the production image.** `apps/backend/requirements.txt` is a full
       `pip freeze`: locust, pip-audit, ruff, bandit… are installed in the Docker image. Split
@@ -297,6 +296,30 @@ Real results observed on **2026-11-10** during that work (console output; report
     model gives bit-identical outputs before and after (max difference 0.0), and inference runs
     in the rebuilt Docker image with `--network none`. unit-ml 23/23, unit-backend green, SAST 0.
 
+12. **Reliability scenarios REL-5, REL-6, REL-7 (2026-11-11).**
+    - **REL-5, refused or failed upload leaves nothing** (`core.tests.RefusedUploadTests`, run in
+      autocommit like production): fake image, > 5 MB, half a location and unknown crop leave no
+      row, no file and no queued task. It **found two defects**, both fixed:
+
+      | Defect found by REL-5 | Fix |
+      | --- | --- |
+      | A database error while saving an upload left the farmer's photo on disk with no row: private, unreachable, never deleted | `SubmissionSerializer.create` deletes the stored photo if the insert fails |
+      | If queuing the diagnosis failed, the farmer got an error but the row was kept with no task: never diagnosed, and sent again as a duplicate | The row and its task are saved in one transaction (`SubmissionListCreateView.create`); the photo is removed on failure |
+
+    - **REL-6, rollback on error** (`core.tests.RollbackOnErrorTests`): a database failure in the
+      middle of a review, a diagnosis or a delete leaves no half-done change (no correction without
+      the new status, no diagnosis on a still-pending case, no deleted photo for a kept row), and
+      the action works when retried. These passed on the existing code; each was checked by
+      removing the protection (`transaction.atomic`, delete-on-commit), which made it fail.
+    - **REL-7, data survives a restart** (`testing/reliability/restart_check.py`,
+      `npm run test:reliability`): on the throwaway Docker stack, a case is uploaded, diagnosed
+      by the real worker, reviewed and discussed; the worker is stopped and a second case is
+      left queued; then `docker compose down` + `up` recreates every container. After: both
+      accounts sign in, the first case is unchanged (status, label, notes, message, photo bytes
+      by SHA-256) and the queued case gets diagnosed. **9/9 checks.** The rebuilt worker's log
+      shows no ImageNet download any more (REL-10 confirmed in Docker).
+    - unit-backend now **96/96** (83 tests + 13 subtests), coverage 92.16 %.
+
    The SCA find-fix-verify cycle is a good story for the defence: both runs are in
    `reports/RUNS.md`. The ML training environment still has advisories; it is never deployed,
    so this is reported as information, not a failure.
@@ -314,7 +337,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | API (contract) | ~160 requests, 240 assertions (`testing/api/`) | **Postman + Newman** | ✅ 240/240 (2026-11-11) |
 | Functional / E2E | 25 Playwright tests (`testing/e2e/`) | **Playwright** | ✅ 50/50 on Chromium + Firefox (2026-11-11); WebKit pending system libraries |
 | Performance | Load test on the Docker stack (`testing/perf/`) | **Locust** | ✅ 20 users, 0 failures, read p95 ≤ 130 ms (2026-11-11, `reports/perf/`) |
-| Reliability | 4 scenarios already tested (model down, retries, idempotent worker, invalid model output) | pytest | Failed upload leaves nothing behind, transaction rollback, restart without data loss |
+| Reliability | REL-1 … REL-10 | Django tests, pytest, Docker script | ✅ All 10 scenarios (2026-11-11); REL-5 found and fixed two upload defects |
 | SAST | Bandit and Ruff in CI | Bandit, Ruff | ✅ Saved by `run.sh` (2026-11-11) |
 | SCA | pip-audit and npm audit in CI | pip-audit, npm audit | ✅ Saved by `run.sh` (2026-11-11) |
 | DAST | Nothing | OWASP ZAP (Docker) | Skipped by decision (2026-11-11) |
@@ -360,7 +383,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | 4 | ✅ Playwright E2E on Chromium + Firefox (WebKit: system libraries pending), plus axe | 6.1, 6.3, 6.4 |
 | 5 | ✅ Postman collection + Newman, 240/240 assertions (2026-11-11) | 6.1, 6.3, RG-01 … RG-08 over HTTP |
 | 6 | ✅ (2026-11-11) Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
-| 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |
+| 7 | ✅ (2026-11-11) Reliability scenarios REL-5 … REL-7 (+ REL-10) | 6.5 |
 | 8 | ⏳ (Bandit, pip-audit, npm audit done; ZAP skipped) Security: `check --deploy` | 6.6 |
 | 9 | ⏳ (coverage done: 92.05 %) Coverage report + complexity (Sonar or radon) | 6.7 |
 | 10 | Portability smoke script (fresh clone → `docker compose up` → health check) | 6.8 |

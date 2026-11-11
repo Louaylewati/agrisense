@@ -27,3 +27,6 @@ Appended by `testing/run.sh` after every run. Never edited by hand.
 | 2026-11-11 10:06:47 +0100 | 4ec4441 +local changes | unit-ml | 0 | PASS: 23/23 passed, 0 failed, 0 errors, 0 skipped | `reports/unit-ml/` |
 | 2026-11-11 10:07:13 +0100 | 4ec4441 +local changes | unit-backend | 0 | PASS: 86/86 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.05% | `reports/unit-backend/` |
 | 2026-11-11 10:07:15 +0100 | 4ec4441 +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0 | `reports/sast/` |
+| 2026-11-11 10:12:35 +0100 | 14c11d8 +local changes | unit-backend | 0 | PASS: 96/96 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.16% | `reports/unit-backend/` |
+| 2026-11-11 10:12:36 +0100 | 14c11d8 +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0 | `reports/sast/` |
+| 2026-11-11 10:13:29 +0100 | 14c11d8 +local changes | reliability | 0 | PASS: REL-7 9/9 checks after down + up | `reports/reliability/` |

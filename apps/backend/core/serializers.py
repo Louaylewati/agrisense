@@ -146,6 +146,18 @@ class SubmissionSerializer(serializers.ModelSerializer):
             data["image"] = submission_image_url(self.context.get("request"), submission)
         return data
 
+    def create(self, validated_data):
+        submission = Submission(**validated_data)
+        try:
+            submission.save()
+        except Exception:
+            # REL-5: the photo is written to storage before the row is inserted. If the insert
+            # fails, remove it: a private photo with no row is unreachable and never deleted.
+            if submission.image.name:
+                submission.image.delete(save=False)
+            raise
+        return submission
+
     def validate_image(self, image):
         # Business rule 5: images only, at most 5 MB. The type is checked from the file's
         # contents, and the stored copy is re-encoded without EXIF (GPS) metadata.

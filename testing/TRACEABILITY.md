@@ -27,10 +27,11 @@ output, not yet saved as reports):
 
 | Layer | Result | Report |
 | --- | --- | --- |
-| unit-backend | 77 tests (+ 9 subtests) passed, **coverage 92.05 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
+| unit-backend | 83 tests (+ 13 subtests) passed, **coverage 92.16 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
 | unit-dashboard | 15/15 passed, line coverage 58.29 % | `reports/unit-dashboard/` (JUnit XML, coverage HTML) |
 | unit-mobile | 34 passed, 1 skipped (`live_api_test.dart` needs a server) | `reports/unit-mobile/` (JSON, lcov) |
 | unit-ml | 23/23 passed (incl. REL-10, inference offline) | `reports/unit-ml/` (JUnit XML) |
+| reliability | REL-7: 9/9 checks after `docker compose down` + `up` | `reports/reliability/` (JSON result, stack log) |
 | perf | 20 users, 1,790 requests, 0 failed, read p95 ≤ 130 ms, 104/104 uploads diagnosed | `reports/perf/` (Locust HTML, CSV, `summary.json`) |
 | sast | Bandit 0 issues, Ruff 0 errors | `reports/sast/` (HTML, JSON, text) |
 | api | 240/240 assertions over ~160 requests (Newman): rights matrix, CRUD, rules, workflow, search, contract | `reports/api/` (HTML, JUnit XML) |
@@ -272,9 +273,9 @@ rows below.
 | REL-2 | The worker retries later while the model is down, then succeeds | `BackgroundPredictionTests::test_worker_retries_later_while_the_model_is_unavailable` | Django test runner | ✅ 77/77 (2026-11-11) |
 | REL-3 | Running the worker twice does not diagnose twice (idempotent) | `BackgroundPredictionTests::test_worker_skips_submissions_that_are_already_diagnosed` | Django test runner | ✅ 77/77 (2026-11-11) |
 | REL-4 | Invalid model output is recorded, not raised | `BackgroundPredictionTests::test_invalid_model_output_is_recorded_not_raised` | Django test runner | ✅ 77/77 (2026-11-11) |
-| REL-5 | A refused upload (too large or not an image) leaves no row and no file behind | — | pytest scenario | ❌ To build |
-| REL-6 | A database error during a review rolls back the whole transaction (no half-reviewed case) | — | pytest scenario | ❌ To build |
-| REL-7 | Data survives a restart of the containers (backend, db) | — | Docker scenario script | ❌ To build |
+| REL-5 | A refused or failed upload leaves no row, no file and no queued task: not an image, > 5 MB, half a location, unknown crop, a database error during the insert, a failure to queue the diagnosis | `RefusedUploadTests::test_rel5_refused_uploads_leave_nothing_behind`, `…::test_rel5_database_failure_while_saving_leaves_no_orphan_photo`, `…::test_rel5_failure_to_queue_the_diagnosis_keeps_nothing` | Django test runner (TransactionTestCase) | ✅ 96/96 (2026-11-11). **Found 2 defects, fixed:** orphan photo on insert failure; row kept without its task |
+| REL-6 | A database error during a review, a diagnosis or a delete rolls back the whole change, and the retry works | `RollbackOnErrorTests::test_rel6_review_is_all_or_nothing`, `…::test_rel6_diagnosis_is_all_or_nothing`, `…::test_rel6_failed_delete_keeps_the_row_and_the_photo` | Django test runner | ✅ 96/96 (2026-11-11); each test confirmed to fail when the protection is removed |
+| REL-7 | Data survives `docker compose down` + `up` (every container recreated): accounts, a reviewed case with chat, photo bytes, and a diagnosis still queued at the restart | `testing/reliability/restart_check.py` via `testing/run.sh reliability` | Docker + script | ✅ 9/9 checks (2026-11-11, `reports/reliability/`) |
 | REL-8 | Clients recover from an expired token without losing the request | `dashboard/auth.interceptor.spec.ts`, `mobile/api_client_test.dart` ("refreshes an expired access token once and replays…") | Vitest, flutter test | ✅ mobile 34/34, dashboard 12/12 (2026-11-11, saved reports) |
 | REL-9 | The mobile app shows a clear message when the server is unreachable | `mobile/api_client_test.dart` ("reports an unreachable server as a network error") | flutter test | ✅ 34/34 (2026-11-11) |
 | REL-10 | The prediction worker starts and diagnoses without internet access (no ImageNet download when loading the trained model) | `ml/test_train_and_infer.py::test_rel10_loading_a_checkpoint_needs_no_network` (blocks weight downloads and sockets, checks identical scores); manual check: inference in the Docker image with `--network none` | pytest, Docker | ✅ 23/23 (2026-11-11). Found by the load test; fixed in `ml/src/models.py` (`pretrained=False` for inference) |
@@ -326,7 +327,7 @@ rows below.
 | 6.2 Performance | Locust, 20 users on the Docker stack: 0 failures, read p95 ≤ 130 ms ✅ | — |
 | 6.3 Compatibility | Two clients on one API ✅, E2E on Chromium + Firefox ✅ | WebKit run (system libraries) |
 | 6.4 Usability | Mobile form errors ✅, E2E journeys ✅, axe 0 serious ✅ (after fixes) | User acceptance sheet |
-| 6.5 Reliability | REL-1 to 4, REL-9, REL-10 ✅ | REL-5 to 7 |
+| 6.5 Reliability | REL-1 to REL-10 ✅ (REL-5 found and fixed 2 defects) | — |
 | 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | `check --deploy` (DAST with ZAP skipped by decision) |
 | 6.7 Maintainability | Coverage 92.05 % ✅, Ruff 0 ✅ | Complexity measure (radon or Sonar) |
 | 6.8 Portability | Docker stack works ✅ (manual) | Fresh-clone script |
