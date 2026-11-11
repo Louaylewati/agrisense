@@ -1,0 +1,212 @@
+# AgriSense testing project: what has been done and what comes next
+
+This folder holds the test work for the **"Testing" course project**. The application being tested
+is AgriSense itself. The course has two documents:
+
+- **The specification:** `Cahier des Charges Projet ISO25010.pdf`, at the repo root.
+- **How the defence works:** 15 minutes per team.
+
+| File | Contents |
+| --- | --- |
+| [`TRACEABILITY.md`](TRACEABILITY.md) | The traceability matrix: each requirement ↔ its implementation ↔ test(s) ↔ tool ↔ result |
+| `README.md` (this file) | What was done, why, the current state of each test layer, and the plan |
+
+---
+
+## 1. What the course asks for
+
+### The specification
+
+**The application (section 4):**
+
+- ≥ 3 roles with different rights.
+- ≥ 4 linked entities (1-N and N-N) with **full CRUD**.
+- A status workflow.
+- A dashboard with filters.
+- Search on an entity with a lot of data.
+- An audit log.
+- ≥ 5 testable business rules.
+
+**Quality (section 6).** For each of the **8 ISO/IEC 25010 characteristics**, one concrete
+requirement and at least one test or tool that checks it:
+
+- functional suitability
+- performance
+- compatibility
+- usability
+- reliability
+- security
+- maintainability
+- portability
+
+**Test layers (section 7):**
+
+- unit
+- integration
+- API
+- E2E
+- performance
+- reliability
+- SAST
+- SCA
+- DAST
+- quality
+- compatibility
+- portability
+
+Each layer must be runnable and produce a report.
+
+**Deliverables (section 8):**
+
+- the source code in Git;
+- a design report;
+- the traceability matrix;
+- the runnable test suites with their reports;
+- the ISO 25010 conformity report, with proof for each characteristic;
+- an install guide;
+- the defence, with **at least two test layers run live**.
+
+**Golden rule.** No test result may be claimed without proof of a real run. A tool that cannot run
+on our machines is documented as such (procedure given, result not available), never simulated.
+
+### The defence
+
+- A live demonstration of the application under real conditions.
+- **Running** the test layers live; slides and screenshots are not enough.
+- Explaining the test approach, the tools and the results.
+- Answering questions about technical choices, the test architecture and the features.
+
+---
+
+## 2. What has been done so far
+
+### 2.1 Groundwork (before the testing branch)
+
+These changes come from the earlier work on the project and matter for testing:
+
+- **Chat feature** (`feature/chat`, merged in PR #5):
+  - The `Message` model and the `/api/submissions/<id>/messages/` endpoint.
+  - 6 backend tests.
+  - The dashboard chat panel and its spec.
+- **Mobile app connected to Django** (`feature/flutter-integration`, merged in PR #6):
+  - Bearer-token endpoints with 8 backend tests.
+  - The Flutter app rewritten as a real API client, with 34 offline tests and one live
+    end-to-end test (`live_api_test.dart`).
+  - Details: [`docs/FLUTTER_INTEGRATION.md`](../docs/FLUTTER_INTEGRATION.md).
+- **Repository clean-up:**
+  - Generated files, the ML dataset (~254 MB) and LaTeX build files are no longer tracked.
+  - The root README was updated.
+  - A clean repository is part of the portability and maintainability story.
+
+Real results observed on **2026-11-10** during that work (console output; reports to be saved):
+
+| Suite | Result |
+| --- | --- |
+| Backend, Django test runner | 65 tests, OK |
+| Flutter, `flutter test` | 34 tests, passed |
+| Flutter web build | Succeeded |
+| `live_api_test.dart` against a scratch Django server | Passed |
+| Docker stack (`docker compose up --build`) | Built and served the app |
+
+### 2.2 Testing branch
+
+1. **Started from an up-to-date `main`.** Both pull requests are merged. The `testing` branch was
+   created from `main` (8438285).
+2. **Read the specification** and compared it with the code, requirement by requirement.
+3. **Took stock of the existing tests** (section 3 below).
+4. **Wrote the traceability matrix** ([`TRACEABILITY.md`](TRACEABILITY.md)):
+   - **Functional requirements EF-01 … EF-12:** the 7 from section 4 of the specification, plus
+     chat, export, ML, mobile and i18n. Each one is split into detailed sub-requirements with
+     the file that implements it and the exact test names.
+   - **Business rules RG-01 … RG-06:** each rule with its code location and its `test_rule_N_…`
+     test.
+   - **ISO-6.1 … ISO-6.8:** for each characteristic, the measurable requirement, the layer, the
+     tool and the status.
+   - **A status for every row:**
+     - ✅ ran for real, with a date;
+     - ⏳ the test exists and needs a saved report;
+     - ❌ to build;
+     - ⚠️ the application itself has a gap.
+5. **Found the gaps** described in section 4.
+
+No test was run on the `testing` branch yet. The results in the matrix all come from the
+2026-11-10 runs listed above, and their dates are given.
+
+---
+
+## 3. Current state of each test layer
+
+| Layer (section 7) | Exists today | Tool | Gap |
+| --- | --- | --- | --- |
+| Unit / integration: backend | 65 tests in `apps/backend/accounts/tests.py` and `core/tests.py`. They cover workflow, rules RG-01 to RG-06, stats, map, audit, chat, tokens and user management | Django test runner (pytest and pytest-django are installed) | Save a JUnit/HTML report |
+| Unit: dashboard | 12 specs (routing and role guards, the auth interceptor, the API service) | Vitest | Save a report |
+| Unit / widget: mobile | 34 tests on a fake backend | flutter test | Save a report |
+| Unit: ML | 21 tests (data, model, training, inference) | pytest | Save a report |
+| API (contract) | Nothing | **Postman + Newman** | Build the collection: every endpoint, the HTTP codes, response structure, rights per role, both auth methods |
+| Functional / E2E | Nothing | **Playwright** | Farmer and agronomist journeys in the real dashboard |
+| Performance | Locust is installed in the venv; no script | **Locust** | `locustfile.py` with 20 users, target p95 < 500 ms |
+| Reliability | 4 scenarios already tested (model down, retries, idempotent worker, invalid model output) | pytest | Failed upload leaves nothing behind, transaction rollback, restart without data loss |
+| SAST | Bandit and Ruff in CI | Bandit, Ruff | Save the reports; possibly ESLint security rules on the dashboard |
+| SCA | pip-audit and npm audit in CI | pip-audit, npm audit | Save the reports |
+| DAST | Nothing | **OWASP ZAP** (Docker) | Baseline scan of the Docker stack |
+| Quality / maintainability | 80 % coverage threshold in CI | coverage.py, SonarQube (optional) | Coverage report; complexity measure |
+| Compatibility | Two clients (web with cookies, mobile with Bearer tokens) on one API | Playwright projects | Same E2E suite on Chromium, Firefox and WebKit |
+| Portability | Docker Compose works | Docker + a script | A "fresh clone → working app" smoke script |
+
+---
+
+## 4. Problems found, to settle before writing tests
+
+1. **Full CRUD (section 4, EF-02.4) — done on 2026-11-11.** The API now has
+   `GET/PUT/PATCH/DELETE` on `/api/crops/<id>/`, `/api/regions/<id>/` and `/api/diseases/<id>/`
+   (admins change, everyone reads), and `PATCH/DELETE` on `/api/submissions/<id>/` (the owner
+   while it is `submitted`; admins can delete). Two new business rules come with it: RG-07
+   (in-use reference data → 409) and RG-08 (edit window). 12 new tests; the suite is 77/77.
+   Still missing: dashboard screens for it (EF-02.6).
+2. **The reliability requirement is out of date.** "No submission lost offline" (in the
+   project overview and `report_agrisense/Chapitre6.tex`) no longer applies since offline mode
+   was removed. It is replaced by scenarios REL-1 … REL-9 in the matrix. The report must be
+   updated to match.
+3. **Rate limits and load testing.** The API allows 120 requests/min per user. A 20-user Locust
+   test with one account would measure the throttle, not performance. The load test needs
+   several accounts, or limits raised through an environment variable, and the report must say
+   which.
+4. **Mobile actor in the audit log (EF-06.3).** The code records it, but no test proves it.
+5. **No Android SDK in WSL.** An APK cannot be built here until the Android licences are accepted
+   by the user. Until then, the portability row for Android is documented as "procedure given,
+   result not available".
+
+---
+
+## 5. Plan (next steps, in order)
+
+| # | Step | Result |
+| --- | --- | --- |
+| 1 | Decide on the CRUD gap; implement it with its tests if we add endpoints | EF-02.4 closed |
+| 2 | Set up `testing/` with one folder per layer (`api/`, `e2e/`, `perf/`, `security/`, `reliability/`, `portability/`) and a `testing/reports/` output folder | Clear structure for the defence |
+| 3 | One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
+| 4 | Playwright E2E: farmer and agronomist journeys, rights per role, on 3 browsers, plus axe | 6.1, 6.3, 6.4 |
+| 5 | Postman collection + Newman | 6.1, 6.3, RG-01 … RG-06 over HTTP |
+| 6 | Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
+| 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |
+| 8 | Security: saved Bandit, pip-audit and npm audit reports, ZAP baseline, `check --deploy` | 6.6 |
+| 9 | Coverage report + complexity (Sonar or radon) | 6.7 |
+| 10 | Portability smoke script (fresh clone → `docker compose up` → health check) | 6.8 |
+| 11 | Fill in the matrix with real results and links to `testing/reports/`; write the ISO 25010 conformity report; update `Chapitre6.tex` | Deliverables |
+| 12 | Rehearse the 15-minute demo: the app live, then E2E on 3 browsers + Locust (+ Newman) run live, then the matrix | Defence |
+
+---
+
+## 6. Planned demo outline (15 min)
+
+1. **(3 min)** Live app:
+   - A farmer uploads a leaf photo (dashboard or Flutter app) and the worker diagnoses it.
+   - An agronomist reviews the case and replies in the chat.
+   - An admin shows the audit log.
+2. **(2 min)** Test architecture: the layers ↔ ISO 25010 table, and the matrix.
+3. **(7 min)** Live runs:
+   - unit tests with coverage;
+   - Playwright on 3 browsers (with the HTML report);
+   - Locust with 20 users (p95 against the 500 ms target);
+   - Newman if time allows.
+4. **(3 min)** Results and questions: the conformity report, and what could not run and why.

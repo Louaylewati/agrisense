@@ -166,6 +166,23 @@ class SubmissionSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class SubmissionUpdateSerializer(serializers.ModelSerializer):
+    """The fields a farmer may change while the submission waits for the model."""
+
+    class Meta:
+        model = Submission
+        fields = ("crop", "region", "description", "latitude", "longitude")
+
+    def validate(self, attrs):
+        latitude = attrs.get("latitude", getattr(self.instance, "latitude", None))
+        longitude = attrs.get("longitude", getattr(self.instance, "longitude", None))
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError(
+                {"latitude": "Provide both latitude and longitude, or neither."}
+            )
+        return attrs
+
+
 class PredictionResultSerializer(serializers.Serializer):
     predicted_class = serializers.CharField(max_length=100)
     confidence = serializers.FloatField(min_value=0, max_value=1)
@@ -186,7 +203,14 @@ class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message
         fields = ("id", "submission", "sender", "sender_name", "sender_role", "body", "created_at")
-        read_only_fields = ("id", "submission", "sender", "sender_name", "sender_role", "created_at")
+        read_only_fields = (
+            "id",
+            "submission",
+            "sender",
+            "sender_name",
+            "sender_role",
+            "created_at",
+        )
 
     def get_sender_name(self, message):
         return message.sender.get_full_name() or message.sender.username

@@ -1,5 +1,6 @@
 from datetime import timedelta
 from io import BytesIO, StringIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -509,9 +510,7 @@ class TrainingSetAndAuditTests(WorkflowTestCase):
     def test_changes_are_audited_and_only_admins_can_read_the_log(self):
         pk = self.diagnosed_submission()["id"]
         self.assertTrue(
-            LogEntry.objects.filter(
-                content_type__model="submission", object_pk=str(pk)
-            ).exists()
+            LogEntry.objects.filter(content_type__model="submission", object_pk=str(pk)).exists()
         )
 
         self.client.force_authenticate(self.agronomist)
@@ -619,3 +618,189 @@ class MessageTests(WorkflowTestCase):
         self.assertEqual(self.post_message(self.agronomist, pk, "After closing").status_code, 400)
         self.client.force_authenticate(self.farmer)
         self.assertEqual(len(self.client.get(self.messages_url(pk)).data), 1)
+
+
+class ReferenceDataCrudTests(WorkflowTestCase):
+    """Full CRUD on the reference entities (Crop, Region, Disease) through the API."""
+
+    def test_admin_can_create_read_update_and_delete_a_crop(self):
+        self.client.force_authenticate(self.admin)
+        created = self.client.post("/api/crops/", {"name": "Olive", "category": "Tree"})
+        self.assertEqual(created.status_code, 201)
+        url = f"/api/crops/{created.data['id']}/"
+
+        self.assertEqual(self.client.get(url).data["name"], "Olive")
+        updated = self.client.patch(url, {"category": "Fruit tree"}, format="json")
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.data["category"], "Fruit tree")
+        replaced = self.client.put(url, {"name": "Olive tree", "category": "Tree"}, format="json")
+        self.assertEqual(replaced.data["name"], "Olive tree")
+
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_admin_can_update_and_delete_regions(self):
+        self.client.force_authenticate(self.admin)
+        region = Region.objects.create(name="Sfax", country="Tunisia")
+        url = f"/api/regions/{region.pk}/"
+        response = self.client.patch(url, {"name": "Sfax Sud"}, format="json")
+        self.assertEqual(response.data["name"], "Sfax Sud")
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertFalse(Region.objects.filter(pk=region.pk).exists())
+
+    def test_admin_can_relink_a_disease_to_its_crops(self):
+        """The many-to-many link Disease ↔ Crop is editable through the API."""
+        self.client.force_authenticate(self.admin)
+        olive = Crop.objects.create(name="Olive")
+        url = f"/api/diseases/{self.rust.pk}/"
+        response = self.client.patch(url, {"crops": [self.bean.pk, olive.pk]}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(sorted(response.data["crops"]), sorted([self.bean.pk, olive.pk]))
+        self.assertEqual(set(olive.diseases.all()), {self.rust})
+
+    def test_only_admins_can_change_or_delete_reference_data(self):
+        url = f"/api/crops/{self.bean.pk}/"
+        for user in (self.farmer, self.agronomist):
+            self.client.force_authenticate(user)
+            self.assertEqual(self.client.get(url).status_code, 200)
+            self.assertEqual(self.client.patch(url, {"name": "X"}, format="json").status_code, 403)
+            self.assertEqual(self.client.delete(url).status_code, 403)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertTrue(Crop.objects.filter(pk=self.bean.pk, name="Bean").exists())
+
+    def test_rule_7_reference_data_in_use_cannot_be_deleted(self):
+        pk = self.diagnosed_submission()["id"]
+        self.client.force_authenticate(self.agronomist)
+        self.client.post(
+            f"/api/submissions/{pk}/review/", {"corrected_class": self.powdery.pk}, format="json"
+        )
+
+        self.client.force_authenticate(self.admin)
+        for url in (
+            f"/api/crops/{self.bean.pk}/",
+            f"/api/regions/{self.region.pk}/",
+            f"/api/diseases/{self.powdery.pk}/",
+        ):
+            response = self.client.delete(url)
+            self.assertEqual(response.status_code, 409, url)
+            self.assertEqual(response.data["detail"].code, "in_use")
+        self.assertTrue(Crop.objects.filter(pk=self.bean.pk).exists())
+        self.assertTrue(Disease.objects.filter(pk=self.powdery.pk).exists())
+
+
+@override_settings(TASKS=DATABASE_TASKS)
+class SubmissionCrudTests(WorkflowTestCase):
+    """Submissions stay "submitted" here: the worker never runs, as before it picks them up."""
+
+    def pending_submission(self):
+        response = self.submit()
+        self.assertEqual(response.data["status"], Submission.Status.SUBMITTED)
+        return response.data
+
+    def test_rule_8_farmer_can_edit_their_submission_while_it_waits(self):
+        olive = Crop.objects.create(name="Olive")
+        pk = self.pending_submission()["id"]
+        self.client.force_authenticate(self.farmer)
+
+        response = self.client.patch(
+            f"/api/submissions/{pk}/",
+            {"crop": olive.pk, "description": "Spots on the lower leaves."},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["crop_name"], "Olive")
+        self.assertEqual(response.data["description"], "Spots on the lower leaves.")
+        self.assertEqual(response.data["status"], Submission.Status.SUBMITTED)
+        self.assertTrue(response.data["image"].endswith(f"/api/submissions/{pk}/image/"))
+
+    def test_edits_cannot_touch_status_owner_or_half_a_location(self):
+        pk = self.pending_submission()["id"]
+        self.client.force_authenticate(self.farmer)
+        url = f"/api/submissions/{pk}/"
+
+        ignored = self.client.patch(
+            url, {"status": "closed", "farmer": self.other_farmer.pk}, format="json"
+        )
+        self.assertEqual(ignored.data["status"], Submission.Status.SUBMITTED)
+        self.assertEqual(ignored.data["farmer"], self.farmer.pk)
+
+        half = self.client.patch(url, {"latitude": None}, format="json")
+        self.assertEqual(half.status_code, 400)
+        cleared = self.client.patch(url, {"latitude": None, "longitude": None}, format="json")
+        self.assertEqual(cleared.status_code, 200)
+        self.assertIsNone(cleared.data["latitude"])
+
+    def test_rule_8_farmer_can_delete_their_submission_and_its_photo(self):
+        pk = self.pending_submission()["id"]
+        image_path = Submission.objects.get(pk=pk).image.path
+        self.client.force_authenticate(self.farmer)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.delete(f"/api/submissions/{pk}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Submission.objects.filter(pk=pk).exists())
+        self.assertFalse(Path(image_path).exists())
+        # The queued diagnosis finds nothing to do and does not fail.
+        predict_submission.call(pk)
+
+    def test_rule_8_diagnosed_submissions_can_no_longer_be_changed(self):
+        pk = self.pending_submission()["id"]
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            predict_submission.call(pk)
+
+        self.client.force_authenticate(self.farmer)
+        url = f"/api/submissions/{pk}/"
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 400
+        )
+        self.assertEqual(self.client.delete(url).status_code, 400)
+        self.assertTrue(Submission.objects.filter(pk=pk).exists())
+
+    def test_only_the_owner_can_change_a_submission(self):
+        pk = self.pending_submission()["id"]
+        url = f"/api/submissions/{pk}/"
+
+        self.client.force_authenticate(self.other_farmer)  # rule 1: it does not exist for them
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 404
+        )
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.force_authenticate(self.agronomist)
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 403
+        )
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 403
+        )
+        self.assertEqual(Submission.objects.get(pk=pk).description, "Leaves have brown spots.")
+
+    def test_admin_can_delete_any_submission(self):
+        pk = self.pending_submission()["id"]
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            predict_submission.call(pk)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.delete(f"/api/submissions/{pk}/").status_code, 204)
+        self.assertFalse(Diagnosis.objects.filter(submission_id=pk).exists())
+
+    def test_edits_and_deletes_are_audited_with_the_mobile_actor(self):
+        """EF-06.3: a farmer signed in with a Bearer token (the mobile app) is the audit actor."""
+        pk = self.pending_submission()["id"]
+        self.client.force_authenticate(None)
+        tokens = self.client.post(
+            "/api/auth/token/",
+            {"identifier": "farmer", "password": "FarmPassword!2026"},
+            format="json",
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens.data['access']}")
+        self.client.patch(f"/api/submissions/{pk}/", {"description": "Edited"}, format="json")
+        self.client.delete(f"/api/submissions/{pk}/")
+
+        entries = LogEntry.objects.filter(object_pk=str(pk)).order_by("timestamp")
+        self.assertEqual(
+            [entry.action for entry in entries],
+            [LogEntry.Action.CREATE, LogEntry.Action.UPDATE, LogEntry.Action.DELETE],
+        )
+        self.assertTrue(all(entry.actor == self.farmer for entry in entries[1:]))

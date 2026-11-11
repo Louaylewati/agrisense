@@ -2,10 +2,13 @@ from django.urls import path
 
 from .views import (
     AuditLogView,
+    CropDetailView,
     CropListView,
+    DiseaseDetailView,
     DiseaseListView,
     MapView,
     ModelPerformanceView,
+    RegionDetailView,
     RegionListView,
     StatsView,
     SubmissionCloseView,
@@ -20,8 +23,11 @@ from .views import (
 
 urlpatterns = [
     path("crops/", CropListView.as_view(), name="crop-list"),
+    path("crops/<int:pk>/", CropDetailView.as_view(), name="crop-detail"),
     path("regions/", RegionListView.as_view(), name="region-list"),
+    path("regions/<int:pk>/", RegionDetailView.as_view(), name="region-detail"),
     path("diseases/", DiseaseListView.as_view(), name="disease-list"),
+    path("diseases/<int:pk>/", DiseaseDetailView.as_view(), name="disease-detail"),
     path("submissions/", SubmissionListCreateView.as_view(), name="submission-list"),
     path("submissions/<int:pk>/", SubmissionDetailView.as_view(), name="submission-detail"),
     path("submissions/<int:pk>/image/", SubmissionImageView.as_view(), name="submission-image"),

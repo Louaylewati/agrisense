@@ -4,7 +4,7 @@ from datetime import timedelta
 from auditlog.models import LogEntry
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Avg, Count, F
+from django.db.models import Avg, Count, F, ProtectedError
 from django.db.models.functions import Coalesce, TruncDate
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -27,6 +27,7 @@ from .serializers import (
     RegionSerializer,
     ReviewSerializer,
     SubmissionSerializer,
+    SubmissionUpdateSerializer,
     submission_image_url,
 )
 from .tasks import apply_prediction, predict_submission, record_prediction_error
@@ -76,7 +77,37 @@ class ReferenceListView(generics.ListCreateAPIView):
         return (IsAuthenticated(),)
 
 
+class ReferenceDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """One reference item: everyone signed in reads it, only admins change or delete it.
+
+    Business rule 7: an item still used by a submission, diagnosis or correction cannot be
+    deleted (the database protects it); the API answers 409 instead of failing.
+    """
+
+    def get_permissions(self):
+        if self.request.method in ("GET", "HEAD", "OPTIONS"):
+            return (IsAuthenticated(),)
+        return (IsAdmin(),)
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError as error:
+            raise ReferenceInUse() from error
+
+
+class ReferenceInUse(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "This item is still used by submissions and cannot be deleted."
+    default_code = "in_use"
+
+
 class CropListView(ReferenceListView):
+    queryset = Crop.objects.all()
+    serializer_class = CropSerializer
+
+
+class CropDetailView(ReferenceDetailView):
     queryset = Crop.objects.all()
     serializer_class = CropSerializer
 
@@ -86,7 +117,17 @@ class RegionListView(ReferenceListView):
     serializer_class = RegionSerializer
 
 
+class RegionDetailView(ReferenceDetailView):
+    queryset = Region.objects.all()
+    serializer_class = RegionSerializer
+
+
 class DiseaseListView(ReferenceListView):
+    queryset = Disease.objects.prefetch_related("crops")
+    serializer_class = DiseaseSerializer
+
+
+class DiseaseDetailView(ReferenceDetailView):
     queryset = Disease.objects.prefetch_related("crops")
     serializer_class = DiseaseSerializer
 
@@ -118,11 +159,55 @@ class SubmissionListCreateView(generics.ListCreateAPIView):
         return Response(self.get_serializer(submission).data, status=status.HTTP_201_CREATED)
 
 
-class SubmissionDetailView(generics.RetrieveAPIView):
+class SubmissionDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Read, edit or delete one submission.
+
+    Business rule 8: a farmer can edit or delete their own submission only while it is still
+    waiting for the model (status "submitted"); once diagnosed it is part of the record. An admin
+    can delete any submission. The photo itself cannot be replaced: delete and submit again.
+    """
+
     serializer_class = SubmissionSerializer
 
     def get_queryset(self):
         return visible_submissions(self.request.user)
+
+    def check_change_allowed(self, submission):
+        user = self.request.user
+        if self.request.method == "DELETE" and user.role == "admin":
+            return
+        if user.role != "farmer" or submission.farmer_id != user.pk:
+            self.permission_denied(self.request, "Only the farmer who sent it can change it.")
+        if submission.status != Submission.Status.SUBMITTED:
+            raise serializers.ValidationError(
+                {"detail": "Only submissions still waiting for the model can be changed."}
+            )
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop("partial", False)
+        with transaction.atomic():
+            # Lock the row so the worker cannot diagnose it half-way through the edit.
+            submission = get_object_or_404(
+                self.get_queryset().select_for_update(of=("self",)), pk=kwargs["pk"]
+            )
+            self.check_change_allowed(submission)
+            serializer = SubmissionUpdateSerializer(submission, data=request.data, partial=partial)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+        submission = self.get_queryset().get(pk=submission.pk)
+        return Response(self.get_serializer(submission).data)
+
+    def destroy(self, request, *args, **kwargs):
+        with transaction.atomic():
+            submission = get_object_or_404(
+                self.get_queryset().select_for_update(of=("self",)), pk=kwargs["pk"]
+            )
+            self.check_change_allowed(submission)
+            image = submission.image
+            submission.delete()
+            # Remove the photo only once the row is gone for good.
+            transaction.on_commit(lambda: image.delete(save=False))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class SubmissionImageView(APIView):
@@ -182,7 +267,9 @@ class SubmissionReviewView(APIView):
             # Business rule 3: a diagnosis has at most one correction.
             if diagnosis is None or Correction.objects.filter(diagnosis=diagnosis).exists():
                 raise serializers.ValidationError(
-                    {"detail": "Only diagnosed submissions that are not yet reviewed can be reviewed."}
+                    {
+                        "detail": "Only diagnosed submissions that are not yet reviewed can be reviewed."
+                    }
                 )
             advance(submission, Submission.Status.REVIEWED)
             Correction.objects.create(
@@ -244,7 +331,9 @@ class SubmissionMessagesView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         submission = self.get_submission()
         if submission.status == Submission.Status.CLOSED:
-            raise serializers.ValidationError({"detail": "This case is closed, so its chat is read-only."})
+            raise serializers.ValidationError(
+                {"detail": "This case is closed, so its chat is read-only."}
+            )
         serializer.save(submission=submission, sender=self.request.user)
 
 
@@ -259,9 +348,7 @@ class StatsView(APIView):
             raise serializers.ValidationError(filterset.errors)
         submissions = filterset.qs
 
-        by_status = dict(
-            submissions.order_by().values_list("status").annotate(count=Count("id"))
-        )
+        by_status = dict(submissions.order_by().values_list("status").annotate(count=Count("id")))
         by_crop = list(
             submissions.order_by()
             .values(name=F("crop__name"))
@@ -321,9 +408,9 @@ class StatsView(APIView):
                 "model_agreement": (
                     round(confirmed_count / reviewed_count, 4) if reviewed_count else None
                 ),
-                "average_confidence": submissions.aggregate(
-                    value=Avg("diagnosis__confidence")
-                )["value"],
+                "average_confidence": submissions.aggregate(value=Avg("diagnosis__confidence"))[
+                    "value"
+                ],
             }
         )
 
@@ -446,8 +533,7 @@ class ModelPerformanceView(APIView):
                 count, confirmed = totals.get(key, (0, 0))
                 totals[key] = (count + 1, confirmed + (row[0].lower() == row[1].lower()))
             return [
-                (key, *totals.get(key, (0, 0)))
-                for key in (keys if keys is not None else totals)
+                (key, *totals.get(key, (0, 0))) for key in (keys if keys is not None else totals)
             ]
 
         def band_of(row):
@@ -457,7 +543,9 @@ class ModelPerformanceView(APIView):
             day = timezone.localtime(row[4]).date()
             return (day - timedelta(days=day.weekday())).isoformat()
 
-        confirmed = sum(predicted.lower() == verified.lower() for predicted, verified, *_ in reviewed)
+        confirmed = sum(
+            predicted.lower() == verified.lower() for predicted, verified, *_ in reviewed
+        )
         return Response(
             {
                 "reviewed": len(reviewed),

@@ -63,6 +63,8 @@ Business rules:
 4. Status only advances in order (submitted, diagnosed, reviewed, closed); skipping or going back is rejected.
 5. Uploads are images only and at most 5 MB.
 6. Five failed logins lock the account for one hour.
+7. Reference data (crop, region, disease) still used by a submission, diagnosis or correction cannot be deleted.
+8. A farmer can edit or delete their own submission only while it is still waiting for the model (status submitted).
 
 Open question: the brief asks for at least one many-to-many relation. Every link above is one-to-many, so adding a Disease entity linked many-to-many to Crop would cover it.
 
