@@ -1,4 +1,4 @@
-Run of 'e2e' on 2026-11-11 09:19:31 +0100 at commit ba25cd5
+Run of 'e2e' on 2026-11-11 11:30:15 +0100 at commit 2b25426
 Browsers: chromium,firefox
 npm notice run agrisense@1.0.0 npx
 npm notice run 'playwright' test
@@ -9,1022 +9,1105 @@ npm notice run 'playwright' test
 [WebServer] 
 [WebServer] Seeded 8 pending submissions.
 [WebServer] Seed complete: 35 submissions.
-[WebServer] [11/Nov/2026 08:19:39] "GET /admin/login/ HTTP/1.1" 200 4294
+[WebServer] [11/Nov/2026 10:30:23] "GET /admin/login/ HTTP/1.1" 200 4294
 [WebServer] npm notice run agrisense@1.0.0 npx
 [WebServer] npm notice run 'ng' serve --port 4300 --proxy-config ../../testing/e2e/proxy.e2e.json
 
-Running 50 tests using 1 worker
+Running 56 tests using 1 worker
 
-[WebServer] [11/Nov/2026 08:19:49] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:31] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:19:49] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:31] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:19:49] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:19:49] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓   1 [chromium] › tests/accessibility.spec.ts:32:3 › /login (signed out) has no serious accessibility violations (3.4s)
-[WebServer] [11/Nov/2026 08:19:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:31] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:31] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓   1 [chromium] › tests/accessibility.spec.ts:32:3 › /login (signed out) has no serious accessibility violations (2.0s)
+[WebServer] [11/Nov/2026 10:30:33] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:19:51] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:33] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:19:51] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:19:51] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:19:51] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:19:52] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:19:52] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:19:52] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:19:52] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:19:52] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:19:52] "GET /api/crops/ HTTP/1.1" 200 229
-  ✓   2 [chromium] › tests/accessibility.spec.ts:32:3 › /request (farmer) has no serious accessibility violations (2.9s)
-[WebServer] [11/Nov/2026 08:19:54] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:33] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:33] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:34] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:34] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:34] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:34] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:34] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:34] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:34] "GET /api/crops/ HTTP/1.1" 200 229
+  ✓   2 [chromium] › tests/accessibility.spec.ts:32:3 › /request (farmer) has no serious accessibility violations (4.7s)
+[WebServer] [11/Nov/2026 10:30:37] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:19:54] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:37] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:19:54] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:19:54] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:19:54] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/?page=1 HTTP/1.1" 200 4502
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:19:55] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-  ✓   3 [chromium] › tests/accessibility.spec.ts:32:3 › /history (farmer) has no serious accessibility violations (2.5s)
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:37] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:37] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:38] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/?page=1 HTTP/1.1" 200 4502
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:38] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+  ✓   3 [chromium] › tests/accessibility.spec.ts:32:3 › /history (farmer) has no serious accessibility violations (2.8s)
+[WebServer] [11/Nov/2026 10:30:40] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:40] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:19:57] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:19:57] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:19:57] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:19:58] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:19:58] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:19:58] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:30:40] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:40] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:40] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:41] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
   ✓   4 [chromium] › tests/accessibility.spec.ts:32:3 › /dashboard (agronomist) has no serious accessibility violations (2.6s)
-[WebServer] [11/Nov/2026 08:19:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:19:59] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:19:59] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:19:59] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:00] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 52
-[WebServer] [11/Nov/2026 08:20:00] "GET /api/crops/ HTTP/1.1" 200 229
-  ✓   5 [chromium] › tests/accessibility.spec.ts:32:3 › /review (agronomist) has no serious accessibility violations (2.4s)
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:43] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:43] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:30:43] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:44] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:30:44] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 52
+[WebServer] [11/Nov/2026 10:30:44] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:30:44] "GET /api/crops/ HTTP/1.1" 200 229
+  ✓   5 [chromium] › tests/accessibility.spec.ts:32:3 › /review (agronomist) has no serious accessibility violations (2.5s)
+[WebServer] [11/Nov/2026 10:30:45] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:45] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:02] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:02] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:02] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:03] "GET /api/auth/me/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:03] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:03] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:03] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:30:45] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:45] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:45] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/auth/me/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:46] "GET /api/diseases/ HTTP/1.1" 200 586
   ✓   6 [chromium] › tests/accessibility.spec.ts:32:3 › /reference-data (admin) has no serious accessibility violations (2.5s)
-[WebServer] [11/Nov/2026 08:20:04] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:48] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:04] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:48] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:04] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:04] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:05] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/?page=1 HTTP/1.1" 200 4502
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/10/ HTTP/1.1" 200 1042
-[WebServer] [11/Nov/2026 08:20:05] "GET /api/submissions/10/messages/ HTTP/1.1" 200 2
-  ✓   7 [chromium] › tests/accessibility.spec.ts:43:1 › a reviewed submission page has no serious accessibility violations (2.7s)
-[WebServer] [11/Nov/2026 08:20:07] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:48] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:48] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:48] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:48] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:48] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/?page=1 HTTP/1.1" 200 4502
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/10/ HTTP/1.1" 200 1042
+[WebServer] [11/Nov/2026 10:30:49] "GET /api/submissions/10/messages/ HTTP/1.1" 200 2
+  ✓   7 [chromium] › tests/accessibility.spec.ts:43:1 › a reviewed submission page has no serious accessibility violations (3.2s)
+[WebServer] [11/Nov/2026 10:30:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:07] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:51] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:07] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:07] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:07] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:51] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:51] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:07] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:51] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:07] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:07] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:51] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:51] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
   ✓   8 [chromium] › tests/accessibility.spec.ts:53:1 › the Arabic interface is right to left and passes the same audit (1.6s)
-[WebServer] [11/Nov/2026 08:20:08] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:53] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:53] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:09] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:09] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/crops/ HTTP/1.1" 200 229
-  ✓   9 [chromium] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › farmer signs in and lands on their own home page (881ms)
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:53] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:53] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:53] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:53] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:53] "GET /api/regions/ HTTP/1.1" 200 46
+  ✓   9 [chromium] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › farmer signs in and lands on their own home page (1.2s)
+[WebServer] [11/Nov/2026 10:30:54] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:54] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:09] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:09] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:10] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:10] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:10] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:10] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-  ✓  10 [chromium] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › agronomist signs in and lands on their own home page (991ms)
-[WebServer] [11/Nov/2026 08:20:10] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:54] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:54] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:54] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:30:54] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:54] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:54] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+  ✓  10 [chromium] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › agronomist signs in and lands on their own home page (1.1s)
+[WebServer] [11/Nov/2026 10:30:55] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:10] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:55] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:10] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:10] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:11] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:11] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:11] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:11] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-  ✓  11 [chromium] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › admin signs in and lands on their own home page (1.0s)
-[WebServer] [11/Nov/2026 08:20:11] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:55] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:55] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:55] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:30:55] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:55] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:55] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+  ✓  11 [chromium] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › admin signs in and lands on their own home page (1.1s)
+[WebServer] [11/Nov/2026 10:30:56] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:11] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:56] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:11] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:12] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:56] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:56] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
 [WebServer] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36", path_info: "/api/auth/login/"}. Created new record in the database.
 [WebServer] Unauthorized: /api/auth/login/
-[WebServer] [11/Nov/2026 08:20:12] "POST /api/auth/login/ HTTP/1.1" 401 48
-  ✓  12 [chromium] › tests/auth-and-roles.spec.ts:15:3 › Sign-in and rights per role › a wrong password is refused with a message and no session (953ms)
-[WebServer] [11/Nov/2026 08:20:12] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:56] "POST /api/auth/login/ HTTP/1.1" 401 48
+  ✓  12 [chromium] › tests/auth-and-roles.spec.ts:15:3 › Sign-in and rights per role › a wrong password is refused with a message and no session (807ms)
+[WebServer] [11/Nov/2026 10:30:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:12] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:57] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:12] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:12] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓  13 [chromium] › tests/auth-and-roles.spec.ts:24:3 › Sign-in and rights per role › signed-out visitors are sent to the sign-in page (566ms)
-[WebServer] [11/Nov/2026 08:20:13] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:57] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:57] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓  13 [chromium] › tests/auth-and-roles.spec.ts:24:3 › Sign-in and rights per role › signed-out visitors are sent to the sign-in page (562ms)
+[WebServer] [11/Nov/2026 10:30:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:13] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:30:57] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:13] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:13] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:13] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:14] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/crops/ HTTP/1.1" 200 229
-  ✓  14 [chromium] › tests/auth-and-roles.spec.ts:29:3 › Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages (2.5s)
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:57] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:30:57] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:30:58] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:58] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:30:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:00] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:00] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:00] "GET /api/crops/ HTTP/1.1" 200 229
+  ✓  14 [chromium] › tests/auth-and-roles.spec.ts:29:3 › Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages (2.8s)
+[WebServer] [11/Nov/2026 10:31:00] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:15] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:00] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:15] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:16] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:16] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-  ✓  15 [chromium] › tests/auth-and-roles.spec.ts:42:3 › Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data (2.0s)
-[WebServer] [11/Nov/2026 08:20:17] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:00] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:00] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:01] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:01] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:01] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:01] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:01] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:01] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:02] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+  ✓  15 [chromium] › tests/auth-and-roles.spec.ts:42:3 › Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data (2.6s)
+[WebServer] [11/Nov/2026 10:31:03] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:18] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:03] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:18] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:18] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:18] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:18] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:18] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:18] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:03] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:03] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:03] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
 [WebServer] Forbidden: /api/audit-log/
-[WebServer] [11/Nov/2026 08:20:18] "GET /api/audit-log/ HTTP/1.1" 403 63
-  ✓  16 [chromium] › tests/auth-and-roles.spec.ts:55:3 › Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist) (1.1s)
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/audit-log/ HTTP/1.1" 403 63
+  ✓  16 [chromium] › tests/auth-and-roles.spec.ts:55:3 › Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist) (1.4s)
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:19] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:19] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:19] "POST /api/auth/logout/ HTTP/1.1" 204 0
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:19] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:04] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:04] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:05] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:05] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:05] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:05] "POST /api/auth/logout/ HTTP/1.1" 204 0
+[WebServer] [11/Nov/2026 10:31:05] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:05] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:20] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:05] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:20] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:20] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓  17 [chromium] › tests/auth-and-roles.spec.ts:62:3 › Sign-in and rights per role › signing out ends the session (1.5s)
-[WebServer] [11/Nov/2026 08:20:20] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:05] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:05] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓  17 [chromium] › tests/auth-and-roles.spec.ts:62:3 › Sign-in and rights per role › signing out ends the session (2.0s)
+[WebServer] [11/Nov/2026 10:31:06] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:20] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:06] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:20] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:20] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:21] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:21] "POST /api/crops/ HTTP/1.1" 201 62
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/crops/ HTTP/1.1" 200 292
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:21] "PUT /api/crops/6/ HTTP/1.1" 200 76
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:21] "GET /api/crops/ HTTP/1.1" 200 306
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:22] "DELETE /api/crops/6/ HTTP/1.1" 204 0
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/auth/me/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:22] "GET /api/regions/ HTTP/1.1" 200 46
-  ✓  18 [chromium] › tests/crud.spec.ts:13:3 › Admin manages reference data › create, read, update and delete a crop (2.4s)
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:06] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:06] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:07] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:07] "POST /api/crops/ HTTP/1.1" 201 62
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:07] "GET /api/crops/ HTTP/1.1" 200 292
+[WebServer] [11/Nov/2026 10:31:08] "PUT /api/crops/6/ HTTP/1.1" 200 76
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/crops/ HTTP/1.1" 200 306
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:08] "DELETE /api/crops/6/ HTTP/1.1" 204 0
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/auth/me/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:08] "GET /api/diseases/ HTTP/1.1" 200 586
+  ✓  18 [chromium] › tests/crud.spec.ts:13:3 › Admin manages reference data › create, read, update and delete a crop (2.3s)
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:23] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:23] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/regions/ HTTP/1.1" 200 46
-[WebServer] [11/Nov/2026 08:20:23] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:24] "POST /api/regions/ HTTP/1.1" 201 66
-[WebServer] [11/Nov/2026 08:20:24] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:24] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:24] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:24] "PUT /api/regions/2/ HTTP/1.1" 200 66
-[WebServer] [11/Nov/2026 08:20:24] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:24] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:24] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:09] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:09] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/regions/ HTTP/1.1" 200 46
+[WebServer] [11/Nov/2026 10:31:09] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:09] "POST /api/regions/ HTTP/1.1" 201 66
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:10] "PUT /api/regions/2/ HTTP/1.1" 200 66
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/diseases/ HTTP/1.1" 200 586
   ✓  19 [chromium] › tests/crud.spec.ts:42:3 › Admin manages reference data › create a region and edit it (1.7s)
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:25] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:25] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:25] "GET /api/diseases/ HTTP/1.1" 200 586
-[WebServer] [11/Nov/2026 08:20:26] "POST /api/diseases/ HTTP/1.1" 201 100
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/diseases/ HTTP/1.1" 200 687
-[WebServer] [11/Nov/2026 08:20:26] "PUT /api/diseases/4/ HTTP/1.1" 200 98
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/diseases/ HTTP/1.1" 200 685
-  ✓  20 [chromium] › tests/crud.spec.ts:57:3 › Admin manages reference data › link a disease to crops (the many-to-many relation) (2.1s)
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:10] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:10] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:11] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/diseases/ HTTP/1.1" 200 586
+[WebServer] [11/Nov/2026 10:31:11] "POST /api/diseases/ HTTP/1.1" 201 100
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:11] "GET /api/diseases/ HTTP/1.1" 200 687
+[WebServer] [11/Nov/2026 10:31:12] "PUT /api/diseases/4/ HTTP/1.1" 200 98
+[WebServer] [11/Nov/2026 10:31:12] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:12] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:12] "GET /api/diseases/ HTTP/1.1" 200 685
+  ✓  20 [chromium] › tests/crud.spec.ts:57:3 › Admin manages reference data › link a disease to crops (the many-to-many relation) (1.9s)
+[WebServer] [11/Nov/2026 10:31:12] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:26] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:12] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:26] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:27] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:12] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:12] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:12] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1193
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/diseases/ HTTP/1.1" 200 685
 [WebServer] Conflict: /api/crops/1/
-[WebServer] [11/Nov/2026 08:20:27] "DELETE /api/crops/1/ HTTP/1.1" 409 74
-[WebServer] [11/Nov/2026 08:20:27] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/auth/me/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/diseases/ HTTP/1.1" 200 685
-  ✓  21 [chromium] › tests/crud.spec.ts:75:3 › Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7) (1.6s)
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:13] "DELETE /api/crops/1/ HTTP/1.1" 409 74
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/auth/me/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:13] "GET /api/diseases/ HTTP/1.1" 200 685
+  ✓  21 [chromium] › tests/crud.spec.ts:75:3 › Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7) (1.5s)
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:28] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:28] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:28] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/?page=1 HTTP/1.1" 200 4502
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/1/ HTTP/1.1" 200 426
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/submissions/1/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:29] "PATCH /api/submissions/1/ HTTP/1.1" 200 452
-[WebServer] [11/Nov/2026 08:20:29] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/submissions/1/ HTTP/1.1" 200 452
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/submissions/1/messages/ HTTP/1.1" 200 2
-  ✓  22 [chromium] › tests/crud.spec.ts:86:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request (1.9s)
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:14] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:14] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/?page=1 HTTP/1.1" 200 4502
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:14] "GET /api/submissions/1/ HTTP/1.1" 200 426
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/submissions/1/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:15] "PATCH /api/submissions/1/ HTTP/1.1" 200 452
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/submissions/1/ HTTP/1.1" 200 452
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/submissions/1/messages/ HTTP/1.1" 200 2
+  ✓  22 [chromium] › tests/crud.spec.ts:86:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request (1.8s)
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:15] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:30] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:30] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:30] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/?page=1 HTTP/1.1" 200 4528
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/2/ HTTP/1.1" 200 428
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/2/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:20:31] "DELETE /api/submissions/2/ HTTP/1.1" 204 0
-[WebServer] [11/Nov/2026 08:20:31] "GET /api/submissions/?page=1 HTTP/1.1" 200 4099
-  ✓  23 [chromium] › tests/crud.spec.ts:105:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming (1.5s)
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:16] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:16] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/?page=1 HTTP/1.1" 200 4528
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/2/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/2/ HTTP/1.1" 200 428
+[WebServer] [11/Nov/2026 10:31:16] "GET /api/submissions/2/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:31:17] "DELETE /api/submissions/2/ HTTP/1.1" 204 0
+[WebServer] [11/Nov/2026 10:31:17] "GET /api/submissions/?page=1 HTTP/1.1" 200 4099
+  ✓  23 [chromium] › tests/crud.spec.ts:105:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming (1.6s)
+[WebServer] [11/Nov/2026 10:31:17] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:17] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:32] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:32] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:32] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:33] "POST /api/submissions/ HTTP/1.1" 201 433
-[WebServer] [11/Nov/2026 08:20:35] "GET /api/submissions/36/ HTTP/1.1" 200 433
-[WebServer] [11/Nov/2026 08:20:37] "GET /api/submissions/36/ HTTP/1.1" 200 843
-[WebServer] [11/Nov/2026 08:20:37] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:17] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:17] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:17] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1221
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/stats/ HTTP/1.1" 200 1221
+  ✓  24 [chromium] › tests/dashboard.spec.ts:37:3 › Dashboard indicators and filters › shows the indicators the API computes (1.3s)
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:37] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:37] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:37] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:38] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1251
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 895
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&search=E2E%20workflow%20chromium%20mwbumymx&page=1 HTTP/1.1" 200 895
-[WebServer] [11/Nov/2026 08:20:38] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/submissions/36/ HTTP/1.1" 200 843
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/submissions/36/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/submissions/36/ HTTP/1.1" 200 843
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:20:39] "GET /api/submissions/36/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:20:39] "POST /api/submissions/36/messages/ HTTP/1.1" 201 159
-[WebServer] [11/Nov/2026 08:20:44] "GET /api/submissions/36/messages/ HTTP/1.1" 200 161
-[WebServer] [11/Nov/2026 08:20:44] "GET /api/submissions/36/messages/?after=1 HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:20:44] "POST /api/submissions/36/messages/ HTTP/1.1" 201 176
-[WebServer] [11/Nov/2026 08:20:49] "GET /api/submissions/36/messages/?after=2 HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:20:49] "GET /api/submissions/36/messages/?after=1 HTTP/1.1" 200 178
-[WebServer] [11/Nov/2026 08:20:49] "POST /api/submissions/36/review/ HTTP/1.1" 200 1052
-[WebServer] [11/Nov/2026 08:20:50] "POST /api/submissions/36/close/ HTTP/1.1" 200 1075
-[WebServer] [11/Nov/2026 08:20:50] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:50] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:50] "GET /api/submissions/36/ HTTP/1.1" 200 1075
-[WebServer] [11/Nov/2026 08:20:50] "GET /api/submissions/36/messages/ HTTP/1.1" 200 338
-  ✓  24 [chromium] › tests/diagnosis-workflow.spec.ts:7:1 › a photo goes from upload to closed case: model, review, chat, close (19.0s)
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:18] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:18] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:19] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1221
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/stats/ HTTP/1.1" 200 1221
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/stats/?region=1 HTTP/1.1" 200 1217
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11&region=1 HTTP/1.1" 200 1217
+[WebServer] [11/Nov/2026 10:31:19] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1221
+  ✓  25 [chromium] › tests/dashboard.spec.ts:55:3 › Dashboard indicators and filters › a region filter narrows the indicators to that region (1.4s)
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:51] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:51] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:20:51] "GET /api/submissions/?search=other+farmer HTTP/1.1" 200 8635
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:20] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:20] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1221
+[WebServer] [11/Nov/2026 10:31:20] "GET /api/stats/?submitted_after=2026-11-12&submitted_before=2026-11-18 HTTP/1.1" 200 400
+  ✓  26 [chromium] › tests/dashboard.spec.ts:75:3 › Dashboard indicators and filters › a date range with no submissions empties the indicators and charts (1.1s)
+[WebServer] [11/Nov/2026 10:31:21] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:21] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:52] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:52] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:52] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:21] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:21] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:21] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:21] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:21] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:21] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:22] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:22] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:22] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:22] "POST /api/submissions/ HTTP/1.1" 201 433
+[WebServer] [11/Nov/2026 10:31:24] "GET /api/submissions/36/ HTTP/1.1" 200 433
+[WebServer] [11/Nov/2026 10:31:26] "GET /api/submissions/36/ HTTP/1.1" 200 843
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] Unauthorized: /api/auth/me/
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] Unauthorized: /api/auth/refresh/
+[WebServer] [11/Nov/2026 10:31:27] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:27] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1251
+[WebServer] [11/Nov/2026 10:31:27] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 895
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&search=E2E%20workflow%20chromium%20mwbzb73z&page=1 HTTP/1.1" 200 895
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/36/ HTTP/1.1" 200 843
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/36/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/36/ HTTP/1.1" 200 843
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:31:28] "GET /api/submissions/36/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:31:28] "POST /api/submissions/36/messages/ HTTP/1.1" 201 159
+[WebServer] [11/Nov/2026 10:31:33] "GET /api/submissions/36/messages/ HTTP/1.1" 200 161
+[WebServer] [11/Nov/2026 10:31:33] "GET /api/submissions/36/messages/?after=1 HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:31:33] "POST /api/submissions/36/messages/ HTTP/1.1" 201 176
+[WebServer] [11/Nov/2026 10:31:38] "GET /api/submissions/36/messages/?after=2 HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:31:38] "GET /api/submissions/36/messages/?after=1 HTTP/1.1" 200 178
+[WebServer] [11/Nov/2026 10:31:39] "POST /api/submissions/36/review/ HTTP/1.1" 200 1052
+[WebServer] [11/Nov/2026 10:31:39] "POST /api/submissions/36/close/ HTTP/1.1" 200 1075
+[WebServer] [11/Nov/2026 10:31:39] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:39] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:39] "GET /api/submissions/36/ HTTP/1.1" 200 1075
+[WebServer] [11/Nov/2026 10:31:39] "GET /api/submissions/36/messages/ HTTP/1.1" 200 338
+  ✓  27 [chromium] › tests/diagnosis-workflow.spec.ts:7:1 › a photo goes from upload to closed case: model, review, chat, close (19.1s)
+[WebServer] [11/Nov/2026 10:31:40] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] Unauthorized: /api/auth/me/
+[WebServer] [11/Nov/2026 10:31:40] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] Unauthorized: /api/auth/refresh/
+[WebServer] [11/Nov/2026 10:31:40] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:40] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:40] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:40] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:40] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/submissions/?search=other+farmer HTTP/1.1" 200 8635
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] Unauthorized: /api/auth/me/
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] Unauthorized: /api/auth/refresh/
+[WebServer] [11/Nov/2026 10:31:41] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:41] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:41] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
 [WebServer] Not Found: /api/submissions/35/
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/35/ HTTP/1.1" 404 51
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/35/ HTTP/1.1" 404 51
 [WebServer] Not Found: /api/submissions/35/image/
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/35/image/ HTTP/1.1" 404 51
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/35/image/ HTTP/1.1" 404 51
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/auth/me/ HTTP/1.1" 200 97
 [WebServer] Not Found: /api/submissions/35/
-[WebServer] [11/Nov/2026 08:20:53] "GET /api/submissions/35/ HTTP/1.1" 404 51
-  ✓  25 [chromium] › tests/diagnosis-workflow.spec.ts:72:1 › a farmer never sees another farmer’s submission (rule 1) (2.8s)
-[WebServer] [11/Nov/2026 08:20:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:42] "GET /api/submissions/35/ HTTP/1.1" 404 51
+  ✓  28 [chromium] › tests/diagnosis-workflow.spec.ts:72:1 › a farmer never sees another farmer’s submission (rule 1) (2.7s)
+[WebServer] [11/Nov/2026 10:31:45] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:57] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:45] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:57] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:57] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓  26 [firefox] › tests/accessibility.spec.ts:32:3 › /login (signed out) has no serious accessibility violations (3.3s)
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:46] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:46] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓  29 [firefox] › tests/accessibility.spec.ts:32:3 › /login (signed out) has no serious accessibility violations (3.0s)
+[WebServer] [11/Nov/2026 10:31:47] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:20:59] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:20:59] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:20:59] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:00] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:00] "GET /api/regions/ HTTP/1.1" 200 113
-  ✓  27 [firefox] › tests/accessibility.spec.ts:32:3 › /request (farmer) has no serious accessibility violations (4.8s)
-[WebServer] [11/Nov/2026 08:21:03] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:48] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:48] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:48] "GET /api/crops/ HTTP/1.1" 200 229
+  ✓  30 [firefox] › tests/accessibility.spec.ts:32:3 › /request (farmer) has no serious accessibility violations (3.8s)
+[WebServer] [11/Nov/2026 10:31:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:03] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:51] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:04] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:04] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:04] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:04] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:04] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:04] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:04] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:05] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
-[WebServer] [11/Nov/2026 08:21:05] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:05] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:21:05] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] 9:21:05 AM [vite] (client) [console.warn] NG0913: An image with src http://localhost:4300/api/submissions/36/image/ is the Largest Contentful Paint (LCP) element but was given a "loading" value of "lazy", which can negatively impact application loading performance. This warning can be addressed by changing the loading value of the LCP image to "eager", or by using the NgOptimizedImage directive's prioritization utilities. For more information about addressing or disabling this warning, see https://v22.angular.dev/errors/NG0913. Find more at https://v22.angular.dev/errors/NG0913
-  ✓  28 [firefox] › tests/accessibility.spec.ts:32:3 › /history (farmer) has no serious accessibility violations (3.3s)
-[WebServer] [11/Nov/2026 08:21:07] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:51] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:51] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:52] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:31:52] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] 11:31:52 AM [vite] (client) [console.warn] NG0913: An image with src http://localhost:4300/api/submissions/36/image/ is the Largest Contentful Paint (LCP) element but was given a "loading" value of "lazy", which can negatively impact application loading performance. This warning can be addressed by changing the loading value of the LCP image to "eager", or by using the NgOptimizedImage directive's prioritization utilities. For more information about addressing or disabling this warning, see https://v22.angular.dev/errors/NG0913. Find more at https://v22.angular.dev/errors/NG0913
+  ✓  31 [firefox] › tests/accessibility.spec.ts:32:3 › /history (farmer) has no serious accessibility violations (3.0s)
+[WebServer] [11/Nov/2026 10:31:54] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:07] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:54] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:07] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:07] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:07] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:07] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:07] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:07] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:08] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:08] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:08] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:08] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:08] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-  ✓  29 [firefox] › tests/accessibility.spec.ts:32:3 › /dashboard (agronomist) has no serious accessibility violations (3.3s)
-[WebServer] [11/Nov/2026 08:21:10] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:54] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:54] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:56] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:56] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:56] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:56] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:31:56] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:56] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:57] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:57] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:57] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+  ✓  32 [firefox] › tests/accessibility.spec.ts:32:3 › /dashboard (agronomist) has no serious accessibility violations (4.4s)
+[WebServer] [11/Nov/2026 10:31:59] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:10] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:31:59] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:10] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:10] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:10] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 52
-[WebServer] [11/Nov/2026 08:21:11] "GET /api/diseases/ HTTP/1.1" 200 685
-  ✓  30 [firefox] › tests/accessibility.spec.ts:32:3 › /review (agronomist) has no serious accessibility violations (3.0s)
-[WebServer] [11/Nov/2026 08:21:13] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:31:59] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:31:59] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:31:59] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:31:59] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:31:59] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:31:59] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:32:00] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:00] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:32:00] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:00] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 52
+[WebServer] [11/Nov/2026 10:32:00] "GET /api/diseases/ HTTP/1.1" 200 685
+  ✓  33 [firefox] › tests/accessibility.spec.ts:32:3 › /review (agronomist) has no serious accessibility violations (3.0s)
+[WebServer] [11/Nov/2026 10:32:02] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:13] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:02] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:13] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:13] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:14] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/auth/me/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:14] "GET /api/diseases/ HTTP/1.1" 200 685
-  ✓  31 [firefox] › tests/accessibility.spec.ts:32:3 › /reference-data (admin) has no serious accessibility violations (3.1s)
-[WebServer] [11/Nov/2026 08:21:16] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:02] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:02] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:02] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:32:02] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:02] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:02] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:32:03] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:03] "GET /api/auth/me/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:32:03] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:03] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:03] "GET /api/diseases/ HTTP/1.1" 200 685
+  ✓  34 [firefox] › tests/accessibility.spec.ts:32:3 › /reference-data (admin) has no serious accessibility violations (3.0s)
+[WebServer] [11/Nov/2026 10:32:05] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:16] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:05] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:16] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:16] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:17] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/10/ HTTP/1.1" 200 1042
-[WebServer] [11/Nov/2026 08:21:17] "GET /api/submissions/10/messages/ HTTP/1.1" 200 2
-  ✓  32 [firefox] › tests/accessibility.spec.ts:43:1 › a reviewed submission page has no serious accessibility violations (3.1s)
-[WebServer] [11/Nov/2026 08:21:19] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:05] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:05] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:05] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:05] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:05] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] 11:32:06 AM [vite] (client) [console.warn] NG0913: An image with src http://localhost:4300/api/submissions/36/image/ is the Largest Contentful Paint (LCP) element but was given a "loading" value of "lazy", which can negatively impact application loading performance. This warning can be addressed by changing the loading value of the LCP image to "eager", or by using the NgOptimizedImage directive's prioritization utilities. For more information about addressing or disabling this warning, see https://v22.angular.dev/errors/NG0913. Find more at https://v22.angular.dev/errors/NG0913
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/10/ HTTP/1.1" 200 1042
+[WebServer] [11/Nov/2026 10:32:06] "GET /api/submissions/10/messages/ HTTP/1.1" 200 2
+  ✓  35 [firefox] › tests/accessibility.spec.ts:43:1 › a reviewed submission page has no serious accessibility violations (2.9s)
+[WebServer] [11/Nov/2026 10:32:08] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:19] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:08] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:19] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:19] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:20] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:08] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:08] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:08] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:20] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:08] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:20] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:20] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓  33 [firefox] › tests/accessibility.spec.ts:53:1 › the Arabic interface is right to left and passes the same audit (1.9s)
-[WebServer] [11/Nov/2026 08:21:21] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:08] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:08] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓  36 [firefox] › tests/accessibility.spec.ts:53:1 › the Arabic interface is right to left and passes the same audit (2.0s)
+[WebServer] [11/Nov/2026 10:32:10] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:21] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:10] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:21] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:21] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:22] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:22] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:22] "GET /api/crops/ HTTP/1.1" 200 229
-  ✓  34 [firefox] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › farmer signs in and lands on their own home page (1.2s)
-[WebServer] [11/Nov/2026 08:21:23] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:10] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:10] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:10] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:10] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:10] "GET /api/crops/ HTTP/1.1" 200 229
+  ✓  37 [firefox] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › farmer signs in and lands on their own home page (1.2s)
+[WebServer] [11/Nov/2026 10:32:11] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:23] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:11] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:23] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:23] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:23] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:23] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:23] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:23] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-  ✓  35 [firefox] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › agronomist signs in and lands on their own home page (2.1s)
-[WebServer] [11/Nov/2026 08:21:25] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:11] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:11] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:11] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:32:12] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:12] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:12] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+  ✓  38 [firefox] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › agronomist signs in and lands on their own home page (2.2s)
+[WebServer] [11/Nov/2026 10:32:13] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:25] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:13] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:25] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:25] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:25] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:25] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:25] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:25] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-  ✓  36 [firefox] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › admin signs in and lands on their own home page (1.3s)
-[WebServer] [11/Nov/2026 08:21:26] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:13] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:13] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:14] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:32:14] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:14] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:14] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+  ✓  39 [firefox] › tests/auth-and-roles.spec.ts:8:5 › Sign-in and rights per role › admin signs in and lands on their own home page (1.6s)
+[WebServer] [11/Nov/2026 10:32:15] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:26] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:15] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:26] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:26] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:15] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:15] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
 [WebServer] AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0", path_info: "/api/auth/login/"}. Created new record in the database.
 [WebServer] Unauthorized: /api/auth/login/
-[WebServer] [11/Nov/2026 08:21:26] "POST /api/auth/login/ HTTP/1.1" 401 48
-  ✓  37 [firefox] › tests/auth-and-roles.spec.ts:15:3 › Sign-in and rights per role › a wrong password is refused with a message and no session (1.1s)
-[WebServer] [11/Nov/2026 08:21:27] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:15] "POST /api/auth/login/ HTTP/1.1" 401 48
+  ✓  40 [firefox] › tests/auth-and-roles.spec.ts:15:3 › Sign-in and rights per role › a wrong password is refused with a message and no session (1.1s)
+[WebServer] [11/Nov/2026 10:32:16] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:27] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:16] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:27] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:27] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓  38 [firefox] › tests/auth-and-roles.spec.ts:24:3 › Sign-in and rights per role › signed-out visitors are sent to the sign-in page (800ms)
-[WebServer] [11/Nov/2026 08:21:28] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:16] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:16] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓  41 [firefox] › tests/auth-and-roles.spec.ts:24:3 › Sign-in and rights per role › signed-out visitors are sent to the sign-in page (706ms)
+[WebServer] [11/Nov/2026 10:32:17] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:28] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:32:17] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:28] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:28] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:28] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:28] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:28] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:29] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:29] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:29] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:29] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:29] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:29] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:30] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:31] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:31] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:31] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:31] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:31] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:31] "GET /api/crops/ HTTP/1.1" 200 229
-  ✓  39 [firefox] › tests/auth-and-roles.spec.ts:29:3 › Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages (4.1s)
-[WebServer] [11/Nov/2026 08:21:32] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:17] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:32:17] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:32:17] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:17] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:17] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:18] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:19] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:19] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:19] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:19] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:20] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:20] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:32:20] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:32:20] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:32:24] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:32:24] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:18] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:18] "GET /api/regions/ HTTP/1.1" 200 113
+  ✓  42 [firefox] › tests/auth-and-roles.spec.ts:29:3 › Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages (1.0m)
+[WebServer] [11/Nov/2026 10:33:20] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:32] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:20] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:32] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:32] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:33] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:33] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:33] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:33] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:33] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:33] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:34] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:35] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:35] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:35] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-  ✓  40 [firefox] › tests/auth-and-roles.spec.ts:42:3 › Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data (3.3s)
-[WebServer] [11/Nov/2026 08:21:35] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:20] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:20] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:20] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:21] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:21] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:21] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:24] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:24] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:24] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:24] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:24] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:25] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+  ✓  43 [firefox] › tests/auth-and-roles.spec.ts:42:3 › Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data (6.6s)
+[WebServer] [11/Nov/2026 10:33:26] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:35] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:26] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:35] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:36] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:36] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:21:36] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:36] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:36] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:26] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:26] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:26] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
 [WebServer] Forbidden: /api/audit-log/
-[WebServer] [11/Nov/2026 08:21:37] "GET /api/audit-log/ HTTP/1.1" 403 63
-  ✓  41 [firefox] › tests/auth-and-roles.spec.ts:55:3 › Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist) (1.9s)
-[WebServer] [11/Nov/2026 08:21:37] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/audit-log/ HTTP/1.1" 403 63
+  ✓  44 [firefox] › tests/auth-and-roles.spec.ts:55:3 › Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist) (1.2s)
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:37] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:37] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:37] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:38] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:38] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:38] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:38] "POST /api/auth/logout/ HTTP/1.1" 204 0
-[WebServer] [11/Nov/2026 08:21:38] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:38] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:27] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:27] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:28] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:28] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:28] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:28] "POST /api/auth/logout/ HTTP/1.1" 204 0
+[WebServer] [11/Nov/2026 10:33:28] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:28] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:38] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:28] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:38] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:38] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-  ✓  42 [firefox] › tests/auth-and-roles.spec.ts:62:3 › Sign-in and rights per role › signing out ends the session (1.8s)
-[WebServer] [11/Nov/2026 08:21:39] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:28] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:28] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+  ✓  45 [firefox] › tests/auth-and-roles.spec.ts:62:3 › Sign-in and rights per role › signing out ends the session (1.6s)
+[WebServer] [11/Nov/2026 10:33:29] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:39] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:29] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:39] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:39] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:40] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:40] "POST /api/crops/ HTTP/1.1" 201 61
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/crops/ HTTP/1.1" 200 291
-[WebServer] [11/Nov/2026 08:21:40] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:41] "PUT /api/crops/7/ HTTP/1.1" 200 75
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/crops/ HTTP/1.1" 200 305
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:41] "DELETE /api/crops/7/ HTTP/1.1" 204 0
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/auth/me/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:41] "GET /api/regions/ HTTP/1.1" 200 113
-  ✓  43 [firefox] › tests/crud.spec.ts:13:3 › Admin manages reference data › create, read, update and delete a crop (3.0s)
-[WebServer] [11/Nov/2026 08:21:42] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:29] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:29] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:29] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:30] "POST /api/crops/ HTTP/1.1" 201 61
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/crops/ HTTP/1.1" 200 291
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:30] "PUT /api/crops/7/ HTTP/1.1" 200 75
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/crops/ HTTP/1.1" 200 305
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:30] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:31] "DELETE /api/crops/7/ HTTP/1.1" 204 0
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/auth/me/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:31] "GET /api/regions/ HTTP/1.1" 200 113
+  ✓  46 [firefox] › tests/crud.spec.ts:13:3 › Admin manages reference data › create, read, update and delete a crop (2.7s)
+[WebServer] [11/Nov/2026 10:33:32] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:42] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:32] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:42] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:42] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:42] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/regions/ HTTP/1.1" 200 113
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:43] "POST /api/regions/ HTTP/1.1" 201 65
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:43] "PUT /api/regions/3/ HTTP/1.1" 200 65
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:43] "GET /api/diseases/ HTTP/1.1" 200 685
-  ✓  44 [firefox] › tests/crud.spec.ts:42:3 › Admin manages reference data › create a region and edit it (2.1s)
-[WebServer] [11/Nov/2026 08:21:44] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:32] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:32] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:32] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/regions/ HTTP/1.1" 200 113
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:33] "POST /api/regions/ HTTP/1.1" 201 65
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:33] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:34] "PUT /api/regions/3/ HTTP/1.1" 200 65
+[WebServer] [11/Nov/2026 10:33:34] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:34] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:34] "GET /api/diseases/ HTTP/1.1" 200 685
+  ✓  47 [firefox] › tests/crud.spec.ts:42:3 › Admin manages reference data › create a region and edit it (2.5s)
+[WebServer] [11/Nov/2026 10:33:35] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:44] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:35] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:44] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:44] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:45] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/diseases/ HTTP/1.1" 200 685
-[WebServer] [11/Nov/2026 08:21:45] "POST /api/diseases/ HTTP/1.1" 201 99
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/diseases/ HTTP/1.1" 200 785
-[WebServer] [11/Nov/2026 08:21:45] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:46] "PUT /api/diseases/5/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:46] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:46] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:46] "GET /api/diseases/ HTTP/1.1" 200 783
-  ✓  45 [firefox] › tests/crud.spec.ts:57:3 › Admin manages reference data › link a disease to crops (the many-to-many relation) (2.9s)
-[WebServer] [11/Nov/2026 08:21:47] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:35] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:35] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:35] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:33:35] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:35] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:35] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:36] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:36] "GET /api/diseases/ HTTP/1.1" 200 685
+[WebServer] [11/Nov/2026 10:33:36] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:36] "POST /api/diseases/ HTTP/1.1" 201 99
+[WebServer] [11/Nov/2026 10:33:36] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:36] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:36] "GET /api/diseases/ HTTP/1.1" 200 785
+[WebServer] [11/Nov/2026 10:33:37] "PUT /api/diseases/5/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:37] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:37] "GET /api/diseases/ HTTP/1.1" 200 783
+[WebServer] [11/Nov/2026 10:33:37] "GET /api/regions/ HTTP/1.1" 200 179
+  ✓  48 [firefox] › tests/crud.spec.ts:57:3 › Admin manages reference data › link a disease to crops (the many-to-many relation) (3.6s)
+[WebServer] [11/Nov/2026 10:33:38] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:47] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:38] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:47] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:47] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:48] "POST /api/auth/login/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/diseases/ HTTP/1.1" 200 783
+[WebServer] [11/Nov/2026 10:33:38] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:38] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:38] "POST /api/auth/login/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:33:38] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:38] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:38] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/diseases/ HTTP/1.1" 200 783
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/regions/ HTTP/1.1" 200 179
 [WebServer] Conflict: /api/crops/1/
-[WebServer] [11/Nov/2026 08:21:48] "DELETE /api/crops/1/ HTTP/1.1" 409 74
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:48] "GET /api/auth/me/ HTTP/1.1" 200 94
-[WebServer] [11/Nov/2026 08:21:49] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:49] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:49] "GET /api/diseases/ HTTP/1.1" 200 783
-  ✓  46 [firefox] › tests/crud.spec.ts:75:3 › Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7) (2.2s)
-[WebServer] [11/Nov/2026 08:21:49] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:39] "DELETE /api/crops/1/ HTTP/1.1" 409 74
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/auth/me/ HTTP/1.1" 200 94
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:39] "GET /api/diseases/ HTTP/1.1" 200 783
+  ✓  49 [firefox] › tests/crud.spec.ts:75:3 › Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7) (2.0s)
+[WebServer] [11/Nov/2026 10:33:40] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:49] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:40] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:49] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:49] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:50] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:50] "GET /api/submissions/3/ HTTP/1.1" 200 425
-[WebServer] [11/Nov/2026 08:21:51] "GET /api/submissions/3/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:21:51] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:51] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:51] "PATCH /api/submissions/3/ HTTP/1.1" 200 451
-[WebServer] [11/Nov/2026 08:21:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:51] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:52] "GET /api/submissions/3/ HTTP/1.1" 200 451
-[WebServer] [11/Nov/2026 08:21:52] "GET /api/submissions/3/messages/ HTTP/1.1" 200 2
-  ✓  47 [firefox] › tests/crud.spec.ts:86:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request (3.0s)
-[WebServer] [11/Nov/2026 08:21:53] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:40] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:40] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:40] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:40] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:40] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/?page=1 HTTP/1.1" 200 5175
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] 11:33:41 AM [vite] (client) [console.warn] NG0913: An image with src http://localhost:4300/api/submissions/36/image/ is the Largest Contentful Paint (LCP) element but was given a "loading" value of "lazy", which can negatively impact application loading performance. This warning can be addressed by changing the loading value of the LCP image to "eager", or by using the NgOptimizedImage directive's prioritization utilities. For more information about addressing or disabling this warning, see https://v22.angular.dev/errors/NG0913. Find more at https://v22.angular.dev/errors/NG0913
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/3/ HTTP/1.1" 200 425
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/submissions/3/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:41] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:41] "PATCH /api/submissions/3/ HTTP/1.1" 200 451
+[WebServer] [11/Nov/2026 10:33:42] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:42] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:42] "GET /api/submissions/3/ HTTP/1.1" 200 451
+[WebServer] [11/Nov/2026 10:33:42] "GET /api/submissions/3/messages/ HTTP/1.1" 200 2
+  ✓  50 [firefox] › tests/crud.spec.ts:86:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request (2.5s)
+[WebServer] [11/Nov/2026 10:33:42] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:53] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:42] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:53] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:53] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:53] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:53] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:53] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/?page=1 HTTP/1.1" 200 5201
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/4/ HTTP/1.1" 200 427
-[WebServer] [11/Nov/2026 08:21:54] "GET /api/submissions/4/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:21:55] "DELETE /api/submissions/4/ HTTP/1.1" 204 0
-[WebServer] [11/Nov/2026 08:21:55] "GET /api/submissions/?page=1 HTTP/1.1" 200 4773
-  ✓  48 [firefox] › tests/crud.spec.ts:105:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming (3.0s)
-[WebServer] [11/Nov/2026 08:21:56] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:42] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:43] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/submissions/?page=1 HTTP/1.1" 200 5201
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/submissions/8/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:43] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] 11:33:43 AM [vite] (client) [console.warn] NG0913: An image with src http://localhost:4300/api/submissions/36/image/ is the Largest Contentful Paint (LCP) element but was given a "loading" value of "lazy", which can negatively impact application loading performance. This warning can be addressed by changing the loading value of the LCP image to "eager", or by using the NgOptimizedImage directive's prioritization utilities. For more information about addressing or disabling this warning, see https://v22.angular.dev/errors/NG0913. Find more at https://v22.angular.dev/errors/NG0913
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/7/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/5/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/3/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/1/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/4/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/6/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/4/ HTTP/1.1" 200 427
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/4/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:33:44] "DELETE /api/submissions/4/ HTTP/1.1" 204 0
+[WebServer] [11/Nov/2026 10:33:44] "GET /api/submissions/?page=1 HTTP/1.1" 200 4773
+  ✓  51 [firefox] › tests/crud.spec.ts:105:3 › Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming (2.0s)
+[WebServer] [11/Nov/2026 10:33:45] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:21:56] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:45] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:21:56] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:21:56] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:21:56] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:56] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:56] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:21:57] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:21:57] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:21:57] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:21:57] "POST /api/submissions/ HTTP/1.1" 201 432
-[WebServer] [11/Nov/2026 08:21:59] "GET /api/submissions/37/ HTTP/1.1" 200 843
-[WebServer] [11/Nov/2026 08:22:01] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:45] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:45] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:45] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:45] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:45] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:45] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:46] "GET /api/stats/ HTTP/1.1" 200 1224
+  ✓  52 [firefox] › tests/dashboard.spec.ts:37:3 › Dashboard indicators and filters › shows the indicators the API computes (1.9s)
+[WebServer] [11/Nov/2026 10:33:46] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:22:01] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:46] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:22:01] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:22:01] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:22:02] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:22:02] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:22:02] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:22:02] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1262
-[WebServer] [11/Nov/2026 08:22:04] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 895
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/diseases/ HTTP/1.1" 200 783
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/submissions/37/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&search=E2E%20workflow%20firefox%20mwbuornf&page=1 HTTP/1.1" 200 895
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:22:05] "GET /api/auth/me/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:22:06] "GET /api/diseases/ HTTP/1.1" 200 783
-[WebServer] [11/Nov/2026 08:22:06] "GET /api/submissions/37/ HTTP/1.1" 200 843
-[WebServer] [11/Nov/2026 08:22:06] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:22:06] "GET /api/submissions/37/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:22:06] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:22:07] "GET /api/submissions/37/ HTTP/1.1" 200 843
-[WebServer] [11/Nov/2026 08:22:07] "GET /api/submissions/37/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:22:07] "GET /api/submissions/37/messages/ HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:22:07] "POST /api/submissions/37/messages/ HTTP/1.1" 201 159
-[WebServer] [11/Nov/2026 08:22:11] "GET /api/submissions/37/messages/ HTTP/1.1" 200 161
-[WebServer] [11/Nov/2026 08:22:12] "POST /api/submissions/37/messages/ HTTP/1.1" 201 176
-[WebServer] [11/Nov/2026 08:22:12] "GET /api/submissions/37/messages/?after=3 HTTP/1.1" 200 178
-[WebServer] [11/Nov/2026 08:22:13] "POST /api/submissions/37/review/ HTTP/1.1" 200 1052
-[WebServer] [11/Nov/2026 08:22:14] "POST /api/submissions/37/close/ HTTP/1.1" 200 1075
-[WebServer] [11/Nov/2026 08:22:16] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:22:16] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:22:16] "GET /api/submissions/37/messages/?after=4 HTTP/1.1" 200 2
-[WebServer] [11/Nov/2026 08:22:17] "GET /api/submissions/37/ HTTP/1.1" 200 1075
-[WebServer] [11/Nov/2026 08:22:17] "GET /api/submissions/37/messages/ HTTP/1.1" 200 338
-  ✓  49 [firefox] › tests/diagnosis-workflow.spec.ts:7:1 › a photo goes from upload to closed case: model, review, chat, close (24.6s)
-[WebServer] [11/Nov/2026 08:22:21] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:46] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:46] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:47] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/stats/ HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/stats/?region=1 HTTP/1.1" 200 1217
+[WebServer] [11/Nov/2026 10:33:47] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11&region=1 HTTP/1.1" 200 1217
+[WebServer] [11/Nov/2026 10:33:48] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+  ✓  53 [firefox] › tests/dashboard.spec.ts:55:3 › Dashboard indicators and filters › a region filter narrows the indicators to that region (1.9s)
+[WebServer] [11/Nov/2026 10:33:48] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:22:21] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:48] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:22:21] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:22:21] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:22:22] "POST /api/auth/login/ HTTP/1.1" 200 109
-[WebServer] [11/Nov/2026 08:22:23] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:22:23] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:22:23] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1235
-[WebServer] [11/Nov/2026 08:22:23] "GET /api/submissions/?search=other+farmer HTTP/1.1" 200 8635
-[WebServer] [11/Nov/2026 08:22:24] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:48] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:48] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:49] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:49] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:49] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:49] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1224
+[WebServer] [11/Nov/2026 10:33:49] "GET /api/stats/?submitted_after=2026-11-12&submitted_before=2026-11-18 HTTP/1.1" 200 400
+  ✓  54 [firefox] › tests/dashboard.spec.ts:75:3 › Dashboard indicators and filters › a date range with no submissions empties the indicators and charts (1.5s)
+[WebServer] [11/Nov/2026 10:33:50] "GET /api/auth/csrf/ HTTP/1.1" 200 29
 [WebServer] Unauthorized: /api/auth/me/
-[WebServer] [11/Nov/2026 08:22:24] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] [11/Nov/2026 10:33:50] "GET /api/auth/me/ HTTP/1.1" 401 58
 [WebServer] Unauthorized: /api/auth/refresh/
-[WebServer] [11/Nov/2026 08:22:24] "POST /api/auth/refresh/ HTTP/1.1" 401 37
-[WebServer] [11/Nov/2026 08:22:24] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
-[WebServer] [11/Nov/2026 08:22:24] "POST /api/auth/login/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:22:24] "GET /api/crops/ HTTP/1.1" 200 229
-[WebServer] [11/Nov/2026 08:22:24] "GET /api/regions/ HTTP/1.1" 200 179
-[WebServer] [11/Nov/2026 08:22:25] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:22:25] "GET /api/auth/me/ HTTP/1.1" 200 97
-[WebServer] [11/Nov/2026 08:22:25] "GET /api/submissions/?page=1 HTTP/1.1" 200 5849
-[WebServer] [11/Nov/2026 08:22:26] "GET /api/submissions/37/image/ HTTP/1.1" 200 2326
-[WebServer] [11/Nov/2026 08:22:26] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
-[WebServer] [11/Nov/2026 08:22:26] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:33:50] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:50] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:51] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:51] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:51] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:51] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:51] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:51] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:51] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:51] "POST /api/submissions/ HTTP/1.1" 201 432
+[WebServer] [11/Nov/2026 10:33:53] "GET /api/submissions/37/ HTTP/1.1" 200 842
+[WebServer] [11/Nov/2026 10:33:55] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] Unauthorized: /api/auth/me/
+[WebServer] [11/Nov/2026 10:33:55] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] Unauthorized: /api/auth/refresh/
+[WebServer] [11/Nov/2026 10:33:55] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:33:55] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:33:55] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1262
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&page=1 HTTP/1.1" 200 894
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/diseases/ HTTP/1.1" 200 783
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/submissions/37/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/submissions/?status=diagnosed&ordering=submitted_at&search=E2E%20workflow%20firefox%20mwbzeefv&page=1 HTTP/1.1" 200 894
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:56] "GET /api/auth/me/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/submissions/37/ HTTP/1.1" 200 842
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/diseases/ HTTP/1.1" 200 783
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/submissions/37/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/submissions/37/ HTTP/1.1" 200 842
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/submissions/37/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:33:57] "GET /api/submissions/37/messages/ HTTP/1.1" 200 2
+[WebServer] [11/Nov/2026 10:33:57] "POST /api/submissions/37/messages/ HTTP/1.1" 201 159
+[WebServer] [11/Nov/2026 10:34:02] "GET /api/submissions/37/messages/ HTTP/1.1" 200 161
+[WebServer] [11/Nov/2026 10:34:02] "POST /api/submissions/37/messages/ HTTP/1.1" 201 176
+[WebServer] [11/Nov/2026 10:34:02] "GET /api/submissions/37/messages/?after=3 HTTP/1.1" 200 178
+[WebServer] [11/Nov/2026 10:34:02] "POST /api/submissions/37/review/ HTTP/1.1" 200 1051
+[WebServer] [11/Nov/2026 10:34:02] "POST /api/submissions/37/close/ HTTP/1.1" 200 1074
+[WebServer] [11/Nov/2026 10:34:02] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:34:02] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:34:03] "GET /api/submissions/37/ HTTP/1.1" 200 1074
+[WebServer] [11/Nov/2026 10:34:03] "GET /api/submissions/37/messages/ HTTP/1.1" 200 338
+  ✓  55 [firefox] › tests/diagnosis-workflow.spec.ts:7:1 › a photo goes from upload to closed case: model, review, chat, close (14.1s)
+[WebServer] [11/Nov/2026 10:34:04] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] Unauthorized: /api/auth/me/
+[WebServer] [11/Nov/2026 10:34:04] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] Unauthorized: /api/auth/refresh/
+[WebServer] [11/Nov/2026 10:34:04] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:34:04] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:34:05] "POST /api/auth/login/ HTTP/1.1" 200 109
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/stats/?submitted_after=2026-10-13&submitted_before=2026-11-11 HTTP/1.1" 200 1235
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/submissions/?search=other+farmer HTTP/1.1" 200 8635
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] Unauthorized: /api/auth/me/
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/auth/me/ HTTP/1.1" 401 58
+[WebServer] Unauthorized: /api/auth/refresh/
+[WebServer] [11/Nov/2026 10:34:05] "POST /api/auth/refresh/ HTTP/1.1" 401 37
+[WebServer] [11/Nov/2026 10:34:05] "GET /api/auth/dev-credentials/ HTTP/1.1" 200 244
+[WebServer] [11/Nov/2026 10:34:06] "POST /api/auth/login/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/crops/ HTTP/1.1" 200 229
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/regions/ HTTP/1.1" 200 179
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/submissions/?page=1 HTTP/1.1" 200 5848
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/submissions/37/image/ HTTP/1.1" 200 2326
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/submissions/10/image/ HTTP/1.1" 200 3091
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+[WebServer] 11:34:06 AM [vite] (client) [console.warn] NG0913: An image with src http://localhost:4300/api/submissions/37/image/ is the Largest Contentful Paint (LCP) element but was given a "loading" value of "lazy", which can negatively impact application loading performance. This warning can be addressed by changing the loading value of the LCP image to "eager", or by using the NgOptimizedImage directive's prioritization utilities. For more information about addressing or disabling this warning, see https://v22.angular.dev/errors/NG0913. Find more at https://v22.angular.dev/errors/NG0913
 [WebServer] Not Found: /api/submissions/35/
-[WebServer] [11/Nov/2026 08:22:26] "GET /api/submissions/35/ HTTP/1.1" 404 51
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/submissions/35/ HTTP/1.1" 404 51
 [WebServer] Not Found: /api/submissions/35/image/
-[WebServer] [11/Nov/2026 08:22:26] "GET /api/submissions/35/image/ HTTP/1.1" 404 51
-[WebServer] [11/Nov/2026 08:22:27] "GET /api/auth/csrf/ HTTP/1.1" 200 29
-[WebServer] [11/Nov/2026 08:22:27] "GET /api/auth/me/ HTTP/1.1" 200 97
+[WebServer] [11/Nov/2026 10:34:06] "GET /api/submissions/35/image/ HTTP/1.1" 404 51
+[WebServer] [11/Nov/2026 10:34:07] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[WebServer] [11/Nov/2026 10:34:07] "GET /api/auth/me/ HTTP/1.1" 200 97
 [WebServer] Not Found: /api/submissions/35/
-[WebServer] [11/Nov/2026 08:22:28] "GET /api/submissions/35/ HTTP/1.1" 404 51
-  ✓  50 [firefox] › tests/diagnosis-workflow.spec.ts:72:1 › a farmer never sees another farmer’s submission (rule 1) (8.9s)
+[WebServer] [11/Nov/2026 10:34:07] "GET /api/submissions/35/ HTTP/1.1" 404 51
+  ✓  56 [firefox] › tests/diagnosis-workflow.spec.ts:72:1 › a farmer never sees another farmer’s submission (rule 1) (4.1s)
 
-  50 passed (2.9m)
+  56 passed (3.9m)

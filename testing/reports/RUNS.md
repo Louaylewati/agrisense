@@ -34,3 +34,14 @@ Appended by `testing/run.sh` after every run. Never edited by hand.
 | 2026-11-11 10:25:47 +0100 | efc665c +local changes | unit-backend | 0 | PASS: 100/100 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.26% | `reports/unit-backend/` |
 | 2026-11-11 10:25:48 +0100 | efc665c +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0 | `reports/sast/` |
 | 2026-11-11 10:28:01 +0100 | efc665c +local changes | reliability | 0 | PASS: REL-7 9/9 checks after down + up | `reports/reliability/` |
+| 2026-11-11 11:02:53 +0100 | 2b25426 +local changes | quality | 0 | PASS: backend: 94 functions, average 2.0, max 10;ml: 54 functions, average 2.13, max 10; 0 function(s) above 10 | `reports/quality/` |
+| 2026-11-11 11:03:41 +0100 | 2b25426 +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0; check --deploy: System check identified no issues (0 silenced). | `reports/sast/` |
+| 2026-11-11 11:13:39 +0100 | 2b25426 +local changes | sca | 0 | PASS: pip-audit backend exit 0, ML exit 1 (informative); npm audit (high+) exit 0 | `reports/sca/` |
+| 2026-11-11 11:14:07 +0100 | 2b25426 +local changes | unit-backend | 0 | PASS: 100/100 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.26% | `reports/unit-backend/` |
+| 2026-11-11 11:21:22 +0100 | 2b25426 +local changes | e2e | 1 | FAIL: 26/28 passed, 1 failed, 1 errors, 0 skipped on chromium | `reports/e2e/` |
+| 2026-11-11 11:24:21 +0100 | 2b25426 +local changes | e2e | 0 | PASS: 28/28 passed, 0 failed, 0 errors, 0 skipped on chromium | `reports/e2e/` |
+| 2026-11-11 11:25:46 +0100 | 2b25426 +local changes | e2e | 0 | PASS: 28/28 passed, 0 failed, 0 errors, 0 skipped on chromium | `reports/e2e/` |
+| 2026-11-11 11:30:03 +0100 | 2b25426 +local changes | e2e | 1 | FAIL: 56/84 passed, 0 failed, 28 errors, 0 skipped on chromium,firefox,webkit | `reports/e2e/` |
+| 2026-11-11 11:34:08 +0100 | 2b25426 +local changes | e2e | 0 | PASS: 56/56 passed, 0 failed, 0 errors, 0 skipped on chromium,firefox | `reports/e2e/` |
+| 2026-11-11 11:35:26 +0100 | 2b25426 +local changes | portability | 1 | FAIL: portability: 0/5 checks, stack ready in 13s | `reports/portability/` |
+| 2026-11-11 11:41:09 +0100 | 2b25426 +local changes | api | 0 | PASS: 162 requests (0 failed), 240 assertions (0 failed) | `reports/api/` |

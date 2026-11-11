@@ -80,3 +80,6 @@ Thumbs.db
 
 # Kubernetes secrets for a local cluster (deploy/k8s/overlays/*/secrets.env.example is committed)
 deploy/k8s/overlays/*/secrets.env
+
+# Fresh clones made by testing/portability/fresh_clone.sh (deleted after each run)
+testing/portability/.work/

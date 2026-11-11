@@ -7,7 +7,7 @@
 #   IMG=agrisense-perf-backend deploy/k8s/container-check.sh     # (testing/run.sh k8s)
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-IMG="${IMG:-agrisense-perf-backend}"; NET=k8slike; ART="$PWD/apps/ml/artifacts"
+IMG="${IMG:-agrisense-perf-backend}"; CLIENT_IMG="${CLIENT_IMG:-agrisense-perf-backend}"; NET=k8slike; ART="$PWD/apps/ml/artifacts"
 ENV=(-e SECRET_KEY=k8s-like-check-0123456789abcdef0123456789abcdef -e DEBUG=False -e USE_HTTPS=False
      -e ALLOWED_HOSTS=backend,localhost -e FRONTEND_ORIGIN=http://agrisense.localhost
      -e POSTGRES_HOST=db -e POSTGRES_DB=agrisense -e POSTGRES_USER=agrisense -e POSTGRES_PASSWORD=pw
@@ -47,7 +47,8 @@ sleep 8; [[ "$(docker inspect -f '{{.State.Running}}' k8s-worker)" == true ]]; r
 # Upload through the API, then the read-only worker diagnoses it.
 docker exec k8s-web python manage.py shell -c "
 from accounts.models import User; User.objects.create_user('k8sfarmer', password='K8s-Farmer-Pass-2026', role='farmer')" >/dev/null 2>&1
-docker run --rm --network $NET -v "$PWD/testing/stack/fixtures:/f:ro" --entrypoint python $IMG -c "
+# The test client runs from CLIENT_IMG (it needs `requests`, a test tool the image under test may lack).
+docker run --rm --network $NET -v "$PWD/testing/stack/fixtures:/f:ro" --entrypoint python $CLIENT_IMG -c "
 import requests,time,sys
 B='http://backend:8000/api'; h={'Host':'backend'}
 t=requests.post(B+'/auth/token/',json={'identifier':'k8sfarmer','password':'K8s-Farmer-Pass-2026'},headers=h).json()['access']

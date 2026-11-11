@@ -19,7 +19,7 @@ ML="$ROOT/apps/ml"
 FLUTTER="${FLUTTER:-$HOME/flutter/bin/flutter}"
 PY="$BACKEND/venv/bin"
 
-OFFLINE_LAYERS=(unit-backend unit-dashboard unit-mobile unit-ml sast sca)
+OFFLINE_LAYERS=(unit-backend unit-dashboard unit-mobile unit-ml sast sca quality)
 
 usage() {
   cat <<EOF
@@ -30,6 +30,8 @@ Layers:
   unit-ml         ML pipeline tests (pytest, apps/ml/.venv), JUnit XML
   sast            Bandit (HTML + JSON) and Ruff on the backend
   sca             pip-audit (backend, ML) and npm audit (dashboard), JSON
+  quality         Cyclomatic complexity of the Python code (Ruff C901, every function), limit 10;
+                  JSON + text. Coverage is in the unit layers
   api             Postman collection run by Newman against a throwaway backend (starts it),
                   HTML report (htmlextra) + JUnit XML
   perf            Locust, 20 users for 3 min on a throwaway Docker stack (gunicorn, PostgreSQL,
@@ -38,6 +40,8 @@ Layers:
   reliability     REL-7: data written through the API (reviewed case, chat, photo, and a case whose
                   diagnosis is still queued) survives docker compose down + up on a throwaway
                   stack (port 8090). REL-5/6 are Django tests in unit-backend. JSON result
+  portability     Fresh `git clone` of HEAD (FRESH_REF=...) + .env from .env.example + docker compose
+                  up --build on port 8095, then page, health, sign-ins and a real diagnosis. JSON
   k8s             Kubernetes readiness without a cluster: offline checks of deploy/k8s manifests
                   (validate.py), then the backend image run as the manifests run it (read-only,
                   non-root, migrate Job, probes) with Docker (container-check.sh). Text report
@@ -151,16 +155,23 @@ layer_sast() {
   local bandit=${PIPESTATUS[0]}
   (cd "$BACKEND" && "$PY/ruff" check . --output-format=full) 2>&1 | tee "$OUT/ruff.txt" | tee -a "$LOG"
   local ruff=${PIPESTATUS[0]}
+  # Django's production security checklist, with production settings (DEBUG off, HTTPS on, a
+  # random key). Only the security checks: --deploy also runs drf-spectacular's schema checks.
+  echo "--- manage.py check --deploy --tag security (production settings)" | tee -a "$LOG"
+  (cd "$BACKEND" && SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')" \
+     DEBUG=False USE_HTTPS=True ALLOWED_HOSTS=agrisense.example.com \
+     "$PY/python" manage.py check --deploy --tag security --fail-level WARNING) 2>&1 | tee "$OUT/check-deploy.txt" | tee -a "$LOG"
+  local deploy=${PIPESTATUS[0]}
   local issues; issues="$(python3 -c "import json;d=json.load(open('$OUT/bandit.json'));r=d['results'];print(len(r),'issues (',sum(i['issue_severity']=='HIGH' for i in r),'high)')" 2>/dev/null)"
-  local code=$(( bandit != 0 || ruff != 0 ))
-  record sast "$code" "Bandit: ${issues:-?} (exit $bandit); Ruff exit $ruff"
+  local code=$(( bandit != 0 || ruff != 0 || deploy != 0 ))
+  record sast "$code" "Bandit: ${issues:-?} (exit $bandit); Ruff exit $ruff; check --deploy: $(tail -1 "$OUT/check-deploy.txt")"
 }
 
 layer_sca() {
   prepare sca
-  (cd "$BACKEND" && "$PY/pip-audit" -r requirements.txt --no-deps --disable-pip --progress-spinner off \
+  (cd "$BACKEND" && "$PY/pip-audit" -r requirements.txt -r requirements-dev.txt --no-deps --disable-pip --progress-spinner off \
       -f json -o "$OUT/pip-audit-backend.json"; \
-   "$PY/pip-audit" -r requirements.txt --no-deps --disable-pip --progress-spinner off) 2>&1 | tee -a "$LOG"
+   "$PY/pip-audit" -r requirements.txt -r requirements-dev.txt --no-deps --disable-pip --progress-spinner off) 2>&1 | tee -a "$LOG"
   local backend=${PIPESTATUS[0]}
   local ml=0
   if [[ -f "$ML/requirements-lock.txt" ]]; then
@@ -294,6 +305,20 @@ failed = [c['check'] for c in r['checks'] if not c['ok']]
 print(f\"REL-7 {r['passed']}/{r['total']} checks after down + up\" + (f'; failed: {failed}' if failed else ''))
 " 2>/dev/null)"
   record reliability "$code" "${summary:-before phase failed, see console.log}"
+}
+
+layer_quality() {
+  prepare quality
+  "$PY/python" "$ROOT/testing/quality/complexity.py" "$OUT" 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  record quality "$code" "$(grep -E '^(backend|ml):' "$OUT/complexity.txt" | sed 's/, grades.*//' | paste -sd ';' -); $(tail -1 "$OUT/complexity.txt")"
+}
+
+layer_portability() {
+  prepare portability
+  "$ROOT/testing/portability/fresh_clone.sh" "$OUT" 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  record portability "$code" "$(grep '^portability:' "$LOG" | tail -1 || echo 'see console.log')"
 }
 
 layer_k8s() {

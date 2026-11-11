@@ -1,0 +1,13 @@
+backend: 94 functions, average 2.0, max 10, grades A=93 B=1 C=0 D=0 E=0 F=0
+     10  get  (apps/backend/core/views.py:485)
+      5  get  (apps/backend/accounts/views.py:112)
+      5  sign_in  (apps/backend/accounts/views.py:167)
+      5  sanitize_image  (apps/backend/core/images.py:25)
+      5  handle  (apps/backend/core/management/commands/strip_image_metadata.py:18)
+ml: 54 functions, average 2.13, max 10, grades A=51 B=3 C=0 D=0 E=0 F=0
+     10  train  (apps/ml/src/train.py:137)
+      7  _scan  (apps/ml/src/data.py:85)
+      7  create_model  (apps/ml/src/models.py:78)
+      5  to_pil  (apps/ml/src/infer.py:36)
+      5  train_one_epoch  (apps/ml/src/train.py:87)
+0 function(s) above 10

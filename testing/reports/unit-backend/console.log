@@ -1,4 +1,4 @@
-Run of 'unit-backend' on 2026-11-11 10:24:58 +0100 at commit efc665c
+Run of 'unit-backend' on 2026-11-11 11:13:39 +0100 at commit 2b25426
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
 django: version: 6.1.1, settings: config.settings (from option)
@@ -33,4 +33,4 @@ TOTAL                                               1124     87    92%
 Coverage HTML written to dir /home/louay/projects/agrisense/testing/reports/unit-backend/coverage-html
 Coverage XML written to file /home/louay/projects/agrisense/testing/reports/unit-backend/coverage.xml
 Required test coverage of 80.0% reached. Total coverage: 92.26%
-============================= 87 passed in 48.22s ==============================
+============================= 87 passed in 26.88s ==============================

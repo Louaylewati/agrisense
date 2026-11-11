@@ -22,7 +22,9 @@
     "test:api": "testing/run.sh api",
     "test:perf": "testing/run.sh perf",
     "test:reliability": "testing/run.sh reliability",
-    "test:k8s": "testing/run.sh k8s"
+    "test:k8s": "testing/run.sh k8s",
+    "test:quality": "testing/run.sh quality",
+    "test:portability": "testing/run.sh portability"
   },
   "repository": {
     "type": "git",

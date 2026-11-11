@@ -1,118 +1,134 @@
-<testsuites id="" name="" tests="50" failures="0" skipped="0" errors="0" time="176.529938">
-<testsuite name="accessibility.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="chromium" tests="8" failures="0" skipped="0" time="20.731" errors="0">
-<testcase name="/login (signed out) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.404">
+<testsuites id="" name="" tests="56" failures="0" skipped="0" errors="0" time="231.874588">
+<testsuite name="accessibility.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="chromium" tests="8" failures="0" skipped="0" time="21.856" errors="0">
+<testcase name="/login (signed out) has no serious accessibility violations" classname="accessibility.spec.ts" time="1.972">
 </testcase>
-<testcase name="/request (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.943">
+<testcase name="/request (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="4.683">
 </testcase>
-<testcase name="/history (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.531">
+<testcase name="/history (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.812">
 </testcase>
-<testcase name="/dashboard (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.63">
+<testcase name="/dashboard (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.617">
 </testcase>
-<testcase name="/review (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.432">
+<testcase name="/review (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.454">
 </testcase>
-<testcase name="/reference-data (admin) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.532">
+<testcase name="/reference-data (admin) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.525">
 </testcase>
-<testcase name="a reviewed submission page has no serious accessibility violations" classname="accessibility.spec.ts" time="2.676">
+<testcase name="a reviewed submission page has no serious accessibility violations" classname="accessibility.spec.ts" time="3.17">
 </testcase>
-<testcase name="the Arabic interface is right to left and passes the same audit" classname="accessibility.spec.ts" time="1.583">
-</testcase>
-</testsuite>
-<testsuite name="auth-and-roles.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="chromium" tests="9" failures="0" skipped="0" time="11.511" errors="0">
-<testcase name="Sign-in and rights per role › farmer signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="0.881">
-</testcase>
-<testcase name="Sign-in and rights per role › agronomist signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="0.991">
-</testcase>
-<testcase name="Sign-in and rights per role › admin signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.039">
-</testcase>
-<testcase name="Sign-in and rights per role › a wrong password is refused with a message and no session" classname="auth-and-roles.spec.ts" time="0.953">
-</testcase>
-<testcase name="Sign-in and rights per role › signed-out visitors are sent to the sign-in page" classname="auth-and-roles.spec.ts" time="0.566">
-</testcase>
-<testcase name="Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages" classname="auth-and-roles.spec.ts" time="2.456">
-</testcase>
-<testcase name="Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data" classname="auth-and-roles.spec.ts" time="2.04">
-</testcase>
-<testcase name="Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist)" classname="auth-and-roles.spec.ts" time="1.061">
-</testcase>
-<testcase name="Sign-in and rights per role › signing out ends the session" classname="auth-and-roles.spec.ts" time="1.524">
+<testcase name="the Arabic interface is right to left and passes the same audit" classname="accessibility.spec.ts" time="1.623">
 </testcase>
 </testsuite>
-<testsuite name="crud.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="chromium" tests="6" failures="0" skipped="0" time="11.271" errors="0">
-<testcase name="Admin manages reference data › create, read, update and delete a crop" classname="crud.spec.ts" time="2.38">
+<testsuite name="auth-and-roles.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="chromium" tests="9" failures="0" skipped="0" time="13.504" errors="0">
+<testcase name="Sign-in and rights per role › farmer signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.209">
 </testcase>
-<testcase name="Admin manages reference data › create a region and edit it" classname="crud.spec.ts" time="1.745">
+<testcase name="Sign-in and rights per role › agronomist signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.138">
 </testcase>
-<testcase name="Admin manages reference data › link a disease to crops (the many-to-many relation)" classname="crud.spec.ts" time="2.092">
+<testcase name="Sign-in and rights per role › admin signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.058">
 </testcase>
-<testcase name="Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7)" classname="crud.spec.ts" time="1.578">
+<testcase name="Sign-in and rights per role › a wrong password is refused with a message and no session" classname="auth-and-roles.spec.ts" time="0.807">
 </testcase>
-<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request" classname="crud.spec.ts" time="1.937">
+<testcase name="Sign-in and rights per role › signed-out visitors are sent to the sign-in page" classname="auth-and-roles.spec.ts" time="0.562">
 </testcase>
-<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming" classname="crud.spec.ts" time="1.539">
+<testcase name="Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages" classname="auth-and-roles.spec.ts" time="2.764">
 </testcase>
-</testsuite>
-<testsuite name="diagnosis-workflow.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="chromium" tests="2" failures="0" skipped="0" time="21.817" errors="0">
-<testcase name="a photo goes from upload to closed case: model, review, chat, close" classname="diagnosis-workflow.spec.ts" time="19.048">
+<testcase name="Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data" classname="auth-and-roles.spec.ts" time="2.646">
 </testcase>
-<testcase name="a farmer never sees another farmer’s submission (rule 1)" classname="diagnosis-workflow.spec.ts" time="2.769">
+<testcase name="Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist)" classname="auth-and-roles.spec.ts" time="1.368">
 </testcase>
-</testsuite>
-<testsuite name="accessibility.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="firefox" tests="8" failures="0" skipped="0" time="25.904" errors="0">
-<testcase name="/login (signed out) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.33">
-</testcase>
-<testcase name="/request (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="4.839">
-</testcase>
-<testcase name="/history (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.301">
-</testcase>
-<testcase name="/dashboard (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.349">
-</testcase>
-<testcase name="/review (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.018">
-</testcase>
-<testcase name="/reference-data (admin) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.092">
-</testcase>
-<testcase name="a reviewed submission page has no serious accessibility violations" classname="accessibility.spec.ts" time="3.077">
-</testcase>
-<testcase name="the Arabic interface is right to left and passes the same audit" classname="accessibility.spec.ts" time="1.898">
+<testcase name="Sign-in and rights per role › signing out ends the session" classname="auth-and-roles.spec.ts" time="1.952">
 </testcase>
 </testsuite>
-<testsuite name="auth-and-roles.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="firefox" tests="9" failures="0" skipped="0" time="17.688" errors="0">
-<testcase name="Sign-in and rights per role › farmer signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.197">
+<testsuite name="crud.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="chromium" tests="6" failures="0" skipped="0" time="10.749" errors="0">
+<testcase name="Admin manages reference data › create, read, update and delete a crop" classname="crud.spec.ts" time="2.331">
 </testcase>
-<testcase name="Sign-in and rights per role › agronomist signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="2.127">
+<testcase name="Admin manages reference data › create a region and edit it" classname="crud.spec.ts" time="1.653">
 </testcase>
-<testcase name="Sign-in and rights per role › admin signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.309">
+<testcase name="Admin manages reference data › link a disease to crops (the many-to-many relation)" classname="crud.spec.ts" time="1.907">
 </testcase>
-<testcase name="Sign-in and rights per role › a wrong password is refused with a message and no session" classname="auth-and-roles.spec.ts" time="1.076">
+<testcase name="Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7)" classname="crud.spec.ts" time="1.48">
 </testcase>
-<testcase name="Sign-in and rights per role › signed-out visitors are sent to the sign-in page" classname="auth-and-roles.spec.ts" time="0.8">
+<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request" classname="crud.spec.ts" time="1.8">
 </testcase>
-<testcase name="Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages" classname="auth-and-roles.spec.ts" time="4.092">
-</testcase>
-<testcase name="Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data" classname="auth-and-roles.spec.ts" time="3.339">
-</testcase>
-<testcase name="Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist)" classname="auth-and-roles.spec.ts" time="1.915">
-</testcase>
-<testcase name="Sign-in and rights per role › signing out ends the session" classname="auth-and-roles.spec.ts" time="1.833">
+<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming" classname="crud.spec.ts" time="1.578">
 </testcase>
 </testsuite>
-<testsuite name="crud.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="firefox" tests="6" failures="0" skipped="0" time="16.162" errors="0">
-<testcase name="Admin manages reference data › create, read, update and delete a crop" classname="crud.spec.ts" time="2.973">
+<testsuite name="dashboard.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="chromium" tests="3" failures="0" skipped="0" time="3.76" errors="0">
+<testcase name="Dashboard indicators and filters › shows the indicators the API computes" classname="dashboard.spec.ts" time="1.263">
 </testcase>
-<testcase name="Admin manages reference data › create a region and edit it" classname="crud.spec.ts" time="2.073">
+<testcase name="Dashboard indicators and filters › a region filter narrows the indicators to that region" classname="dashboard.spec.ts" time="1.391">
 </testcase>
-<testcase name="Admin manages reference data › link a disease to crops (the many-to-many relation)" classname="crud.spec.ts" time="2.924">
-</testcase>
-<testcase name="Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7)" classname="crud.spec.ts" time="2.186">
-</testcase>
-<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request" classname="crud.spec.ts" time="3.016">
-</testcase>
-<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming" classname="crud.spec.ts" time="2.99">
+<testcase name="Dashboard indicators and filters › a date range with no submissions empties the indicators and charts" classname="dashboard.spec.ts" time="1.106">
 </testcase>
 </testsuite>
-<testsuite name="diagnosis-workflow.spec.ts" timestamp="2026-11-11T08:19:46.997Z" hostname="firefox" tests="2" failures="0" skipped="0" time="33.49" errors="0">
-<testcase name="a photo goes from upload to closed case: model, review, chat, close" classname="diagnosis-workflow.spec.ts" time="24.564">
+<testsuite name="diagnosis-workflow.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="chromium" tests="2" failures="0" skipped="0" time="21.803" errors="0">
+<testcase name="a photo goes from upload to closed case: model, review, chat, close" classname="diagnosis-workflow.spec.ts" time="19.123">
 </testcase>
-<testcase name="a farmer never sees another farmer’s submission (rule 1)" classname="diagnosis-workflow.spec.ts" time="8.926">
+<testcase name="a farmer never sees another farmer’s submission (rule 1)" classname="diagnosis-workflow.spec.ts" time="2.68">
+</testcase>
+</testsuite>
+<testsuite name="accessibility.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="firefox" tests="8" failures="0" skipped="0" time="25.152" errors="0">
+<testcase name="/login (signed out) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.98">
+</testcase>
+<testcase name="/request (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.822">
+</testcase>
+<testcase name="/history (farmer) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.013">
+</testcase>
+<testcase name="/dashboard (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="4.41">
+</testcase>
+<testcase name="/review (agronomist) has no serious accessibility violations" classname="accessibility.spec.ts" time="2.979">
+</testcase>
+<testcase name="/reference-data (admin) has no serious accessibility violations" classname="accessibility.spec.ts" time="3.046">
+</testcase>
+<testcase name="a reviewed submission page has no serious accessibility violations" classname="accessibility.spec.ts" time="2.919">
+</testcase>
+<testcase name="the Arabic interface is right to left and passes the same audit" classname="accessibility.spec.ts" time="1.983">
+</testcase>
+</testsuite>
+<testsuite name="auth-and-roles.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="firefox" tests="9" failures="0" skipped="0" time="79.054" errors="0">
+<testcase name="Sign-in and rights per role › farmer signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.176">
+</testcase>
+<testcase name="Sign-in and rights per role › agronomist signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="2.217">
+</testcase>
+<testcase name="Sign-in and rights per role › admin signs in and lands on their own home page" classname="auth-and-roles.spec.ts" time="1.591">
+</testcase>
+<testcase name="Sign-in and rights per role › a wrong password is refused with a message and no session" classname="auth-and-roles.spec.ts" time="1.09">
+</testcase>
+<testcase name="Sign-in and rights per role › signed-out visitors are sent to the sign-in page" classname="auth-and-roles.spec.ts" time="0.706">
+</testcase>
+<testcase name="Sign-in and rights per role › a farmer only sees farmer pages and cannot open staff or admin pages" classname="auth-and-roles.spec.ts" time="62.849">
+</testcase>
+<testcase name="Sign-in and rights per role › an agronomist reviews but cannot manage users or reference data" classname="auth-and-roles.spec.ts" time="6.556">
+</testcase>
+<testcase name="Sign-in and rights per role › the API itself refuses what the UI hides (403 for an agronomist)" classname="auth-and-roles.spec.ts" time="1.235">
+</testcase>
+<testcase name="Sign-in and rights per role › signing out ends the session" classname="auth-and-roles.spec.ts" time="1.634">
+</testcase>
+</testsuite>
+<testsuite name="crud.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="firefox" tests="6" failures="0" skipped="0" time="15.386" errors="0">
+<testcase name="Admin manages reference data › create, read, update and delete a crop" classname="crud.spec.ts" time="2.727">
+</testcase>
+<testcase name="Admin manages reference data › create a region and edit it" classname="crud.spec.ts" time="2.547">
+</testcase>
+<testcase name="Admin manages reference data › link a disease to crops (the many-to-many relation)" classname="crud.spec.ts" time="3.648">
+</testcase>
+<testcase name="Admin manages reference data › a crop still used by submissions cannot be deleted (rule 7)" classname="crud.spec.ts" time="2.037">
+</testcase>
+<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › edit the details of a pending request" classname="crud.spec.ts" time="2.46">
+</testcase>
+<testcase name="Farmer edits and deletes a request while it waits for the model (rule 8) › delete a pending request after confirming" classname="crud.spec.ts" time="1.967">
+</testcase>
+</testsuite>
+<testsuite name="dashboard.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="firefox" tests="3" failures="0" skipped="0" time="5.326" errors="0">
+<testcase name="Dashboard indicators and filters › shows the indicators the API computes" classname="dashboard.spec.ts" time="1.862">
+</testcase>
+<testcase name="Dashboard indicators and filters › a region filter narrows the indicators to that region" classname="dashboard.spec.ts" time="1.945">
+</testcase>
+<testcase name="Dashboard indicators and filters › a date range with no submissions empties the indicators and charts" classname="dashboard.spec.ts" time="1.519">
+</testcase>
+</testsuite>
+<testsuite name="diagnosis-workflow.spec.ts" timestamp="2026-11-11T10:30:30.035Z" hostname="firefox" tests="2" failures="0" skipped="0" time="18.211" errors="0">
+<testcase name="a photo goes from upload to closed case: model, review, chat, close" classname="diagnosis-workflow.spec.ts" time="14.062">
+</testcase>
+<testcase name="a farmer never sees another farmer’s submission (rule 1)" classname="diagnosis-workflow.spec.ts" time="4.149">
 </testcase>
 </testsuite>
 </testsuites>
