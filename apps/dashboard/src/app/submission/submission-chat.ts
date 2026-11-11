@@ -53,7 +53,8 @@ const MAX_LENGTH = 2000;
       @if (closed()) {
         <p class="pending-note">{{ 'chat.closed' | t }}</p>
       } @else {
-        <form class="chat-form" (ngSubmit)="send()">
+        <!-- A plain (submit): (ngSubmit) needs NgForm, and this form has only a standalone control. -->
+        <form class="chat-form" (submit)="$event.preventDefault(); send()">
           <label class="field">
             <textarea
               [formControl]="draft"
