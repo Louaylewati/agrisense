@@ -1,0 +1,315 @@
+Created admin 'e2e_admin'.
+Created farmer 'e2e_farmer'.
+Created agronomist 'e2e_agronomist'.
+26 objects imported automatically (use -v 2 for details).
+
+Seeded 8 pending submissions.
+Seed complete: 35 submissions.
+[11/Nov/2026 08:19:13] "GET /admin/login/ HTTP/1.1" 200 4294
+[11/Nov/2026 08:19:14] "POST /api/auth/token/ HTTP/1.1" 200 594
+[11/Nov/2026 08:19:14] "POST /api/auth/token/ HTTP/1.1" 200 599
+[11/Nov/2026 08:19:14] "POST /api/auth/token/ HTTP/1.1" 200 606
+[11/Nov/2026 08:19:14] "POST /api/auth/token/ HTTP/1.1" 200 591
+[11/Nov/2026 08:19:14] "GET /api/crops/ HTTP/1.1" 200 229
+[11/Nov/2026 08:19:14] "GET /api/regions/ HTTP/1.1" 200 46
+[11/Nov/2026 08:19:15] "GET /api/diseases/ HTTP/1.1" 200 586
+AXES: New login failure by {username: "********************", ip_address: "********************", user_agent: "PostmanRuntime/7.39.1", path_info: "/api/auth/token/"}. Created new record in the database.
+Unauthorized: /api/auth/token/
+[11/Nov/2026 08:19:15] "POST /api/auth/token/ HTTP/1.1" 401 48
+[11/Nov/2026 08:19:15] "POST /api/auth/token/ HTTP/1.1" 200 594
+[11/Nov/2026 08:19:15] "GET /api/auth/me/ HTTP/1.1" 200 109
+Unauthorized: /api/auth/me/
+[11/Nov/2026 08:19:15] "GET /api/auth/me/ HTTP/1.1" 401 172
+[11/Nov/2026 08:19:15] "POST /api/auth/token/refresh/ HTTP/1.1" 200 599
+Unauthorized: /api/auth/token/refresh/
+[11/Nov/2026 08:19:15] "POST /api/auth/token/refresh/ HTTP/1.1" 401 51
+Bad Request: /api/auth/token/register/
+[11/Nov/2026 08:19:15] "POST /api/auth/token/register/ HTTP/1.1" 400 80
+[11/Nov/2026 08:19:15] "POST /api/auth/token/register/ HTTP/1.1" 201 622
+Bad Request: /api/auth/token/register/
+[11/Nov/2026 08:19:15] "POST /api/auth/token/register/ HTTP/1.1" 400 84
+Unauthorized: /api/auth/me/
+[11/Nov/2026 08:19:15] "GET /api/auth/me/ HTTP/1.1" 401 58
+[11/Nov/2026 08:19:16] "GET /api/auth/me/ HTTP/1.1" 200 97
+[11/Nov/2026 08:19:16] "GET /api/auth/me/ HTTP/1.1" 200 109
+[11/Nov/2026 08:19:16] "GET /api/auth/me/ HTTP/1.1" 200 94
+Unauthorized: /api/crops/
+[11/Nov/2026 08:19:16] "GET /api/crops/ HTTP/1.1" 401 58
+[11/Nov/2026 08:19:16] "GET /api/crops/ HTTP/1.1" 200 229
+[11/Nov/2026 08:19:16] "GET /api/crops/ HTTP/1.1" 200 229
+[11/Nov/2026 08:19:16] "GET /api/crops/ HTTP/1.1" 200 229
+Unauthorized: /api/crops/
+[11/Nov/2026 08:19:16] "POST /api/crops/ HTTP/1.1" 401 58
+Forbidden: /api/crops/
+[11/Nov/2026 08:19:16] "POST /api/crops/ HTTP/1.1" 403 63
+Forbidden: /api/crops/
+[11/Nov/2026 08:19:16] "POST /api/crops/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:16] "POST /api/crops/ HTTP/1.1" 201 58
+Unauthorized: /api/crops/4/
+[11/Nov/2026 08:19:16] "PATCH /api/crops/4/ HTTP/1.1" 401 58
+Forbidden: /api/crops/4/
+[11/Nov/2026 08:19:16] "PATCH /api/crops/4/ HTTP/1.1" 403 63
+Forbidden: /api/crops/4/
+[11/Nov/2026 08:19:16] "PATCH /api/crops/4/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:16] "PATCH /api/crops/4/ HTTP/1.1" 200 47
+Unauthorized: /api/regions/
+[11/Nov/2026 08:19:16] "POST /api/regions/ HTTP/1.1" 401 58
+Forbidden: /api/regions/
+[11/Nov/2026 08:19:17] "POST /api/regions/ HTTP/1.1" 403 63
+Forbidden: /api/regions/
+[11/Nov/2026 08:19:17] "POST /api/regions/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:17] "POST /api/regions/ HTTP/1.1" 201 66
+Unauthorized: /api/submissions/
+[11/Nov/2026 08:19:17] "GET /api/submissions/ HTTP/1.1" 401 58
+[11/Nov/2026 08:19:17] "GET /api/submissions/ HTTP/1.1" 200 4502
+[11/Nov/2026 08:19:17] "GET /api/submissions/ HTTP/1.1" 200 8615
+[11/Nov/2026 08:19:17] "GET /api/submissions/ HTTP/1.1" 200 8615
+Unauthorized: /api/submissions/
+[11/Nov/2026 08:19:17] "POST /api/submissions/ HTTP/1.1" 401 58
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:17] "POST /api/submissions/ HTTP/1.1" 400 36
+Forbidden: /api/submissions/
+[11/Nov/2026 08:19:17] "POST /api/submissions/ HTTP/1.1" 403 63
+Forbidden: /api/submissions/
+[11/Nov/2026 08:19:17] "POST /api/submissions/ HTTP/1.1" 403 63
+Unauthorized: /api/stats/
+[11/Nov/2026 08:19:17] "GET /api/stats/ HTTP/1.1" 401 58
+Forbidden: /api/stats/
+[11/Nov/2026 08:19:17] "GET /api/stats/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:17] "GET /api/stats/ HTTP/1.1" 200 1193
+[11/Nov/2026 08:19:17] "GET /api/stats/ HTTP/1.1" 200 1193
+Unauthorized: /api/map/
+[11/Nov/2026 08:19:17] "GET /api/map/ HTTP/1.1" 401 58
+Forbidden: /api/map/
+[11/Nov/2026 08:19:18] "GET /api/map/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:18] "GET /api/map/ HTTP/1.1" 200 41
+[11/Nov/2026 08:19:18] "GET /api/map/ HTTP/1.1" 200 41
+Unauthorized: /api/model-performance/
+[11/Nov/2026 08:19:18] "GET /api/model-performance/ HTTP/1.1" 401 58
+Forbidden: /api/model-performance/
+[11/Nov/2026 08:19:18] "GET /api/model-performance/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:18] "GET /api/model-performance/ HTTP/1.1" 200 706
+[11/Nov/2026 08:19:18] "GET /api/model-performance/ HTTP/1.1" 200 706
+Unauthorized: /api/training-set/
+[11/Nov/2026 08:19:18] "GET /api/training-set/ HTTP/1.1" 401 58
+Forbidden: /api/training-set/
+[11/Nov/2026 08:19:18] "GET /api/training-set/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:18] "GET /api/training-set/ HTTP/1.1" 200 96
+[11/Nov/2026 08:19:18] "GET /api/training-set/ HTTP/1.1" 200 96
+Unauthorized: /api/audit-log/
+[11/Nov/2026 08:19:18] "GET /api/audit-log/ HTTP/1.1" 401 58
+Forbidden: /api/audit-log/
+[11/Nov/2026 08:19:18] "GET /api/audit-log/ HTTP/1.1" 403 63
+Forbidden: /api/audit-log/
+[11/Nov/2026 08:19:18] "GET /api/audit-log/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:18] "GET /api/audit-log/ HTTP/1.1" 200 12609
+Unauthorized: /api/users/
+[11/Nov/2026 08:19:18] "GET /api/users/ HTTP/1.1" 401 58
+Forbidden: /api/users/
+[11/Nov/2026 08:19:19] "GET /api/users/ HTTP/1.1" 403 63
+Forbidden: /api/users/
+[11/Nov/2026 08:19:19] "GET /api/users/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:19] "GET /api/users/ HTTP/1.1" 200 1053
+Unauthorized: /api/users/4/
+[11/Nov/2026 08:19:19] "PATCH /api/users/4/ HTTP/1.1" 401 58
+Forbidden: /api/users/4/
+[11/Nov/2026 08:19:19] "PATCH /api/users/4/ HTTP/1.1" 403 63
+Forbidden: /api/users/4/
+[11/Nov/2026 08:19:19] "PATCH /api/users/4/ HTTP/1.1" 403 63
+[11/Nov/2026 08:19:19] "PATCH /api/users/4/ HTTP/1.1" 200 196
+[11/Nov/2026 08:19:19] "POST /api/crops/ HTTP/1.1" 201 56
+Bad Request: /api/crops/
+[11/Nov/2026 08:19:19] "POST /api/crops/ HTTP/1.1" 400 48
+Bad Request: /api/crops/
+[11/Nov/2026 08:19:19] "POST /api/crops/ HTTP/1.1" 400 36
+[11/Nov/2026 08:19:19] "GET /api/crops/7/ HTTP/1.1" 200 56
+[11/Nov/2026 08:19:19] "PUT /api/crops/7/ HTTP/1.1" 200 67
+[11/Nov/2026 08:19:19] "PATCH /api/crops/7/ HTTP/1.1" 200 67
+[11/Nov/2026 08:19:20] "POST /api/diseases/ HTTP/1.1" 201 92
+[11/Nov/2026 08:19:20] "PATCH /api/diseases/4/ HTTP/1.1" 200 90
+[11/Nov/2026 08:19:20] "DELETE /api/diseases/4/ HTTP/1.1" 204 0
+[11/Nov/2026 08:19:20] "DELETE /api/crops/7/ HTTP/1.1" 204 0
+Not Found: /api/crops/7/
+[11/Nov/2026 08:19:20] "GET /api/crops/7/ HTTP/1.1" 404 45
+Conflict: /api/crops/1/
+[11/Nov/2026 08:19:20] "DELETE /api/crops/1/ HTTP/1.1" 409 74
+Conflict: /api/regions/1/
+[11/Nov/2026 08:19:20] "DELETE /api/regions/1/ HTTP/1.1" 409 74
+[11/Nov/2026 08:19:20] "GET /api/crops/1/ HTTP/1.1" 200 42
+[11/Nov/2026 08:19:20] "POST /api/submissions/ HTTP/1.1" 201 455
+[11/Nov/2026 08:19:20] "GET /api/submissions/36/ HTTP/1.1" 200 455
+[11/Nov/2026 08:19:21] "GET /api/submissions/36/ HTTP/1.1" 200 455
+[11/Nov/2026 08:19:22] "GET /api/submissions/36/ HTTP/1.1" 200 455
+[11/Nov/2026 08:19:23] "GET /api/submissions/36/ HTTP/1.1" 200 455
+[11/Nov/2026 08:19:24] "GET /api/submissions/36/ HTTP/1.1" 200 864
+[11/Nov/2026 08:19:24] "GET /api/submissions/36/image/ HTTP/1.1" 200 2326
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:25] "POST /api/submissions/ HTTP/1.1" 400 103
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:25] "POST /api/submissions/ HTTP/1.1" 400 44
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:25] "POST /api/submissions/ HTTP/1.1" 400 36
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:25] "POST /api/submissions/ HTTP/1.1" 400 65
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:25] "POST /api/submissions/ HTTP/1.1" 400 63
+Not Found: /api/submissions/36/
+[11/Nov/2026 08:19:25] "GET /api/submissions/36/ HTTP/1.1" 404 51
+Not Found: /api/submissions/36/image/
+[11/Nov/2026 08:19:25] "GET /api/submissions/36/image/ HTTP/1.1" 404 51
+[11/Nov/2026 08:19:25] "GET /api/submissions/ HTTP/1.1" 200 5368
+[11/Nov/2026 08:19:25] "GET /api/submissions/?ordering=submitted_at HTTP/1.1" 200 9267
+[11/Nov/2026 08:19:25] "GET /api/submissions/?search=pending&status=submitted HTTP/1.1" 200 3459
+[11/Nov/2026 08:19:25] "PATCH /api/submissions/7/ HTTP/1.1" 200 425
+[11/Nov/2026 08:19:25] "PATCH /api/submissions/7/ HTTP/1.1" 200 425
+Forbidden: /api/submissions/7/
+[11/Nov/2026 08:19:25] "PATCH /api/submissions/7/ HTTP/1.1" 403 55
+Not Found: /api/submissions/7/
+[11/Nov/2026 08:19:25] "PATCH /api/submissions/7/ HTTP/1.1" 404 51
+Bad Request: /api/submissions/36/
+[11/Nov/2026 08:19:25] "PATCH /api/submissions/36/ HTTP/1.1" 400 73
+Bad Request: /api/submissions/36/
+[11/Nov/2026 08:19:26] "DELETE /api/submissions/36/ HTTP/1.1" 400 73
+[11/Nov/2026 08:19:26] "DELETE /api/submissions/8/ HTTP/1.1" 204 0
+Not Found: /api/submissions/8/
+[11/Nov/2026 08:19:26] "GET /api/submissions/8/ HTTP/1.1" 404 51
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/messages/ HTTP/1.1" 201 159
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/messages/ HTTP/1.1" 201 176
+[11/Nov/2026 08:19:26] "GET /api/submissions/36/messages/ HTTP/1.1" 200 338
+[11/Nov/2026 08:19:26] "GET /api/submissions/36/messages/?after=1 HTTP/1.1" 200 178
+Bad Request: /api/submissions/36/messages/
+[11/Nov/2026 08:19:26] "GET /api/submissions/36/messages/?after=abc HTTP/1.1" 400 33
+Bad Request: /api/submissions/36/messages/
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/messages/ HTTP/1.1" 400 41
+Bad Request: /api/submissions/36/messages/
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/messages/ HTTP/1.1" 400 64
+Not Found: /api/submissions/36/messages/
+[11/Nov/2026 08:19:26] "GET /api/submissions/36/messages/ HTTP/1.1" 404 51
+Forbidden: /api/submissions/36/review/
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/review/ HTTP/1.1" 403 63
+Forbidden: /api/submissions/36/prediction/
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/prediction/ HTTP/1.1" 403 63
+Bad Request: /api/submissions/36/close/
+[11/Nov/2026 08:19:26] "POST /api/submissions/36/close/ HTTP/1.1" 400 58
+[11/Nov/2026 08:19:27] "POST /api/submissions/36/review/ HTTP/1.1" 200 1081
+Bad Request: /api/submissions/36/review/
+[11/Nov/2026 08:19:27] "POST /api/submissions/36/review/ HTTP/1.1" 400 82
+Bad Request: /api/submissions/36/review/
+[11/Nov/2026 08:19:27] "POST /api/submissions/36/review/ HTTP/1.1" 400 70
+[11/Nov/2026 08:19:27] "POST /api/submissions/36/close/ HTTP/1.1" 200 1104
+Bad Request: /api/submissions/36/close/
+[11/Nov/2026 08:19:27] "POST /api/submissions/36/close/ HTTP/1.1" 400 55
+Bad Request: /api/submissions/36/messages/
+[11/Nov/2026 08:19:27] "POST /api/submissions/36/messages/ HTTP/1.1" 400 59
+[11/Nov/2026 08:19:27] "GET /api/training-set/ HTTP/1.1" 200 235
+[11/Nov/2026 08:19:27] "GET /api/submissions/ HTTP/1.1" 200 9294
+[11/Nov/2026 08:19:27] "GET /api/submissions/?page=2 HTTP/1.1" 200 7114
+Not Found: /api/submissions/
+[11/Nov/2026 08:19:27] "GET /api/submissions/?page=999 HTTP/1.1" 404 26
+[11/Nov/2026 08:19:27] "GET /api/submissions/?search=API%20bulk%20case%2007 HTTP/1.1" 200 477
+[11/Nov/2026 08:19:27] "GET /api/submissions/?search=e2e_other_farmer HTTP/1.1" 200 8639
+[11/Nov/2026 08:19:27] "GET /api/submissions/?status=closed HTTP/1.1" 200 1156
+Bad Request: /api/submissions/
+[11/Nov/2026 08:19:27] "GET /api/submissions/?status=lost HTTP/1.1" 400 79
+[11/Nov/2026 08:19:27] "GET /api/submissions/?ordering=-submitted_at HTTP/1.1" 200 9317
+[11/Nov/2026 08:19:28] "GET /api/submissions/?ordering=submitted_at HTTP/1.1" 200 9273
+[11/Nov/2026 08:19:28] "GET /api/submissions/?submitted_after=2999-01-01 HTTP/1.1" 200 52
+[11/Nov/2026 08:19:28] "GET /api/stats/ HTTP/1.1" 200 1224
+[11/Nov/2026 08:19:28] "GET /api/stats/?submitted_after=2999-01-01 HTTP/1.1" 200 177
+[11/Nov/2026 08:19:28] "GET /api/map/ HTTP/1.1" 200 248
+[11/Nov/2026 08:19:28] "GET /api/model-performance/ HTTP/1.1" 200 784
+[11/Nov/2026 08:19:28] "GET /api/audit-log/?content_type__model=submission&search=submission%20%2336 HTTP/1.1" 200 1553
+[11/Nov/2026 08:19:28] "GET /api/users/?role=agronomist HTTP/1.1" 200 255
+Bad Request: /api/users/1/
+[11/Nov/2026 08:19:28] "PATCH /api/users/1/ HTTP/1.1" 400 78
+[11/Nov/2026 08:19:28] "PATCH /api/users/4/ HTTP/1.1" 200 200
+[11/Nov/2026 08:19:28] "PATCH /api/users/4/ HTTP/1.1" 200 196
+[11/Nov/2026 08:19:28] "PATCH /api/users/4/ HTTP/1.1" 200 196
+[11/Nov/2026 08:19:28] "GET /api/auth/csrf/ HTTP/1.1" 200 29
+[11/Nov/2026 08:19:29] "POST /api/auth/login/ HTTP/1.1" 200 97
+[11/Nov/2026 08:19:29] "GET /api/auth/me/ HTTP/1.1" 200 97
+Forbidden: /api/submissions/7/messages/
+[11/Nov/2026 08:19:29] "POST /api/submissions/7/messages/ HTTP/1.1" 403 45
+[11/Nov/2026 08:19:29] "POST /api/submissions/7/messages/ HTTP/1.1" 201 146
+[11/Nov/2026 08:19:29] "POST /api/auth/logout/ HTTP/1.1" 204 0
+Unauthorized: /api/auth/me/
+[11/Nov/2026 08:19:29] "GET /api/auth/me/ HTTP/1.1" 401 58
+[11/Nov/2026 08:19:29] "POST /api/auth/token/logout/ HTTP/1.1" 204 0
+Unauthorized: /api/auth/token/refresh/
+[11/Nov/2026 08:19:29] "POST /api/auth/token/refresh/ HTTP/1.1" 401 51
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [AuditLogView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [AuditLogView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [AuditLogView > AuditLogSerializer]: unable to resolve type hint for function "get_actor". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [AuditLogView > AuditLogSerializer]: unable to resolve type hint for function "get_changes". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [CsrfCookieView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [DevCredentialsView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [LoginView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [LogoutView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [CurrentUserView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Warning [CurrentUserView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Warning [CurrentUserView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [RefreshView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [RegistrationView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [TokenLoginView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [TokenLogoutView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [TokenRefreshView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Error [TokenRegistrationView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [CropListView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [CropListView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [CropDetailView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [CropDetailView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [DiseaseListView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [DiseaseListView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [DiseaseDetailView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [DiseaseDetailView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [MapView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [MapView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [MapView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [ModelPerformanceView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [ModelPerformanceView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [ModelPerformanceView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [RegionListView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [RegionListView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [RegionDetailView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [RegionDetailView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/venv/lib/python3.14/site-packages/drf_spectacular/views.py: Warning [SpectacularAPIView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/venv/lib/python3.14/site-packages/drf_spectacular/views.py: Warning [SpectacularAPIView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [StatsView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [StatsView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [StatsView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionListCreateView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionListCreateView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionListCreateView > SubmissionSerializer]: unable to resolve type hint for function "get_farmer_name". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionListCreateView > SubmissionSerializer]: unable to resolve type hint for function "get_region_name". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionListCreateView > SubmissionSerializer]: unable to resolve type hint for function "get_diagnosis". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionListCreateView > SubmissionSerializer]: unable to resolve type hint for function "get_verified_label". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionDetailView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionDetailView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionDetailView > SubmissionSerializer]: unable to resolve type hint for function "get_farmer_name". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionDetailView > SubmissionSerializer]: unable to resolve type hint for function "get_region_name". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionDetailView > SubmissionSerializer]: unable to resolve type hint for function "get_diagnosis". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionDetailView > SubmissionSerializer]: unable to resolve type hint for function "get_verified_label". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [SubmissionCloseView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionCloseView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionCloseView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [SubmissionImageView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionImageView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionImageView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionMessagesView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionMessagesView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/serializers.py: Warning [SubmissionMessagesView > MessageSerializer]: unable to resolve type hint for function "get_sender_name". Consider using a type hint or @extend_schema_field. Defaulting to string.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [SubmissionPredictionView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionPredictionView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionPredictionView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [SubmissionReviewView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionReviewView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [SubmissionReviewView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Error [TrainingSetExportView]: unable to guess serializer. This is graceful fallback handling for APIViews. Consider using GenericAPIView as view base class, if view is under your control. Either way you may want to add a serializer_class (or method). Ignoring view for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [TrainingSetExportView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/core/views.py: Warning [TrainingSetExportView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Warning [UserListView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Warning [UserListView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Warning [UserDetailView]: could not resolve authenticator <class 'accounts.authentication.CookieJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+/home/louay/projects/agrisense/apps/backend/accounts/views.py: Warning [UserDetailView]: could not resolve authenticator <class 'accounts.authentication.BearerJWTAuthentication'>. There was no OpenApiAuthenticationExtension registered for that class. Try creating one by subclassing it. Ignoring for now.
+[11/Nov/2026 08:19:31] "GET /api/schema/?format=json HTTP/1.1" 200 88257
+Terminated                 "$PY" manage.py runserver "127.0.0.1:$PORT" --noreload

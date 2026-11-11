@@ -30,6 +30,8 @@ Layers:
   unit-ml         ML pipeline tests (pytest, apps/ml/.venv), JUnit XML
   sast            Bandit (HTML + JSON) and Ruff on the backend
   sca             pip-audit (backend, ML) and npm audit (dashboard), JSON
+  api             Postman collection run by Newman against a throwaway backend (starts it),
+                  HTML report (htmlextra) + JUnit XML
   e2e             Playwright on Chromium, Firefox and WebKit against the real stack (starts it),
                   HTML report + JUnit XML + traces. E2E_BROWSERS=chromium,firefox to choose
   all             ${OFFLINE_LAYERS[*]}
@@ -162,6 +164,41 @@ layer_sca() {
   local npm=${PIPESTATUS[0]}
   local code=$(( backend != 0 || npm != 0 ))
   record sca "$code" "pip-audit backend exit $backend, ML exit $ml (informative); npm audit (high+) exit $npm"
+}
+
+layer_api() {
+  prepare api
+  local port=8200 fixtures="$ROOT/testing/stack/fixtures"
+  # Rule 5 needs a real image over 5 MB: random pixels do not compress.
+  mkdir -p "$fixtures/generated"
+  "$PY/python" -c "import os; from PIL import Image; Image.frombytes('RGB', (1450, 1450), os.urandom(1450 * 1450 * 3)).save('$fixtures/generated/too-big.png')"
+  node "$ROOT/testing/api/build-collection.mjs" | tee -a "$LOG"
+
+  BACKEND_PORT=$port bash "$ROOT/testing/stack/start-backend.sh" > "$OUT/backend.log" 2>&1 &
+  local server=$!
+  local ready=0
+  for _ in $(seq 1 90); do
+    if curl -sf -o /dev/null "http://127.0.0.1:$port/admin/login/"; then ready=1; break; fi
+    sleep 1
+  done
+  if [[ $ready -ne 1 ]]; then
+    echo "The test backend did not start; see reports/api/backend.log" | tee -a "$LOG"
+    kill "$server" 2>/dev/null; record api 1 "backend did not start"; return
+  fi
+
+  (cd "$ROOT" && npx newman run testing/api/agrisense.postman_collection.json \
+      --env-var "baseUrl=http://127.0.0.1:$port" --working-dir "$fixtures" \
+      --reporters cli,junit,htmlextra \
+      --reporter-junit-export "$OUT/junit.xml" \
+      --reporter-htmlextra-export "$OUT/report.html" \
+      --reporter-htmlextra-title "AgriSense API contract tests" \
+      --color off) 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  # Stop the server and its worker (the launcher's trap stops the worker).
+  pkill -TERM -P "$server" 2>/dev/null; kill "$server" 2>/dev/null; wait "$server" 2>/dev/null
+  local tally; tally="$(grep -E '^│ +(requests|assertions) ' "$LOG" | tail -2 \
+    | awk -F'│' '{gsub(/ /, "", $2); gsub(/ /, "", $3); gsub(/ /, "", $4); printf "%s%s %s (%s failed)", sep, $3, $2, $4; sep=", "}')"
+  record api "$code" "${tally:-see console.log}"
 }
 
 layer_e2e() {

@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="AgriSense API contract tests" tests="159" time="10.845">
+  <testsuite name="00 Setup / Sign in farmer (Bearer)" id="b14b6afd-5cf6-474d-b2e6-0260cda39065" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.150">
+    <testcase name="status is 200" time="0.150" classname="00SetupSignInFarmerBearer"/>
+    <testcase name="returns an access and a refresh token" time="0.150" classname="00SetupSignInFarmerBearer"/>
+    <testcase name="the user is e2e_farmer" time="0.150" classname="00SetupSignInFarmerBearer"/>
+  </testsuite>
+  <testsuite name="00 Setup / Sign in other (Bearer)" id="21a97708-cd4b-4455-a31e-cac2fa4327fa" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.113">
+    <testcase name="status is 200" time="0.113" classname="00SetupSignInOtherBearer"/>
+    <testcase name="returns an access and a refresh token" time="0.113" classname="00SetupSignInOtherBearer"/>
+    <testcase name="the user is e2e_other_farmer" time="0.113" classname="00SetupSignInOtherBearer"/>
+  </testsuite>
+  <testsuite name="00 Setup / Sign in agronomist (Bearer)" id="e861ad66-d8a9-4bb6-9ca2-0362840333c0" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.195">
+    <testcase name="status is 200" time="0.195" classname="00SetupSignInAgronomistBearer"/>
+    <testcase name="returns an access and a refresh token" time="0.195" classname="00SetupSignInAgronomistBearer"/>
+    <testcase name="the user is e2e_agronomist" time="0.195" classname="00SetupSignInAgronomistBearer"/>
+  </testsuite>
+  <testsuite name="00 Setup / Sign in admin (Bearer)" id="fc094cda-f28b-40f2-bc3d-e9f359eae8cd" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.139">
+    <testcase name="status is 200" time="0.139" classname="00SetupSignInAdminBearer"/>
+    <testcase name="returns an access and a refresh token" time="0.139" classname="00SetupSignInAdminBearer"/>
+    <testcase name="the user is e2e_admin" time="0.139" classname="00SetupSignInAdminBearer"/>
+  </testsuite>
+  <testsuite name="00 Setup / Crops (look up ids)" id="5f33a511-64c8-4c99-9438-4656bbae3648" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="status is 200" time="0.049" classname="00SetupCropsLookUpIds"/>
+    <testcase name="seeded crops are present" time="0.049" classname="00SetupCropsLookUpIds"/>
+  </testsuite>
+  <testsuite name="00 Setup / Regions (look up ids)" id="87ea1cfb-1bb8-49e8-b5ce-3e410a874d8f" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.049">
+    <testcase name="status is 200" time="0.049" classname="00SetupRegionsLookUpIds"/>
+  </testsuite>
+  <testsuite name="00 Setup / Diseases (look up ids)" id="7821abc1-092b-4f5e-9794-2fa65162bb31" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.052">
+    <testcase name="status is 200" time="0.052" classname="00SetupDiseasesLookUpIds"/>
+    <testcase name="EF-02.2 the diseases are exactly the model classes" time="0.052" classname="00SetupDiseasesLookUpIds"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.2 wrong password is refused" id="aa565a34-d83e-4e61-a6c1-0419cb51ca6c" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.141">
+    <testcase name="status is 401" time="0.141" classname="01AuthenticationEf01Ef012WrongPasswordIsRefused"/>
+    <testcase name="no token is returned" time="0.141" classname="01AuthenticationEf01Ef012WrongPasswordIsRefused"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.1 sign in with the email instead of the username" id="8cad75b1-fb11-4c76-a187-aea92e7d0814" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.133">
+    <testcase name="status is 200" time="0.133" classname="01AuthenticationEf01Ef011SignInWithTheEmailInsteadOfTheUsername"/>
+    <testcase name="same user" time="0.133" classname="01AuthenticationEf01Ef011SignInWithTheEmailInsteadOfTheUsername"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.1 /me returns the signed-in user" id="6c077882-10ab-4ed4-bb9f-f433207c43dd" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.056">
+    <testcase name="status is 200" time="0.056" classname="01AuthenticationEf01Ef011MeReturnsTheSignedInUser"/>
+    <testcase name="role and username" time="0.056" classname="01AuthenticationEf01Ef011MeReturnsTheSignedInUser"/>
+    <testcase name="the password hash is never exposed" time="0.056" classname="01AuthenticationEf01Ef011MeReturnsTheSignedInUser"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.5 an invalid Bearer token is refused" id="0575e5c5-d252-4ad9-89ee-093ad59f0c6c" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 401" time="0.048" classname="01AuthenticationEf01Ef015AnInvalidBearerTokenIsRefused"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.6 refresh returns a new token pair" id="fadb7744-a635-4503-b086-9b58f86c8538" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.064">
+    <testcase name="status is 200" time="0.064" classname="01AuthenticationEf01Ef016RefreshReturnsANewTokenPair"/>
+    <testcase name="a new refresh token, different from the old one" time="0.064" classname="01AuthenticationEf01Ef016RefreshReturnsANewTokenPair"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.6 the old refresh token no longer works (rotation)" id="0e61e394-c9dd-41e7-801c-94d8f1f3deaf" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.049">
+    <testcase name="status is 401" time="0.049" classname="01AuthenticationEf01Ef016TheOldRefreshTokenNoLongerWorksRotation"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.3 sign-up cannot create an admin" id="a710d017-235a-4935-aae2-1713fac60888" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.075">
+    <testcase name="status is 400" time="0.075" classname="01AuthenticationEf01Ef013SignUpCannotCreateAnAdmin"/>
+    <testcase name="error explains: farmer accounts only" time="0.075" classname="01AuthenticationEf01Ef013SignUpCannotCreateAnAdmin"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.3 sign-up creates a farmer and signs them in" id="3e4d88ba-e707-40f2-ad15-8208972e9478" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.146">
+    <testcase name="status is 201" time="0.146" classname="01AuthenticationEf01Ef013SignUpCreatesAFarmerAndSignsThemIn"/>
+    <testcase name="the new account is a farmer" time="0.146" classname="01AuthenticationEf01Ef013SignUpCreatesAFarmerAndSignsThemIn"/>
+    <testcase name="tokens are returned" time="0.146" classname="01AuthenticationEf01Ef013SignUpCreatesAFarmerAndSignsThemIn"/>
+  </testsuite>
+  <testsuite name="01 Authentication (EF-01) / EF-01.3 a short password is refused at sign-up" id="0be48671-67e3-41b2-8536-db3fe211f02b" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.045">
+    <testcase name="status is 400" time="0.045" classname="01AuthenticationEf01Ef013AShortPasswordIsRefusedAtSignUp"/>
+    <testcase name="the error is on the password field" time="0.045" classname="01AuthenticationEf01Ef013AShortPasswordIsRefusedAtSignUp"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET current user as anon → 401" id="dd003b80-67f5-464f-9f3a-06d210d5fc6e" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="02RightsPerRoleEf0112Iso66GetCurrentUserAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET current user as farmer → 200" id="ea57d0e6-be6d-45ea-a451-19fa940825b9" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="status is 200" time="0.045" classname="02RightsPerRoleEf0112Iso66GetCurrentUserAsFarmer200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET current user as agronomist → 200" id="8188dcc7-7d41-4897-90cf-7ba684af069a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="02RightsPerRoleEf0112Iso66GetCurrentUserAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET current user as admin → 200" id="62c291c0-548e-4e8e-a11d-f2f682f76dbe" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 200" time="0.046" classname="02RightsPerRoleEf0112Iso66GetCurrentUserAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list crops as anon → 401" id="c4fa9242-fbf5-4953-a772-a177264b4f68" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.044">
+    <testcase name="status is 401" time="0.044" classname="02RightsPerRoleEf0112Iso66GetListCropsAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list crops as farmer → 200" id="736f9c38-6291-4bf2-afdf-2df3d6d66d30" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 200" time="0.046" classname="02RightsPerRoleEf0112Iso66GetListCropsAsFarmer200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list crops as agronomist → 200" id="d9355408-240e-46e1-8e10-ab83871c8abd" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 200" time="0.047" classname="02RightsPerRoleEf0112Iso66GetListCropsAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list crops as admin → 200" id="b279241c-f91f-4b5c-83bc-16b8a96feb32" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.044">
+    <testcase name="status is 200" time="0.044" classname="02RightsPerRoleEf0112Iso66GetListCropsAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a crop as anon → 401" id="051b4a5d-f90b-4bf7-b67e-813307f2b2d9" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="02RightsPerRoleEf0112Iso66PostAddACropAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a crop as farmer → 403" id="2cdaa5c7-b0ac-4551-8c0a-36c40fe584f1" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="status is 403" time="0.045" classname="02RightsPerRoleEf0112Iso66PostAddACropAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a crop as agronomist → 403" id="e9ed2433-6095-4429-8430-0bdb7da653ad" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 403" time="0.048" classname="02RightsPerRoleEf0112Iso66PostAddACropAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a crop as admin → 201" id="99681977-84d6-4a7d-8cc3-eda645a73021" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.056">
+    <testcase name="status is 201" time="0.056" classname="02RightsPerRoleEf0112Iso66PostAddACropAsAdmin201"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a crop as anon → 401" id="21206dd6-0e6f-42ae-8c2d-e9bbdd52a89a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 401" time="0.047" classname="02RightsPerRoleEf0112Iso66PatchChangeACropAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a crop as farmer → 403" id="d3513f17-9a11-4b67-b75f-e16a2b677cbd" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="02RightsPerRoleEf0112Iso66PatchChangeACropAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a crop as agronomist → 403" id="233cf324-305e-4555-8e58-f38fba44c1ea" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 403" time="0.046" classname="02RightsPerRoleEf0112Iso66PatchChangeACropAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a crop as admin → 200" id="928fe6cc-09fe-4589-93e7-8f8e402d9651" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.055">
+    <testcase name="status is 200" time="0.055" classname="02RightsPerRoleEf0112Iso66PatchChangeACropAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a region as anon → 401" id="05fd4b66-e908-4c6b-bf52-54be46a727e3" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.043">
+    <testcase name="status is 401" time="0.043" classname="02RightsPerRoleEf0112Iso66PostAddARegionAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a region as farmer → 403" id="9082254b-4307-4737-9e03-a45d6ecb1b9d" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="02RightsPerRoleEf0112Iso66PostAddARegionAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a region as agronomist → 403" id="dac23170-a978-42a0-a12f-d715ed8beeb1" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="status is 403" time="0.045" classname="02RightsPerRoleEf0112Iso66PostAddARegionAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST add a region as admin → 201" id="5f279269-e194-4498-992b-6bbd0e58f485" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.055">
+    <testcase name="status is 201" time="0.055" classname="02RightsPerRoleEf0112Iso66PostAddARegionAsAdmin201"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list submissions as anon → 401" id="a709ba40-e981-4fc3-9b22-3824d95ec58e" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="02RightsPerRoleEf0112Iso66GetListSubmissionsAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list submissions as farmer → 200" id="7d566317-9b34-4574-be67-8c5975a17caa" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.058">
+    <testcase name="status is 200" time="0.058" classname="02RightsPerRoleEf0112Iso66GetListSubmissionsAsFarmer200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list submissions as agronomist → 200" id="766ce28a-0024-4082-a602-42b307c63f76" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.059">
+    <testcase name="status is 200" time="0.059" classname="02RightsPerRoleEf0112Iso66GetListSubmissionsAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET list submissions as admin → 200" id="5912cf40-b3bd-406e-814a-85bb7bc9631f" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.054">
+    <testcase name="status is 200" time="0.054" classname="02RightsPerRoleEf0112Iso66GetListSubmissionsAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST submit a photo as anon → 401" id="faed3232-02b4-445f-a1c2-d1e958a02917" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="status is 401" time="0.045" classname="02RightsPerRoleEf0112Iso66PostSubmitAPhotoAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST submit a photo as farmer → 400" id="fc0afa95-3db4-4877-8507-88a36e59fd32" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 400" time="0.047" classname="02RightsPerRoleEf0112Iso66PostSubmitAPhotoAsFarmer400"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST submit a photo as agronomist → 403" id="dfd93d28-07be-46c3-affd-1ac609441054" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 403" time="0.048" classname="02RightsPerRoleEf0112Iso66PostSubmitAPhotoAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / POST submit a photo as admin → 403" id="963d32a2-55c6-4f68-a10f-05f1c9dfcee7" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.049">
+    <testcase name="status is 403" time="0.049" classname="02RightsPerRoleEf0112Iso66PostSubmitAPhotoAsAdmin403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET dashboard stats as anon → 401" id="e816f139-e470-4b25-ba41-04365fc9bf52" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="status is 401" time="0.045" classname="02RightsPerRoleEf0112Iso66GetDashboardStatsAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET dashboard stats as farmer → 403" id="9b96d424-9cce-4720-b4da-8c6858d7d2e1" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 403" time="0.048" classname="02RightsPerRoleEf0112Iso66GetDashboardStatsAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET dashboard stats as agronomist → 200" id="effca5bd-fbec-496e-96b1-a6cc9e6ed4f1" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.054">
+    <testcase name="status is 200" time="0.054" classname="02RightsPerRoleEf0112Iso66GetDashboardStatsAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET dashboard stats as admin → 200" id="49d8accb-b769-4297-9bad-16e8bf0d53f1" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.054">
+    <testcase name="status is 200" time="0.054" classname="02RightsPerRoleEf0112Iso66GetDashboardStatsAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET map points as anon → 401" id="1609ded5-35f7-4e20-b284-ac048a705f1d" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="02RightsPerRoleEf0112Iso66GetMapPointsAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET map points as farmer → 403" id="dd4e128c-ed1c-4592-a0f9-4d45c251eb7a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="02RightsPerRoleEf0112Iso66GetMapPointsAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET map points as agronomist → 200" id="8951c61b-8d08-4e0b-a923-8a775e645c27" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.052">
+    <testcase name="status is 200" time="0.052" classname="02RightsPerRoleEf0112Iso66GetMapPointsAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET map points as admin → 200" id="d808a4f1-dd3f-4eae-81e9-27fa745631d4" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="02RightsPerRoleEf0112Iso66GetMapPointsAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET model performance as anon → 401" id="82f010ce-0bda-4ae2-b245-1ae461ef9004" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="02RightsPerRoleEf0112Iso66GetModelPerformanceAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET model performance as farmer → 403" id="8e429f37-d5f7-4aea-bd6a-efb93b3f9840" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 403" time="0.046" classname="02RightsPerRoleEf0112Iso66GetModelPerformanceAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET model performance as agronomist → 200" id="50990d6b-8d1e-476e-9d8a-132391a513f4" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="02RightsPerRoleEf0112Iso66GetModelPerformanceAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET model performance as admin → 200" id="858b9484-aec6-4ba6-a685-5f7e59f2452e" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="02RightsPerRoleEf0112Iso66GetModelPerformanceAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET training-set export as anon → 401" id="8fd282a3-bab4-4ec3-9e5f-baab18cbd3d6" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.051">
+    <testcase name="status is 401" time="0.051" classname="02RightsPerRoleEf0112Iso66GetTrainingSetExportAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET training-set export as farmer → 403" id="5ff9a0ab-1316-474e-a3a7-19ae286cb04a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="02RightsPerRoleEf0112Iso66GetTrainingSetExportAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET training-set export as agronomist → 200" id="1d6e4374-1749-4f4d-ad6c-f704f6d2cef7" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 200" time="0.047" classname="02RightsPerRoleEf0112Iso66GetTrainingSetExportAsAgronomist200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET training-set export as admin → 200" id="937f5700-03ee-4506-961c-00ffba2a37aa" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 200" time="0.047" classname="02RightsPerRoleEf0112Iso66GetTrainingSetExportAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET audit log as anon → 401" id="3b680e64-fe73-4c76-b960-963bd9809a70" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="02RightsPerRoleEf0112Iso66GetAuditLogAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET audit log as farmer → 403" id="d25aac4a-c6bd-4ab8-b482-0fb1d033f3b1" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="02RightsPerRoleEf0112Iso66GetAuditLogAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET audit log as agronomist → 403" id="8bae3081-989d-4650-9c26-3d4689eb0193" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 403" time="0.048" classname="02RightsPerRoleEf0112Iso66GetAuditLogAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET audit log as admin → 200" id="6a075aab-9149-47ab-bc77-c1d18da4dbc8" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.056">
+    <testcase name="status is 200" time="0.056" classname="02RightsPerRoleEf0112Iso66GetAuditLogAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET user list as anon → 401" id="05fdab7e-275a-497a-8880-cdd631ca8b9f" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 401" time="0.048" classname="02RightsPerRoleEf0112Iso66GetUserListAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET user list as farmer → 403" id="75c3d61a-4a90-44a3-914f-c6ca5382a7e8" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.052">
+    <testcase name="status is 403" time="0.052" classname="02RightsPerRoleEf0112Iso66GetUserListAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET user list as agronomist → 403" id="8767d5cf-fd02-416a-bf5b-a249de90e46b" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="02RightsPerRoleEf0112Iso66GetUserListAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / GET user list as admin → 200" id="5e3581a5-5f48-4dd6-bc78-234aada0184e" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 200" time="0.047" classname="02RightsPerRoleEf0112Iso66GetUserListAsAdmin200"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a user as anon → 401" id="0c63d287-5159-4b7c-b323-05a7e9dcd980" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.044">
+    <testcase name="status is 401" time="0.044" classname="02RightsPerRoleEf0112Iso66PatchChangeAUserAsAnon401"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a user as farmer → 403" id="7053c48b-c0ef-4520-b6b2-889f964137ff" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.051">
+    <testcase name="status is 403" time="0.051" classname="02RightsPerRoleEf0112Iso66PatchChangeAUserAsFarmer403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a user as agronomist → 403" id="261bc013-79b8-492b-9bcc-5e7c643700ff" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 403" time="0.048" classname="02RightsPerRoleEf0112Iso66PatchChangeAUserAsAgronomist403"/>
+  </testsuite>
+  <testsuite name="02 Rights per role (EF-01.12, ISO 6.6) / PATCH change a user as admin → 200" id="659701ef-2f19-417a-87ae-8a38c0aa8b98" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.120">
+    <testcase name="status is 200" time="0.120" classname="02RightsPerRoleEf0112Iso66PatchChangeAUserAsAdmin200"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Create a crop" id="8237610d-b735-4eab-a717-1e20652e1d30" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.088">
+    <testcase name="status is 201" time="0.088" classname="03ReferenceDataCrudEf02Rg07CreateACrop"/>
+    <testcase name="id and fields" time="0.088" classname="03ReferenceDataCrudEf02Rg07CreateACrop"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / A crop name must be unique" id="e290d495-f9c3-42f2-b548-e2ac59f880b8" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.046">
+    <testcase name="status is 400" time="0.046" classname="03ReferenceDataCrudEf02Rg07ACropNameMustBeUnique"/>
+    <testcase name="the error is on name" time="0.046" classname="03ReferenceDataCrudEf02Rg07ACropNameMustBeUnique"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / A crop needs a name" id="97e40ad5-8d4a-4814-a69e-b1aa86e7ae07" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 400" time="0.047" classname="03ReferenceDataCrudEf02Rg07ACropNeedsAName"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Read the crop" id="53a93074-c422-4be4-a41f-64004c0ab281" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="status is 200" time="0.049" classname="03ReferenceDataCrudEf02Rg07ReadTheCrop"/>
+    <testcase name="same crop" time="0.049" classname="03ReferenceDataCrudEf02Rg07ReadTheCrop"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Replace the crop (PUT)" id="48eae2aa-2948-4724-9e07-c62455aaf20b" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.091">
+    <testcase name="status is 200" time="0.091" classname="03ReferenceDataCrudEf02Rg07ReplaceTheCropPut"/>
+    <testcase name="both fields changed" time="0.091" classname="03ReferenceDataCrudEf02Rg07ReplaceTheCropPut"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Update one field (PATCH)" id="6ce6db03-450f-4e51-93a7-783c51e914c5" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.060">
+    <testcase name="status is 200" time="0.060" classname="03ReferenceDataCrudEf02Rg07UpdateOneFieldPatch"/>
+    <testcase name="category changed, name kept" time="0.060" classname="03ReferenceDataCrudEf02Rg07UpdateOneFieldPatch"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Create a disease linked to two crops (N-N)" id="7b2935a1-d7bc-4e49-8977-fe971a444c77" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.066">
+    <testcase name="status is 201" time="0.066" classname="03ReferenceDataCrudEf02Rg07CreateADiseaseLinkedToTwoCropsNN"/>
+    <testcase name="linked to both crops" time="0.066" classname="03ReferenceDataCrudEf02Rg07CreateADiseaseLinkedToTwoCropsNN"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Unlink one crop from the disease" id="d65231e5-63ae-4385-ac6b-11780381f4e3" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="status is 200" time="0.062" classname="03ReferenceDataCrudEf02Rg07UnlinkOneCropFromTheDisease"/>
+    <testcase name="only Bean is left" time="0.062" classname="03ReferenceDataCrudEf02Rg07UnlinkOneCropFromTheDisease"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Delete the disease" id="44f181ad-2e3f-4a06-99b6-46a522a254f5" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.055">
+    <testcase name="status is 204" time="0.055" classname="03ReferenceDataCrudEf02Rg07DeleteTheDisease"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / Delete the crop" id="122fae58-f3b3-4e17-b767-e0e2edd3289a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.060">
+    <testcase name="status is 204" time="0.060" classname="03ReferenceDataCrudEf02Rg07DeleteTheCrop"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / The deleted crop is gone" id="30834183-1405-4cf9-a947-c7a2b310cefa" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.053">
+    <testcase name="status is 404" time="0.053" classname="03ReferenceDataCrudEf02Rg07TheDeletedCropIsGone"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / RG-07 a crop used by submissions cannot be deleted" id="20bc5d33-a8f7-4ba3-a5c6-184b26e77e19" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.057">
+    <testcase name="status is 409" time="0.057" classname="03ReferenceDataCrudEf02Rg07Rg07ACropUsedBySubmissionsCannotBeDeleted"/>
+    <testcase name="error code in_use" time="0.057" classname="03ReferenceDataCrudEf02Rg07Rg07ACropUsedBySubmissionsCannotBeDeleted"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / RG-07 a region used by submissions cannot be deleted" id="36467e29-6bbf-4eb6-a44f-e44191a87779" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.054">
+    <testcase name="status is 409" time="0.054" classname="03ReferenceDataCrudEf02Rg07Rg07ARegionUsedBySubmissionsCannotBeDeleted"/>
+  </testsuite>
+  <testsuite name="03 Reference data CRUD (EF-02, RG-07) / RG-07 Bean still exists" id="52f86891-c4d3-4b93-b2e2-54b6325636c4" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.049">
+    <testcase name="status is 200" time="0.049" classname="03ReferenceDataCrudEf02Rg07Rg07BeanStillExists"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / Upload a leaf photo (multipart)" id="bf21f14a-35be-4454-aa17-0a5e0fa10415" timestamp="2026-11-11T08:19:14.199Z" tests="5" failures="0" errors="0" time="0.173">
+    <testcase name="status is 201" time="0.173" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05UploadALeafPhotoMultipart"/>
+    <testcase name="the new submission matches the contract" time="0.173" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05UploadALeafPhotoMultipart"/>
+    <testcase name="EF-03.4 it returns before the model runs (status submitted)" time="0.173" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05UploadALeafPhotoMultipart"/>
+    <testcase name="the farmer is the signed-in user" time="0.173" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05UploadALeafPhotoMultipart"/>
+    <testcase name="the photo URL is the permission-checked one, never /media/" time="0.173" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05UploadALeafPhotoMultipart"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / Wait for the diagnosis (polls)" id="a69cfef9-c87c-4229-907b-006481fba154" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="EF-03.4 the worker diagnosed the photo with the real model" time="0.007" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05WaitForTheDiagnosisPolls"/>
+    <testcase name="the diagnosis matches the contract" time="0.007" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05WaitForTheDiagnosisPolls"/>
+    <testcase name="the confidence is the top score" time="0.007" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05WaitForTheDiagnosisPolls"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / The owner can download the photo" id="ece56c88-7628-4832-8cfd-772e85ef1766" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05TheOwnerCanDownloadThePhoto"/>
+    <testcase name="served as an image" time="0.048" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05TheOwnerCanDownloadThePhoto"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / RG-05 a text file named .png is refused" id="b49d4e1a-f08f-43d7-bde7-4600b787743d" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="status is 400" time="0.050" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg05ATextFileNamedPngIsRefused"/>
+    <testcase name="the error is on image" time="0.050" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg05ATextFileNamedPngIsRefused"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / RG-05 a photo over 5 MB is refused" id="e1274b3c-3595-4d1a-ac33-0c0bcd9940da" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.074">
+    <testcase name="status is 400" time="0.074" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg05APhotoOver5MbIsRefused"/>
+    <testcase name="error explains: 5 MB" time="0.074" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg05APhotoOver5MbIsRefused"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / A photo is required" id="41280fbc-a44c-4574-9e80-93a59fe63386" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.046">
+    <testcase name="status is 400" time="0.046" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05APhotoIsRequired"/>
+    <testcase name="the error is on image" time="0.046" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05APhotoIsRequired"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / Latitude without longitude is refused" id="dea0e188-3675-41fc-ae3e-5b503da75d5a" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.061">
+    <testcase name="status is 400" time="0.061" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05LatitudeWithoutLongitudeIsRefused"/>
+    <testcase name="the error is on latitude" time="0.061" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05LatitudeWithoutLongitudeIsRefused"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / Latitude out of range is refused" id="731bff80-ef49-4927-bda2-223be100a28b" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.058">
+    <testcase name="status is 400" time="0.058" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05LatitudeOutOfRangeIsRefused"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / RG-01 another farmer cannot read the submission (404, not 403)" id="59e14d15-cd32-4fff-8794-89e6579a8094" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 404" time="0.048" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg01AnotherFarmerCannotReadTheSubmission404Not403"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / RG-01 another farmer cannot download its photo" id="7004cb9b-5fcd-4f30-b1d4-8e3ef930fdad" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.050">
+    <testcase name="status is 404" time="0.050" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg01AnotherFarmerCannotDownloadItsPhoto"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / RG-01 a farmer only lists their own submissions" id="0ab60ff7-b809-402f-919c-7553dcb33f6b" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.052">
+    <testcase name="status is 200" time="0.052" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg01AFarmerOnlyListsTheirOwnSubmissions"/>
+    <testcase name="the page matches the contract" time="0.052" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg01AFarmerOnlyListsTheirOwnSubmissions"/>
+    <testcase name="every result belongs to the farmer" time="0.052" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05Rg01AFarmerOnlyListsTheirOwnSubmissions"/>
+  </testsuite>
+  <testsuite name="04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05) / Staff see every farmer’s submissions" id="db062bb0-e8cc-4822-944d-5dfbc33e3167" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.058">
+    <testcase name="status is 200" time="0.058" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05StaffSeeEveryFarmersSubmissions"/>
+    <testcase name="several farmers appear" time="0.058" classname="04SubmissionsAndRule5Ef023Ef034Rg01Rg05StaffSeeEveryFarmersSubmissions"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / Find the pending submissions" id="80858f16-a8d0-41b0-8c4f-eb7e6e601eb9" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="status is 200" time="0.053" classname="05EditAndDeleteWhilePendingEf025Rg08FindThePendingSubmissions"/>
+    <testcase name="both seeded cases are found" time="0.053" classname="05EditAndDeleteWhilePendingEf025Rg08FindThePendingSubmissions"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / RG-08 the owner edits a pending submission" id="84c1543a-f2e5-47b4-a51c-ca89cbf8ac30" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.065">
+    <testcase name="status is 200" time="0.065" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08TheOwnerEditsAPendingSubmission"/>
+    <testcase name="the changes are saved" time="0.065" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08TheOwnerEditsAPendingSubmission"/>
+    <testcase name="still submitted" time="0.065" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08TheOwnerEditsAPendingSubmission"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / Read-only fields are ignored (status, farmer)" id="71483581-a717-40c1-b7f9-6f70e29e9a5a" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="status is 200" time="0.062" classname="05EditAndDeleteWhilePendingEf025Rg08ReadOnlyFieldsAreIgnoredStatusFarmer"/>
+    <testcase name="status and owner unchanged" time="0.062" classname="05EditAndDeleteWhilePendingEf025Rg08ReadOnlyFieldsAreIgnoredStatusFarmer"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / RG-08 an agronomist cannot edit it (403)" id="de9abd2f-7af7-4f5c-ac22-90e085da3787" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 403" time="0.048" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08AnAgronomistCannotEditIt403"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / RG-01 another farmer cannot edit it (404)" id="b4c34f2e-3b93-4022-8792-c44d494a8afd" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.049">
+    <testcase name="status is 404" time="0.049" classname="05EditAndDeleteWhilePendingEf025Rg08Rg01AnotherFarmerCannotEditIt404"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / RG-08 a diagnosed submission can no longer be edited" id="0147282f-0448-4156-b8e7-aa9a0bcd028e" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="status is 400" time="0.049" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08ADiagnosedSubmissionCanNoLongerBeEdited"/>
+    <testcase name="error explains: waiting for the model" time="0.049" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08ADiagnosedSubmissionCanNoLongerBeEdited"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / RG-08 a diagnosed submission can no longer be deleted by its farmer" id="70b86f9d-d32c-490d-b5df-f7368704ad9e" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 400" time="0.046" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08ADiagnosedSubmissionCanNoLongerBeDeletedByItsFarmer"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / RG-08 the owner deletes a pending submission" id="7215ce0a-6c0b-4ced-b546-ef8216d2c22f" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.059">
+    <testcase name="status is 204" time="0.059" classname="05EditAndDeleteWhilePendingEf025Rg08Rg08TheOwnerDeletesAPendingSubmission"/>
+  </testsuite>
+  <testsuite name="05 Edit and delete while pending (EF-02.5, RG-08) / The deleted submission is gone" id="70f56e46-dd25-44d4-95a9-31d610ddfb79" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 404" time="0.047" classname="05EditAndDeleteWhilePendingEf025Rg08TheDeletedSubmissionIsGone"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.1 the farmer asks a question" id="fee66286-60de-4525-9973-863b7491b004" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.057">
+    <testcase name="status is 201" time="0.057" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef081TheFarmerAsksAQuestion"/>
+    <testcase name="the text is trimmed and attributed" time="0.057" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef081TheFarmerAsksAQuestion"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.1 the agronomist answers" id="9dc1e864-8597-4851-8550-342db2aac320" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.054">
+    <testcase name="status is 201" time="0.054" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef081TheAgronomistAnswers"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.4 the thread, oldest first" id="05aa8f08-dc38-48c4-8374-da54e9aeeefa" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="status is 200" time="0.053" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef084TheThreadOldestFirst"/>
+    <testcase name="both messages in order" time="0.053" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef084TheThreadOldestFirst"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.4 ?after= returns only newer messages" id="c46575a6-64f3-4b4a-b8c4-0e11b53817e6" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.051">
+    <testcase name="status is 200" time="0.051" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef084AfterReturnsOnlyNewerMessages"/>
+    <testcase name="only the answer" time="0.051" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef084AfterReturnsOnlyNewerMessages"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.3 ?after= must be a number" id="4ec4fbdf-cea5-48d1-ba80-92d48ada2bc3" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.053">
+    <testcase name="status is 400" time="0.053" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef083AfterMustBeANumber"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.3 an empty message is refused" id="d64d867a-4087-4561-84ce-7f464becfc23" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 400" time="0.046" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef083AnEmptyMessageIsRefused"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.3 a message over 2000 characters is refused" id="d309ed9e-9a72-4574-9fb5-2fbec60b26a8" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="status is 400" time="0.048" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef083AMessageOver2000CharactersIsRefused"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.2 another farmer cannot read the thread" id="a93f7692-c4dd-4dd3-bd91-f64d4899a57b" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.053">
+    <testcase name="status is 404" time="0.053" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef082AnotherFarmerCannotReadTheThread"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / RG-02 a farmer cannot review" id="2eac98aa-48fa-4ad1-8b46-6697008f7622" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 403" time="0.047" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg02AFarmerCannotReview"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-03.3 a farmer cannot re-run the model" id="029809d2-389f-41ae-bb5a-0d9caf183768" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="status is 403" time="0.045" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef033AFarmerCannotReRunTheModel"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / RG-04 a diagnosed case cannot be closed before review" id="87fa3272-7e55-4b98-adaa-53b5305e56ff" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="status is 400" time="0.050" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg04ADiagnosedCaseCannotBeClosedBeforeReview"/>
+    <testcase name="error explains: cannot move to closed" time="0.050" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg04ADiagnosedCaseCannotBeClosedBeforeReview"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / RG-02 the agronomist corrects the diagnosis" id="30f96e0a-1990-4c34-87be-88e88fffad88" timestamp="2026-11-11T08:19:14.199Z" tests="4" failures="0" errors="0" time="0.103">
+    <testcase name="status is 200" time="0.103" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg02TheAgronomistCorrectsTheDiagnosis"/>
+    <testcase name="RG-04 status advanced to reviewed" time="0.103" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg02TheAgronomistCorrectsTheDiagnosis"/>
+    <testcase name="the verified label is Powdery" time="0.103" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg02TheAgronomistCorrectsTheDiagnosis"/>
+    <testcase name="the correction names the agronomist and trims the notes" time="0.103" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg02TheAgronomistCorrectsTheDiagnosis"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / RG-03 a second review of the same case is refused" id="f3b6e102-f851-4d9d-a8b9-92ab8303e1a2" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.050">
+    <testcase name="status is 400" time="0.050" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg03ASecondReviewOfTheSameCaseIsRefused"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / A review needs an existing disease" id="1239c5cb-de85-4ec2-9c64-9f01b3b8af66" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.052">
+    <testcase name="status is 400" time="0.052" classname="06WorkflowReviewAndChatEf03Ef08Rg020304AReviewNeedsAnExistingDisease"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / RG-04 the reviewed case is closed" id="357ff359-2286-4835-9a34-f4b870ab7b8d" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.063">
+    <testcase name="status is 200" time="0.063" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg04TheReviewedCaseIsClosed"/>
+    <testcase name="closed with a date" time="0.063" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg04TheReviewedCaseIsClosed"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / RG-04 a closed case cannot be closed again" id="6a4d4e9f-3e83-4c66-9008-db8d84012f8d" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.047">
+    <testcase name="status is 400" time="0.047" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Rg04AClosedCaseCannotBeClosedAgain"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-08.3 a closed case’s chat is read-only" id="871cdae2-1428-482b-a189-1d8ec5a610c0" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.050">
+    <testcase name="status is 400" time="0.050" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef083AClosedCasesChatIsReadOnly"/>
+  </testsuite>
+  <testsuite name="06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04) / EF-09.1 the closed case is in the training-set export" id="1fe39678-6176-4a59-8e76-cf3b5b102b83" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.055">
+    <testcase name="status is 200" time="0.055" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef091TheClosedCaseIsInTheTrainingSetExport"/>
+    <testcase name="CSV with the expected header" time="0.055" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef091TheClosedCaseIsInTheTrainingSetExport"/>
+    <testcase name="our case is exported with its verified label" time="0.055" classname="06WorkflowReviewAndChatEf03Ef08Rg020304Ef091TheClosedCaseIsInTheTrainingSetExport"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 pagination: 20 per page with a next link" id="5bcc3bf8-750e-4c18-8650-8154e20b2c1c" timestamp="2026-11-11T08:19:14.199Z" tests="4" failures="0" errors="0" time="0.053">
+    <testcase name="status is 200" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef053Pagination20PerPageWithANextLink"/>
+    <testcase name="the page matches the contract" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef053Pagination20PerPageWithANextLink"/>
+    <testcase name="20 results and more pages" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef053Pagination20PerPageWithANextLink"/>
+    <testcase name="answers in under 1500 ms" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef053Pagination20PerPageWithANextLink"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 page 2 continues the list" id="4d219ac6-31ca-42b5-af9d-8bbd933b38e3" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.056">
+    <testcase name="status is 200" time="0.056" classname="07SearchFiltersOrderingPaginationEf05Ef053Page2ContinuesTheList"/>
+    <testcase name="has a previous link" time="0.056" classname="07SearchFiltersOrderingPaginationEf05Ef053Page2ContinuesTheList"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 a page past the end is a 404" id="979917d2-a347-40d2-ad73-b68a6e0ac7e9" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.051">
+    <testcase name="status is 404" time="0.051" classname="07SearchFiltersOrderingPaginationEf05Ef053APagePastTheEndIsA404"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 free-text search on the description" id="6149830e-80f7-4303-a2a1-809dd6a5d4c6" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="status is 200" time="0.054" classname="07SearchFiltersOrderingPaginationEf05Ef053FreeTextSearchOnTheDescription"/>
+    <testcase name="exactly the matching case" time="0.054" classname="07SearchFiltersOrderingPaginationEf05Ef053FreeTextSearchOnTheDescription"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 search on the farmer’s username" id="62905274-f9c8-4547-bcff-d57a24c7858f" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="status is 200" time="0.062" classname="07SearchFiltersOrderingPaginationEf05Ef053SearchOnTheFarmersUsername"/>
+    <testcase name="only that farmer" time="0.062" classname="07SearchFiltersOrderingPaginationEf05Ef053SearchOnTheFarmersUsername"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.1 filter by status" id="fcace038-a8d7-4ee0-8bbd-ef3f1fe3611f" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="status is 200" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef051FilterByStatus"/>
+    <testcase name="only closed cases" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef051FilterByStatus"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.1 an unknown status is refused" id="0b5acde1-8908-466a-a3bb-892c2586c24b" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.053">
+    <testcase name="status is 400" time="0.053" classname="07SearchFiltersOrderingPaginationEf05Ef051AnUnknownStatusIsRefused"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 ordering: newest first" id="59861884-81c6-4262-9651-561926523af3" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="status is 200" time="0.054" classname="07SearchFiltersOrderingPaginationEf05Ef053OrderingNewestFirst"/>
+    <testcase name="dates go down" time="0.054" classname="07SearchFiltersOrderingPaginationEf05Ef053OrderingNewestFirst"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-05.3 ordering: oldest first" id="b5fb17d3-c7ba-4df8-96dd-fa33f6fe5bda" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.056">
+    <testcase name="status is 200" time="0.056" classname="07SearchFiltersOrderingPaginationEf05Ef053OrderingOldestFirst"/>
+    <testcase name="dates go up" time="0.056" classname="07SearchFiltersOrderingPaginationEf05Ef053OrderingOldestFirst"/>
+  </testsuite>
+  <testsuite name="07 Search, filters, ordering, pagination (EF-05) / EF-04.2 a date range in the future matches nothing" id="687b82c4-aac3-4d8d-ae3a-5a82737b9b77" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.098">
+    <testcase name="status is 200" time="0.098" classname="07SearchFiltersOrderingPaginationEf05Ef042ADateRangeInTheFutureMatchesNothing"/>
+    <testcase name="empty" time="0.098" classname="07SearchFiltersOrderingPaginationEf05Ef042ADateRangeInTheFutureMatchesNothing"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-04.1 stats structure" id="050f012d-b859-46a0-adb2-46a258e89112" timestamp="2026-11-11T08:19:14.199Z" tests="4" failures="0" errors="0" time="0.055">
+    <testcase name="status is 200" time="0.055" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef041StatsStructure"/>
+    <testcase name="has every indicator" time="0.055" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef041StatsStructure"/>
+    <testcase name="status counts add up to the total" time="0.055" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef041StatsStructure"/>
+    <testcase name="answers in under 1500 ms" time="0.055" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef041StatsStructure"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-04.2 stats honour the filters" id="ea72db9e-9919-4a74-8ef7-bb3185fc8200" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.058">
+    <testcase name="status is 200" time="0.058" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef042StatsHonourTheFilters"/>
+    <testcase name="nothing in the future" time="0.058" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef042StatsHonourTheFilters"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-04.3 map points" id="ffcf999e-1656-4b43-a4b2-5db34d608ab6" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.046">
+    <testcase name="status is 200" time="0.046" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef043MapPoints"/>
+    <testcase name="structure" time="0.046" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef043MapPoints"/>
+    <testcase name="our located case is on the map with its verified label" time="0.046" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef043MapPoints"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-04.3 model performance" id="c01139d6-ab4a-4820-92d9-3b73bc9a29cf" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef043ModelPerformance"/>
+    <testcase name="confusion matrix is classes x classes" time="0.048" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef043ModelPerformance"/>
+    <testcase name="at least one reviewed case" time="0.048" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef043ModelPerformance"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-06.1 the audit log records the review, with its actor" id="3cbd0c8f-06f0-4848-8ad1-8b400ed658a3" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.057">
+    <testcase name="status is 200" time="0.057" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef061TheAuditLogRecordsTheReviewWithItsActor"/>
+    <testcase name="entries name who acted" time="0.057" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef061TheAuditLogRecordsTheReviewWithItsActor"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-01.10 users can be filtered by role" id="cc6b25e0-5286-458c-bf80-e36672875a9b" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="status is 200" time="0.049" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110UsersCanBeFilteredByRole"/>
+    <testcase name="only agronomists" time="0.049" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110UsersCanBeFilteredByRole"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-01.10 an admin cannot demote themselves" id="bbce6df0-7790-4963-a347-cb45ec20638f" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="status is 400" time="0.050" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110AnAdminCannotDemoteThemselves"/>
+    <testcase name="error explains: your own admin access" time="0.050" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110AnAdminCannotDemoteThemselves"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-01.10 an admin promotes another user" id="55b7ffe4-0080-40e4-9984-2f8db0598633" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.059">
+    <testcase name="status is 200" time="0.059" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110AnAdminPromotesAnotherUser"/>
+    <testcase name="role changed" time="0.059" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110AnAdminPromotesAnotherUser"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-01.10 ... and back" id="e7116be3-8fbb-4006-a6fe-a6cfca6cc10a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.058">
+    <testcase name="status is 200" time="0.058" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110AndBack"/>
+  </testsuite>
+  <testsuite name="08 Dashboard, audit and users (EF-04, EF-06, EF-01.10) / EF-01.10 the username cannot be changed" id="07cb1b45-eaec-4ac7-b2c3-75d681c8f8fd" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="status is 200" time="0.053" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110TheUsernameCannotBeChanged"/>
+    <testcase name="username unchanged" time="0.053" classname="08DashboardAuditAndUsersEf04Ef06Ef0110Ef0110TheUsernameCannotBeChanged"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / Get a CSRF cookie" id="6b0a21ac-e83d-47f8-8dc2-a0b2f4c567b5" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="status is 200" time="0.049" classname="09WebClientCookiesAndCsrfEf014Iso63GetACsrfCookie"/>
+    <testcase name="csrftoken cookie set" time="0.049" classname="09WebClientCookiesAndCsrfEf014Iso63GetACsrfCookie"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / Cookie sign-in" id="9efe8758-84ef-408e-b79c-39b899c6d32c" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.148">
+    <testcase name="status is 200" time="0.148" classname="09WebClientCookiesAndCsrfEf014Iso63CookieSignIn"/>
+    <testcase name="tokens are HttpOnly cookies, not in the body" time="0.148" classname="09WebClientCookiesAndCsrfEf014Iso63CookieSignIn"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / /me works with the cookie alone" id="0edd68c5-4a64-49ab-9342-801d2233fb38" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.048">
+    <testcase name="status is 200" time="0.048" classname="09WebClientCookiesAndCsrfEf014Iso63MeWorksWithTheCookieAlone"/>
+    <testcase name="farmer session" time="0.048" classname="09WebClientCookiesAndCsrfEf014Iso63MeWorksWithTheCookieAlone"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / A cookie write without the CSRF header is refused" id="b1fcfc4d-f9c7-4274-a638-161a6df63196" timestamp="2026-11-11T08:19:14.199Z" tests="2" failures="0" errors="0" time="0.046">
+    <testcase name="status is 403" time="0.046" classname="09WebClientCookiesAndCsrfEf014Iso63ACookieWriteWithoutTheCsrfHeaderIsRefused"/>
+    <testcase name="error explains: CSRF" time="0.046" classname="09WebClientCookiesAndCsrfEf014Iso63ACookieWriteWithoutTheCsrfHeaderIsRefused"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / The same write with the CSRF header is accepted" id="a565786c-df92-431b-b8dd-32e0f733b07d" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.054">
+    <testcase name="status is 201" time="0.054" classname="09WebClientCookiesAndCsrfEf014Iso63TheSameWriteWithTheCsrfHeaderIsAccepted"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / Cookie sign-out" id="07f792b0-20ff-496a-81f1-5ca711dc2393" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.059">
+    <testcase name="status is one of 200/204" time="0.059" classname="09WebClientCookiesAndCsrfEf014Iso63CookieSignOut"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / After sign-out, /me is refused" id="beeeb89a-3ac2-4bef-bf30-86ca85a0e48b" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="09WebClientCookiesAndCsrfEf014Iso63AfterSignOutMeIsRefused"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / EF-01.6 Bearer sign-out revokes the refresh token" id="df811eff-bba4-4b8b-9ae4-af9f9fc8b93a" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.055">
+    <testcase name="status is 204" time="0.055" classname="09WebClientCookiesAndCsrfEf014Iso63Ef016BearerSignOutRevokesTheRefreshToken"/>
+  </testsuite>
+  <testsuite name="09 Web client: cookies and CSRF (EF-01.4, ISO 6.3) / EF-01.6 the revoked refresh token no longer works" id="d397b5f7-b4df-4cdc-8758-3d51508fae45" timestamp="2026-11-11T08:19:14.199Z" tests="1" failures="0" errors="0" time="0.046">
+    <testcase name="status is 401" time="0.046" classname="09WebClientCookiesAndCsrfEf014Iso63Ef016TheRevokedRefreshTokenNoLongerWorks"/>
+  </testsuite>
+  <testsuite name="10 OpenAPI contract (ISO 6.3) / The schema is valid OpenAPI 3 and lists every path tested here" id="dad78688-c359-4e3c-aec7-8ddbd5cb5cfe" timestamp="2026-11-11T08:19:14.199Z" tests="3" failures="0" errors="0" time="1.838">
+    <testcase name="status is 200" time="1.838" classname="10OpenApiContractIso63TheSchemaIsValidOpenApi3AndListsEveryPathTestedHere"/>
+    <testcase name="OpenAPI 3" time="1.838" classname="10OpenApiContractIso63TheSchemaIsValidOpenApi3AndListsEveryPathTestedHere"/>
+    <testcase name="every path used by the clients is documented" time="1.838" classname="10OpenApiContractIso63TheSchemaIsValidOpenApi3AndListsEveryPathTestedHere"/>
+  </testsuite>
+</testsuites>

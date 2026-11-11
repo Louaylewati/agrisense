@@ -18,3 +18,7 @@ Appended by `testing/run.sh` after every run. Never edited by hand.
 | 2026-11-11 09:09:54 +0100 | 343623f +local changes | e2e | 0 | PASS: 50/50 passed, 0 failed, 0 errors, 0 skipped on chromium,firefox | `reports/e2e/` |
 | 2026-11-11 09:10:05 +0100 | 343623f +local changes | unit-dashboard | 0 | PASS: 15/15 passed, 0 failed, 0 errors, 0 skipped; coverage Lines : 58.29% | `reports/unit-dashboard/` |
 | 2026-11-11 09:10:41 +0100 | 343623f +local changes | unit-backend | 0 | PASS: 86/86 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.05% | `reports/unit-backend/` |
+| 2026-11-11 09:17:55 +0100 | ba25cd5 +local changes | api | 1 | FAIL: requests 155 0 ;assertions 232 36  | `reports/api/` |
+| 2026-11-11 09:18:54 +0100 | ba25cd5 +local changes | api | 0 | PASS: requests 160 0 ;assertions 240 0  | `reports/api/` |
+| 2026-11-11 09:19:31 +0100 | ba25cd5 +local changes | api | 0 | PASS: 159 requests (0 failed), 240 assertions (0 failed) | `reports/api/` |
+| 2026-11-11 09:22:29 +0100 | ba25cd5 +local changes | e2e | 0 | PASS: 50/50 passed, 0 failed, 0 errors, 0 skipped on chromium,firefox | `reports/e2e/` |

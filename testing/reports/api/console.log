@@ -1,0 +1,766 @@
+Run of 'api' on 2026-11-11 09:19:06 +0100 at commit ba25cd5
+Wrote /home/louay/projects/agrisense/testing/api/agrisense.postman_collection.json: 11 folders, 155 requests.
+npm notice run agrisense@1.0.0 npx
+npm notice run 'newman' run testing/api/agrisense.postman_collection.json --env-var baseUrl=http://127.0.0.1:8200 --working-dir /home/louay/projects/agrisense/testing/stack/fixtures --reporters cli,junit,htmlextra --reporter-junit-export /home/louay/projects/agrisense/testing/reports/api/junit.xml --reporter-htmlextra-export /home/louay/projects/agrisense/testing/reports/api/report.html --reporter-htmlextra-title AgriSense API contract tests --color off
+(node:203076) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+AgriSense API contract tests
+
+❏ 00 Setup
+↳ Sign in farmer (Bearer)
+  POST http://127.0.0.1:8200/api/auth/token/ [200 OK, 958B, 150ms]
+  ✓  status is 200
+  ✓  returns an access and a refresh token
+  ✓  the user is e2e_farmer
+
+↳ Sign in other (Bearer)
+  POST http://127.0.0.1:8200/api/auth/token/ [200 OK, 963B, 113ms]
+  ✓  status is 200
+  ✓  returns an access and a refresh token
+  ✓  the user is e2e_other_farmer
+
+↳ Sign in agronomist (Bearer)
+  POST http://127.0.0.1:8200/api/auth/token/ [200 OK, 970B, 195ms]
+  ✓  status is 200
+  ✓  returns an access and a refresh token
+  ✓  the user is e2e_agronomist
+
+↳ Sign in admin (Bearer)
+  POST http://127.0.0.1:8200/api/auth/token/ [200 OK, 955B, 139ms]
+  ✓  status is 200
+  ✓  returns an access and a refresh token
+  ✓  the user is e2e_admin
+
+↳ Crops (look up ids)
+  GET http://127.0.0.1:8200/api/crops/ [200 OK, 604B, 49ms]
+  ✓  status is 200
+  ✓  seeded crops are present
+
+↳ Regions (look up ids)
+  GET http://127.0.0.1:8200/api/regions/ [200 OK, 420B, 49ms]
+  ✓  status is 200
+
+↳ Diseases (look up ids)
+  GET http://127.0.0.1:8200/api/diseases/ [200 OK, 961B, 52ms]
+  ✓  status is 200
+  ✓  EF-02.2 the diseases are exactly the model classes
+
+❏ 01 Authentication (EF-01)
+↳ EF-01.2 wrong password is refused
+  POST http://127.0.0.1:8200/api/auth/token/ [401 Unauthorized, 421B, 141ms]
+  ✓  status is 401
+  ✓  no token is returned
+
+↳ EF-01.1 sign in with the email instead of the username
+  POST http://127.0.0.1:8200/api/auth/token/ [200 OK, 958B, 133ms]
+  ✓  status is 200
+  ✓  same user
+
+↳ EF-01.1 /me returns the signed-in user
+  GET http://127.0.0.1:8200/api/auth/me/ [200 OK, 478B, 56ms]
+  ✓  status is 200
+  ✓  role and username
+  ✓  the password hash is never exposed
+
+↳ EF-01.5 an invalid Bearer token is refused
+  GET http://127.0.0.1:8200/api/auth/me/ [401 Unauthorized, 589B, 48ms]
+  ✓  status is 401
+
+↳ EF-01.6 refresh returns a new token pair
+  POST http://127.0.0.1:8200/api/auth/token/refresh/ [200 OK, 963B, 64ms]
+  ✓  status is 200
+  ✓  a new refresh token, different from the old one
+
+↳ EF-01.6 the old refresh token no longer works (rotation)
+  POST http://127.0.0.1:8200/api/auth/token/refresh/ [401 Unauthorized, 424B, 49ms]
+  ✓  status is 401
+
+↳ EF-01.3 sign-up cannot create an admin
+  POST http://127.0.0.1:8200/api/auth/token/register/ [400 Bad Request, 452B, 75ms]
+  ✓  status is 400
+  ✓  error explains: farmer accounts only
+
+↳ EF-01.3 sign-up creates a farmer and signs them in
+  POST http://127.0.0.1:8200/api/auth/token/register/ [201 Created, 991B, 146ms]
+  ✓  status is 201
+  ✓  the new account is a farmer
+  ✓  tokens are returned
+
+↳ EF-01.3 a short password is refused at sign-up
+  POST http://127.0.0.1:8200/api/auth/token/register/ [400 Bad Request, 456B, 45ms]
+  ✓  status is 400
+  ✓  the error is on the password field
+
+❏ 02 Rights per role (EF-01.12, ISO 6.6)
+↳ GET current user as anon → 401
+  GET http://127.0.0.1:8200/api/auth/me/ [401 Unauthorized, 474B, 46ms]
+  ✓  status is 401
+
+↳ GET current user as farmer → 200
+  GET http://127.0.0.1:8200/api/auth/me/ [200 OK, 465B, 45ms]
+  ✓  status is 200
+
+↳ GET current user as agronomist → 200
+  GET http://127.0.0.1:8200/api/auth/me/ [200 OK, 478B, 48ms]
+  ✓  status is 200
+
+↳ GET current user as admin → 200
+  GET http://127.0.0.1:8200/api/auth/me/ [200 OK, 462B, 46ms]
+  ✓  status is 200
+
+↳ GET list crops as anon → 401
+  GET http://127.0.0.1:8200/api/crops/ [401 Unauthorized, 480B, 44ms]
+  ✓  status is 401
+
+↳ GET list crops as farmer → 200
+  GET http://127.0.0.1:8200/api/crops/ [200 OK, 604B, 46ms]
+  ✓  status is 200
+
+↳ GET list crops as agronomist → 200
+  GET http://127.0.0.1:8200/api/crops/ [200 OK, 604B, 47ms]
+  ✓  status is 200
+
+↳ GET list crops as admin → 200
+  GET http://127.0.0.1:8200/api/crops/ [200 OK, 604B, 44ms]
+  ✓  status is 200
+
+↳ POST add a crop as anon → 401
+  POST http://127.0.0.1:8200/api/crops/ [401 Unauthorized, 480B, 46ms]
+  ✓  status is 401
+
+↳ POST add a crop as farmer → 403
+  POST http://127.0.0.1:8200/api/crops/ [403 Forbidden, 444B, 45ms]
+  ✓  status is 403
+
+↳ POST add a crop as agronomist → 403
+  POST http://127.0.0.1:8200/api/crops/ [403 Forbidden, 444B, 48ms]
+  ✓  status is 403
+
+↳ POST add a crop as admin → 201
+  POST http://127.0.0.1:8200/api/crops/ [201 Created, 437B, 56ms]
+  ✓  status is 201
+
+↳ PATCH change a crop as anon → 401
+  PATCH http://127.0.0.1:8200/api/crops/4/ [401 Unauthorized, 494B, 47ms]
+  ✓  status is 401
+
+↳ PATCH change a crop as farmer → 403
+  PATCH http://127.0.0.1:8200/api/crops/4/ [403 Forbidden, 458B, 47ms]
+  ✓  status is 403
+
+↳ PATCH change a crop as agronomist → 403
+  PATCH http://127.0.0.1:8200/api/crops/4/ [403 Forbidden, 458B, 46ms]
+  ✓  status is 403
+
+↳ PATCH change a crop as admin → 200
+  PATCH http://127.0.0.1:8200/api/crops/4/ [200 OK, 435B, 55ms]
+  ✓  status is 200
+
+↳ POST add a region as anon → 401
+  POST http://127.0.0.1:8200/api/regions/ [401 Unauthorized, 480B, 43ms]
+  ✓  status is 401
+
+↳ POST add a region as farmer → 403
+  POST http://127.0.0.1:8200/api/regions/ [403 Forbidden, 444B, 47ms]
+  ✓  status is 403
+
+↳ POST add a region as agronomist → 403
+  POST http://127.0.0.1:8200/api/regions/ [403 Forbidden, 444B, 45ms]
+  ✓  status is 403
+
+↳ POST add a region as admin → 201
+  POST http://127.0.0.1:8200/api/regions/ [201 Created, 445B, 55ms]
+  ✓  status is 201
+
+↳ GET list submissions as anon → 401
+  GET http://127.0.0.1:8200/api/submissions/ [401 Unauthorized, 480B, 46ms]
+  ✓  status is 401
+
+↳ GET list submissions as farmer → 200
+  GET http://127.0.0.1:8200/api/submissions/ [200 OK, 4.88kB, 58ms]
+  ✓  status is 200
+
+↳ GET list submissions as agronomist → 200
+  GET http://127.0.0.1:8200/api/submissions/ [200 OK, 8.99kB, 59ms]
+  ✓  status is 200
+
+↳ GET list submissions as admin → 200
+  GET http://127.0.0.1:8200/api/submissions/ [200 OK, 8.99kB, 54ms]
+  ✓  status is 200
+
+↳ POST submit a photo as anon → 401
+  POST http://127.0.0.1:8200/api/submissions/ [401 Unauthorized, 480B, 45ms]
+  ✓  status is 401
+
+↳ POST submit a photo as farmer → 400
+  POST http://127.0.0.1:8200/api/submissions/ [400 Bad Request, 419B, 47ms]
+  ✓  status is 400
+
+↳ POST submit a photo as agronomist → 403
+  POST http://127.0.0.1:8200/api/submissions/ [403 Forbidden, 444B, 48ms]
+  ✓  status is 403
+
+↳ POST submit a photo as admin → 403
+  POST http://127.0.0.1:8200/api/submissions/ [403 Forbidden, 444B, 49ms]
+  ✓  status is 403
+
+↳ GET dashboard stats as anon → 401
+  GET http://127.0.0.1:8200/api/stats/ [401 Unauthorized, 474B, 45ms]
+  ✓  status is 401
+
+↳ GET dashboard stats as farmer → 403
+  GET http://127.0.0.1:8200/api/stats/ [403 Forbidden, 438B, 48ms]
+  ✓  status is 403
+
+↳ GET dashboard stats as agronomist → 200
+  GET http://127.0.0.1:8200/api/stats/ [200 OK, 1.56kB, 54ms]
+  ✓  status is 200
+
+↳ GET dashboard stats as admin → 200
+  GET http://127.0.0.1:8200/api/stats/ [200 OK, 1.56kB, 54ms]
+  ✓  status is 200
+
+↳ GET map points as anon → 401
+  GET http://127.0.0.1:8200/api/map/ [401 Unauthorized, 474B, 46ms]
+  ✓  status is 401
+
+↳ GET map points as farmer → 403
+  GET http://127.0.0.1:8200/api/map/ [403 Forbidden, 438B, 47ms]
+  ✓  status is 403
+
+↳ GET map points as agronomist → 200
+  GET http://127.0.0.1:8200/api/map/ [200 OK, 409B, 52ms]
+  ✓  status is 200
+
+↳ GET map points as admin → 200
+  GET http://127.0.0.1:8200/api/map/ [200 OK, 409B, 48ms]
+  ✓  status is 200
+
+↳ GET model performance as anon → 401
+  GET http://127.0.0.1:8200/api/model-performance/ [401 Unauthorized, 474B, 46ms]
+  ✓  status is 401
+
+↳ GET model performance as farmer → 403
+  GET http://127.0.0.1:8200/api/model-performance/ [403 Forbidden, 438B, 46ms]
+  ✓  status is 403
+
+↳ GET model performance as agronomist → 200
+  GET http://127.0.0.1:8200/api/model-performance/ [200 OK, 1.08kB, 48ms]
+  ✓  status is 200
+
+↳ GET model performance as admin → 200
+  GET http://127.0.0.1:8200/api/model-performance/ [200 OK, 1.08kB, 48ms]
+  ✓  status is 200
+
+↳ GET training-set export as anon → 401
+  GET http://127.0.0.1:8200/api/training-set/ [401 Unauthorized, 474B, 51ms]
+  ✓  status is 401
+
+↳ GET training-set export as farmer → 403
+  GET http://127.0.0.1:8200/api/training-set/ [403 Forbidden, 438B, 47ms]
+  ✓  status is 403
+
+↳ GET training-set export as agronomist → 200
+  GET http://127.0.0.1:8200/api/training-set/ [200 OK, 528B, 47ms]
+  ✓  status is 200
+
+↳ GET training-set export as admin → 200
+  GET http://127.0.0.1:8200/api/training-set/ [200 OK, 528B, 47ms]
+  ✓  status is 200
+
+↳ GET audit log as anon → 401
+  GET http://127.0.0.1:8200/api/audit-log/ [401 Unauthorized, 474B, 46ms]
+  ✓  status is 401
+
+↳ GET audit log as farmer → 403
+  GET http://127.0.0.1:8200/api/audit-log/ [403 Forbidden, 438B, 47ms]
+  ✓  status is 403
+
+↳ GET audit log as agronomist → 403
+  GET http://127.0.0.1:8200/api/audit-log/ [403 Forbidden, 438B, 48ms]
+  ✓  status is 403
+
+↳ GET audit log as admin → 200
+  GET http://127.0.0.1:8200/api/audit-log/ [200 OK, 12.98kB, 56ms]
+  ✓  status is 200
+
+↳ GET user list as anon → 401
+  GET http://127.0.0.1:8200/api/users/ [401 Unauthorized, 474B, 48ms]
+  ✓  status is 401
+
+↳ GET user list as farmer → 403
+  GET http://127.0.0.1:8200/api/users/ [403 Forbidden, 438B, 52ms]
+  ✓  status is 403
+
+↳ GET user list as agronomist → 403
+  GET http://127.0.0.1:8200/api/users/ [403 Forbidden, 438B, 47ms]
+  ✓  status is 403
+
+↳ GET user list as admin → 200
+  GET http://127.0.0.1:8200/api/users/ [200 OK, 1.42kB, 47ms]
+  ✓  status is 200
+
+↳ PATCH change a user as anon → 401
+  PATCH http://127.0.0.1:8200/api/users/4/ [401 Unauthorized, 481B, 44ms]
+  ✓  status is 401
+
+↳ PATCH change a user as farmer → 403
+  PATCH http://127.0.0.1:8200/api/users/4/ [403 Forbidden, 445B, 51ms]
+  ✓  status is 403
+
+↳ PATCH change a user as agronomist → 403
+  PATCH http://127.0.0.1:8200/api/users/4/ [403 Forbidden, 445B, 48ms]
+  ✓  status is 403
+
+↳ PATCH change a user as admin → 200
+  PATCH http://127.0.0.1:8200/api/users/4/ [200 OK, 572B, 120ms]
+  ✓  status is 200
+
+❏ 03 Reference data CRUD (EF-02, RG-07)
+↳ Create a crop
+  POST http://127.0.0.1:8200/api/crops/ [201 Created, 435B, 88ms]
+  ✓  status is 201
+  ✓  id and fields
+
+↳ A crop name must be unique
+  POST http://127.0.0.1:8200/api/crops/ [400 Bad Request, 431B, 46ms]
+  ✓  status is 400
+  ✓  the error is on name
+
+↳ A crop needs a name
+  POST http://127.0.0.1:8200/api/crops/ [400 Bad Request, 419B, 47ms]
+  ✓  status is 400
+
+↳ Read the crop
+  GET http://127.0.0.1:8200/api/crops/7/ [200 OK, 444B, 49ms]
+  ✓  status is 200
+  ✓  same crop
+
+↳ Replace the crop (PUT)
+  PUT http://127.0.0.1:8200/api/crops/7/ [200 OK, 455B, 91ms]
+  ✓  status is 200
+  ✓  both fields changed
+
+↳ Update one field (PATCH)
+  PATCH http://127.0.0.1:8200/api/crops/7/ [200 OK, 455B, 60ms]
+  ✓  status is 200
+  ✓  category changed, name kept
+
+↳ Create a disease linked to two crops (N-N)
+  POST http://127.0.0.1:8200/api/diseases/ [201 Created, 471B, 66ms]
+  ✓  status is 201
+  ✓  linked to both crops
+
+↳ Unlink one crop from the disease
+  PATCH http://127.0.0.1:8200/api/diseases/4/ [200 OK, 478B, 62ms]
+  ✓  status is 200
+  ✓  only Bean is left
+
+↳ Delete the disease
+  DELETE http://127.0.0.1:8200/api/diseases/4/ [204 No Content, 363B, 55ms]
+  ✓  status is 204
+
+↳ Delete the crop
+  DELETE http://127.0.0.1:8200/api/crops/7/ [204 No Content, 363B, 60ms]
+  ✓  status is 204
+
+↳ The deleted crop is gone
+  GET http://127.0.0.1:8200/api/crops/7/ [404 Not Found, 395B, 53ms]
+  ✓  status is 404
+
+↳ RG-07 a crop used by submissions cannot be deleted
+  DELETE http://127.0.0.1:8200/api/crops/1/ [409 Conflict, 468B, 57ms]
+  ✓  status is 409
+  ✓  error code in_use
+
+↳ RG-07 a region used by submissions cannot be deleted
+  DELETE http://127.0.0.1:8200/api/regions/1/ [409 Conflict, 468B, 54ms]
+  ✓  status is 409
+
+↳ RG-07 Bean still exists
+  GET http://127.0.0.1:8200/api/crops/1/ [200 OK, 430B, 49ms]
+  ✓  status is 200
+
+❏ 04 Submissions and rule 5 (EF-02.3, EF-03.4, RG-01, RG-05)
+↳ Upload a leaf photo (multipart)
+  POST http://127.0.0.1:8200/api/submissions/ (node:203076) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+[201 Created, 835B, 173ms]
+  ✓  status is 201
+  ✓  the new submission matches the contract
+  ✓  EF-03.4 it returns before the model runs (status submitted)
+  ✓  the farmer is the signed-in user
+  ✓  the photo URL is the permission-checked one, never /media/
+
+↳ Wait for the diagnosis (polls)
+  GET http://127.0.0.1:8200/api/submissions/36/ [200 OK, 844B, 8ms]
+
+Attempting to set next request to Wait for the diagnosis (polls)
+
+↳ Wait for the diagnosis (polls)
+  GET http://127.0.0.1:8200/api/submissions/36/ [200 OK, 844B, 6ms]
+
+Attempting to set next request to Wait for the diagnosis (polls)
+
+↳ Wait for the diagnosis (polls)
+  GET http://127.0.0.1:8200/api/submissions/36/ [200 OK, 844B, 8ms]
+
+Attempting to set next request to Wait for the diagnosis (polls)
+
+↳ Wait for the diagnosis (polls)
+  GET http://127.0.0.1:8200/api/submissions/36/ [200 OK, 844B, 10ms]
+
+Attempting to set next request to Wait for the diagnosis (polls)
+
+↳ Wait for the diagnosis (polls)
+  GET http://127.0.0.1:8200/api/submissions/36/ [200 OK, 1.25kB, 7ms]
+  ✓  EF-03.4 the worker diagnosed the photo with the real model
+  ✓  the diagnosis matches the contract
+  ✓  the confidence is the top score
+
+↳ The owner can download the photo
+  GET http://127.0.0.1:8200/api/submissions/36/image/ [200 OK, 2.78kB, 48ms]
+  ✓  status is 200
+  ✓  served as an image
+
+↳ RG-05 a text file named .png is refused
+  POST http://127.0.0.1:8200/api/submissions/ [400 Bad Request, 487B, 50ms]
+  ✓  status is 400
+  ✓  the error is on image
+
+↳ RG-05 a photo over 5 MB is refused
+  POST http://127.0.0.1:8200/api/submissions/ [400 Bad Request, 427B, 74ms]
+  ✓  status is 400
+  ✓  error explains: 5 MB
+
+↳ A photo is required
+  POST http://127.0.0.1:8200/api/submissions/ [400 Bad Request, 419B, 46ms]
+  ✓  status is 400
+  ✓  the error is on image
+
+↳ Latitude without longitude is refused
+  POST http://127.0.0.1:8200/api/submissions/ [400 Bad Request, 448B, 61ms]
+  ✓  status is 400
+  ✓  the error is on latitude
+
+↳ Latitude out of range is refused
+  POST http://127.0.0.1:8200/api/submissions/ [400 Bad Request, 446B, 58ms]
+  ✓  status is 400
+
+↳ RG-01 another farmer cannot read the submission (404, not 403)
+  GET http://127.0.0.1:8200/api/submissions/36/ [404 Not Found, 401B, 48ms]
+  ✓  status is 404
+
+↳ RG-01 another farmer cannot download its photo
+  GET http://127.0.0.1:8200/api/submissions/36/image/ [404 Not Found, 381B, 50ms]
+  ✓  status is 404
+
+↳ RG-01 a farmer only lists their own submissions
+  GET http://127.0.0.1:8200/api/submissions/ [200 OK, 5.74kB, 52ms]
+  ✓  status is 200
+  ✓  the page matches the contract
+  ✓  every result belongs to the farmer
+
+↳ Staff see every farmer’s submissions
+  GET http://127.0.0.1:8200/api/submissions/?ordering=submitted_at [200 OK, 9.64kB, 58ms]
+  ✓  status is 200
+  ✓  several farmers appear
+
+❏ 05 Edit and delete while pending (EF-02.5, RG-08)
+↳ Find the pending submissions
+  GET http://127.0.0.1:8200/api/submissions/?search=pending&status=submitted [200 OK, 3.84kB, 53ms]
+  ✓  status is 200
+  ✓  both seeded cases are found
+
+↳ RG-08 the owner edits a pending submission
+  PATCH http://127.0.0.1:8200/api/submissions/7/ [200 OK, 814B, 65ms]
+  ✓  status is 200
+  ✓  the changes are saved
+  ✓  still submitted
+
+↳ Read-only fields are ignored (status, farmer)
+  PATCH http://127.0.0.1:8200/api/submissions/7/ [200 OK, 814B, 62ms]
+  ✓  status is 200
+  ✓  status and owner unchanged
+
+↳ RG-08 an agronomist cannot edit it (403)
+  PATCH http://127.0.0.1:8200/api/submissions/7/ [403 Forbidden, 450B, 48ms]
+  ✓  status is 403
+
+↳ RG-01 another farmer cannot edit it (404)
+  PATCH http://127.0.0.1:8200/api/submissions/7/ [404 Not Found, 401B, 49ms]
+  ✓  status is 404
+
+↳ RG-08 a diagnosed submission can no longer be edited
+  PATCH http://127.0.0.1:8200/api/submissions/36/ [400 Bad Request, 470B, 49ms]
+  ✓  status is 400
+  ✓  error explains: waiting for the model
+
+↳ RG-08 a diagnosed submission can no longer be deleted by its farmer
+  DELETE http://127.0.0.1:8200/api/submissions/36/ [400 Bad Request, 470B, 46ms]
+  ✓  status is 400
+
+↳ RG-08 the owner deletes a pending submission
+  DELETE http://127.0.0.1:8200/api/submissions/8/ [204 No Content, 363B, 59ms]
+  ✓  status is 204
+
+↳ The deleted submission is gone
+  GET http://127.0.0.1:8200/api/submissions/8/ [404 Not Found, 401B, 47ms]
+  ✓  status is 404
+
+❏ 06 Workflow, review and chat (EF-03, EF-08, RG-02/03/04)
+↳ EF-08.1 the farmer asks a question
+  POST http://127.0.0.1:8200/api/submissions/36/messages/ [201 Created, 539B, 57ms]
+  ✓  status is 201
+  ✓  the text is trimmed and attributed
+
+↳ EF-08.1 the agronomist answers
+  POST http://127.0.0.1:8200/api/submissions/36/messages/ [201 Created, 556B, 54ms]
+  ✓  status is 201
+
+↳ EF-08.4 the thread, oldest first
+  GET http://127.0.0.1:8200/api/submissions/36/messages/ [200 OK, 713B, 53ms]
+  ✓  status is 200
+  ✓  both messages in order
+
+↳ EF-08.4 ?after= returns only newer messages
+  GET http://127.0.0.1:8200/api/submissions/36/messages/?after=1 [200 OK, 553B, 51ms]
+  ✓  status is 200
+  ✓  only the answer
+
+↳ EF-08.3 ?after= must be a number
+  GET http://127.0.0.1:8200/api/submissions/36/messages/?after=abc [400 Bad Request, 416B, 53ms]
+  ✓  status is 400
+
+↳ EF-08.3 an empty message is refused
+  POST http://127.0.0.1:8200/api/submissions/36/messages/ [400 Bad Request, 424B, 46ms]
+  ✓  status is 400
+
+↳ EF-08.3 a message over 2000 characters is refused
+  POST http://127.0.0.1:8200/api/submissions/36/messages/ [400 Bad Request, 447B, 48ms]
+  ✓  status is 400
+
+↳ EF-08.2 another farmer cannot read the thread
+  GET http://127.0.0.1:8200/api/submissions/36/messages/ [404 Not Found, 387B, 53ms]
+  ✓  status is 404
+
+↳ RG-02 a farmer cannot review
+  POST http://127.0.0.1:8200/api/submissions/36/review/ [403 Forbidden, 433B, 47ms]
+  ✓  status is 403
+
+↳ EF-03.3 a farmer cannot re-run the model
+  POST http://127.0.0.1:8200/api/submissions/36/prediction/ [403 Forbidden, 433B, 45ms]
+  ✓  status is 403
+
+↳ RG-04 a diagnosed case cannot be closed before review
+  POST http://127.0.0.1:8200/api/submissions/36/close/ [400 Bad Request, 430B, 50ms]
+  ✓  status is 400
+  ✓  error explains: cannot move to closed
+
+↳ RG-02 the agronomist corrects the diagnosis
+  POST http://127.0.0.1:8200/api/submissions/36/review/ [200 OK, 1.45kB, 103ms]
+  ✓  status is 200
+  ✓  RG-04 status advanced to reviewed
+  ✓  the verified label is Powdery
+  ✓  the correction names the agronomist and trims the notes
+
+↳ RG-03 a second review of the same case is refused
+  POST http://127.0.0.1:8200/api/submissions/36/review/ [400 Bad Request, 454B, 50ms]
+  ✓  status is 400
+
+↳ A review needs an existing disease
+  POST http://127.0.0.1:8200/api/submissions/36/review/ [400 Bad Request, 442B, 52ms]
+  ✓  status is 400
+
+↳ RG-04 the reviewed case is closed
+  POST http://127.0.0.1:8200/api/submissions/36/close/ [200 OK, 1.47kB, 63ms]
+  ✓  status is 200
+  ✓  closed with a date
+
+↳ RG-04 a closed case cannot be closed again
+  POST http://127.0.0.1:8200/api/submissions/36/close/ [400 Bad Request, 427B, 47ms]
+  ✓  status is 400
+
+↳ EF-08.3 a closed case’s chat is read-only
+  POST http://127.0.0.1:8200/api/submissions/36/messages/ [400 Bad Request, 442B, 50ms]
+  ✓  status is 400
+
+↳ EF-09.1 the closed case is in the training-set export
+  GET http://127.0.0.1:8200/api/training-set/ [200 OK, 668B, 55ms]
+  ✓  status is 200
+  ✓  CSV with the expected header
+  ✓  our case is exported with its verified label
+
+❏ 07 Search, filters, ordering, pagination (EF-05)
+↳ EF-05.3 pagination: 20 per page with a next link
+  GET http://127.0.0.1:8200/api/submissions/ [200 OK, 9.67kB, 53ms]
+  ✓  status is 200
+  ✓  the page matches the contract
+  ✓  20 results and more pages
+  ✓  answers in under 1500 ms
+
+↳ EF-05.3 page 2 continues the list
+  GET http://127.0.0.1:8200/api/submissions/?page=2 [200 OK, 7.49kB, 56ms]
+  ✓  status is 200
+  ✓  has a previous link
+
+↳ EF-05.3 a page past the end is a 404
+  GET http://127.0.0.1:8200/api/submissions/?page=999 [404 Not Found, 362B, 51ms]
+  ✓  status is 404
+
+↳ EF-05.3 free-text search on the description
+  GET http://127.0.0.1:8200/api/submissions/?search=API bulk case 07 [200 OK, 852B, 54ms]
+  ✓  status is 200
+  ✓  exactly the matching case
+
+↳ EF-05.3 search on the farmer’s username
+  GET http://127.0.0.1:8200/api/submissions/?search=e2e_other_farmer [200 OK, 9.02kB, 62ms]
+  ✓  status is 200
+  ✓  only that farmer
+
+↳ EF-05.1 filter by status
+  GET http://127.0.0.1:8200/api/submissions/?status=closed [200 OK, 1.53kB, 53ms]
+  ✓  status is 200
+  ✓  only closed cases
+
+↳ EF-05.1 an unknown status is refused
+  GET http://127.0.0.1:8200/api/submissions/?status=lost [400 Bad Request, 462B, 53ms]
+  ✓  status is 400
+
+↳ EF-05.3 ordering: newest first
+  GET http://127.0.0.1:8200/api/submissions/?ordering=-submitted_at [200 OK, 9.69kB, 54ms]
+  ✓  status is 200
+  ✓  dates go down
+
+↳ EF-05.3 ordering: oldest first
+  GET http://127.0.0.1:8200/api/submissions/?ordering=submitted_at [200 OK, 9.65kB, 56ms]
+  ✓  status is 200
+  ✓  dates go up
+
+↳ EF-04.2 a date range in the future matches nothing
+  GET http://127.0.0.1:8200/api/submissions/?submitted_after=2999-01-01 [200 OK, 426B, 98ms]
+  ✓  status is 200
+  ✓  empty
+
+❏ 08 Dashboard, audit and users (EF-04, EF-06, EF-01.10)
+↳ EF-04.1 stats structure
+  GET http://127.0.0.1:8200/api/stats/ [200 OK, 1.59kB, 55ms]
+  ✓  status is 200
+  ✓  has every indicator
+  ✓  status counts add up to the total
+  ✓  answers in under 1500 ms
+
+↳ EF-04.2 stats honour the filters
+  GET http://127.0.0.1:8200/api/stats/?submitted_after=2999-01-01 [200 OK, 546B, 58ms]
+  ✓  status is 200
+  ✓  nothing in the future
+
+↳ EF-04.3 map points
+  GET http://127.0.0.1:8200/api/map/ [200 OK, 617B, 46ms]
+  ✓  status is 200
+  ✓  structure
+  ✓  our located case is on the map with its verified label
+
+↳ EF-04.3 model performance
+  GET http://127.0.0.1:8200/api/model-performance/ [200 OK, 1.15kB, 48ms]
+  ✓  status is 200
+  ✓  confusion matrix is classes x classes
+  ✓  at least one reviewed case
+
+↳ EF-06.1 the audit log records the review, with its actor
+  GET http://127.0.0.1:8200/api/audit-log/?content_type__model=submission&search=submission%20%2336 [200 OK, 1.92kB, 57ms]
+  ✓  status is 200
+  ✓  entries name who acted
+
+↳ EF-01.10 users can be filtered by role
+  GET http://127.0.0.1:8200/api/users/?role=agronomist [200 OK, 624B, 49ms]
+  ✓  status is 200
+  ✓  only agronomists
+
+↳ EF-01.10 an admin cannot demote themselves
+  PATCH http://127.0.0.1:8200/api/users/1/ [400 Bad Request, 462B, 50ms]
+  ✓  status is 400
+  ✓  error explains: your own admin access
+
+↳ EF-01.10 an admin promotes another user
+  PATCH http://127.0.0.1:8200/api/users/4/ [200 OK, 576B, 59ms]
+  ✓  status is 200
+  ✓  role changed
+
+↳ EF-01.10 ... and back
+  PATCH http://127.0.0.1:8200/api/users/4/ [200 OK, 572B, 58ms]
+  ✓  status is 200
+
+↳ EF-01.10 the username cannot be changed
+  PATCH http://127.0.0.1:8200/api/users/4/ [200 OK, 572B, 53ms]
+  ✓  status is 200
+  ✓  username unchanged
+
+❏ 09 Web client: cookies and CSRF (EF-01.4, ISO 6.3)
+↳ Get a CSRF cookie
+  GET http://127.0.0.1:8200/api/auth/csrf/ [200 OK, 532B, 49ms]
+  ✓  status is 200
+  ✓  csrftoken cookie set
+
+↳ Cookie sign-in
+  POST http://127.0.0.1:8200/api/auth/login/ [200 OK, 1.27kB, 148ms]
+  ✓  status is 200
+  ✓  tokens are HttpOnly cookies, not in the body
+
+↳ /me works with the cookie alone
+  GET http://127.0.0.1:8200/api/auth/me/ [200 OK, 465B, 48ms]
+  ✓  status is 200
+  ✓  farmer session
+
+↳ A cookie write without the CSRF header is refused
+  POST http://127.0.0.1:8200/api/submissions/7/messages/ [403 Forbidden, 426B, 46ms]
+  ✓  status is 403
+  ✓  error explains: CSRF
+
+↳ The same write with the CSRF header is accepted
+  POST http://127.0.0.1:8200/api/submissions/7/messages/ [201 Created, 526B, 54ms]
+  ✓  status is 201
+
+↳ Cookie sign-out
+  POST http://127.0.0.1:8200/api/auth/logout/ [204 No Content, 529B, 59ms]
+  ✓  status is one of 200/204
+
+↳ After sign-out, /me is refused
+  GET http://127.0.0.1:8200/api/auth/me/ [401 Unauthorized, 474B, 46ms]
+  ✓  status is 401
+
+↳ EF-01.6 Bearer sign-out revokes the refresh token
+  POST http://127.0.0.1:8200/api/auth/token/logout/ [204 No Content, 338B, 55ms]
+  ✓  status is 204
+
+↳ EF-01.6 the revoked refresh token no longer works
+  POST http://127.0.0.1:8200/api/auth/token/refresh/ [401 Unauthorized, 424B, 46ms]
+  ✓  status is 401
+
+❏ 10 OpenAPI contract (ISO 6.3)
+↳ The schema is valid OpenAPI 3 and lists every path tested here
+  GET http://127.0.0.1:8200/api/schema/?format=json [200 OK, 88.71kB, 1838ms]
+  ✓  status is 200
+  ✓  OpenAPI 3
+  ✓  every path used by the clients is documented
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                159 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                159 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                 13 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                240 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 17.2s                                        │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 217.31kB (approx)                           │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 68ms [min: 6ms, max: 1838ms, s.d.: 143ms] │
+└──────────────────────────────────────────────────────────────────┘

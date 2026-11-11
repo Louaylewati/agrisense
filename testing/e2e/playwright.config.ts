@@ -49,7 +49,7 @@ export default defineConfig({
   projects: browsers.map((name) => ({ name, use: { ...DEVICES[name] } })),
   webServer: [
     {
-      command: 'bash start-backend.sh',
+      command: 'BACKEND_PORT=8100 bash ../stack/start-backend.sh',
       url: 'http://127.0.0.1:8100/admin/login/',
       timeout: 120_000,
       reuseExistingServer: false,

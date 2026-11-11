@@ -32,6 +32,7 @@ output, not yet saved as reports):
 | unit-mobile | 34 passed, 1 skipped (`live_api_test.dart` needs a server) | `reports/unit-mobile/` (JSON, lcov) |
 | unit-ml | 22/22 passed | `reports/unit-ml/` (JUnit XML) |
 | sast | Bandit 0 issues, Ruff 0 errors | `reports/sast/` (HTML, JSON, text) |
+| api | 240/240 assertions over ~160 requests (Newman): rights matrix, CRUD, rules, workflow, search, contract | `reports/api/` (HTML, JUnit XML) |
 | e2e | 50/50 on Chromium + Firefox (25 tests × 2). Found and fixed: the chat Send button reloaded the page and lost the message; text contrast below WCAG AA; the hidden low-confidence warning colour | `reports/e2e/` (HTML report, JUnit XML) |
 | sca | First run **FAIL**: Pillow 12.3.0, DRF 3.18.1, filelock, certifi, brotli (backend) and zod (dashboard, high). Upgraded, re-run **PASS**: 0 known vulnerabilities in backend and dashboard | `reports/sca/` (JSON) |
 
@@ -70,7 +71,7 @@ Paths in the "Test" columns:
 | EF-01.9 | Mobile: tokens stored, one refresh with replay, session expiry, farmers only | `mobile/api_client_test.dart`, `mobile/controllers_test.dart` (AuthController group) | Unit (mobile) | flutter test | ✅ 34/34 (2026-11-11) |
 | EF-01.10 | Admin manages users and roles but cannot demote or deactivate themselves; non-admins are refused | `backend/accounts/tests.py::UserManagementApiTests` (3 tests) | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-01.11 | Rights per role checked end to end through the real UI (3 accounts): each role's home, hidden links, guarded URLs, API 403, sign-out | `e2e/tests/auth-and-roles.spec.ts` (9 tests) | E2E | Playwright | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
-| EF-01.12 | Rights per role checked on the HTTP contract (401/403 per endpoint and role) | — | API | Postman + Newman | ❌ To build |
+| EF-01.12 | Rights per role checked on the HTTP contract: 14 protected endpoints × 4 (signed out, farmer, agronomist, admin) → 401/403/2xx | `api` folder *02 Rights per role* (56 requests) | API | Postman + Newman | ✅ 240/240 assertions (2026-11-11, `reports/api/`) |
 
 ### EF-02: At least 4 linked business entities (1-N, N-N) with full CRUD
 
@@ -145,7 +146,7 @@ Paths in the "Test" columns:
 | --- | --- | --- | --- | --- | --- |
 | EF-05.1 | Filter by status and predicted class | `FilterAndStatsTests::test_submissions_can_be_filtered_by_status_and_predicted_class` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-05.2 | Empty filters are dropped from the query string | `dashboard/api.service.spec.ts` ("drops empty filters…") | Unit (front) | Vitest | ✅ 15/15 (2026-11-11, `reports/unit-dashboard/`) |
-| EF-05.3 | Free-text search (`?search=`), ordering and pagination | — | API | Postman + Newman | ❌ To build |
+| EF-05.3 | Free-text search (description, farmer), status filter (and an invalid one → 400), ordering both ways, pagination (20 per page, next/previous, past the end → 404) | `api` folder *07 Search, filters, ordering, pagination* | API | Postman + Newman | ✅ 240/240 assertions (2026-11-11, `reports/api/`) |
 | EF-05.4 | Search and filters stay fast on a large data set (thousands of submissions) | — | Performance | Locust + a seed script | ❌ To build |
 
 ### EF-06: Audit log of sensitive actions (who, what, when)
@@ -199,8 +200,9 @@ test, named `test_rule_N_…`.
 | RG-07 | Reference data still in use (by a submission, diagnosis or correction) cannot be deleted; the API answers 409 `in_use` | `on_delete=PROTECT` in `core/models.py`, `ReferenceDetailView.perform_destroy` | `ReferenceDataCrudTests::test_rule_7_reference_data_in_use_cannot_be_deleted` | Django test runner | ✅ 77/77 (2026-11-11) |
 | RG-08 | A farmer can edit or delete their own submission only while it is `submitted` (before the model diagnoses it); the row is locked so the worker cannot diagnose it mid-edit | `SubmissionDetailView.check_change_allowed` | `SubmissionCrudTests::test_rule_8_…` (3 tests) | Django test runner | ✅ 77/77 (2026-11-11) |
 
-Still to build for the rules: the same six rules checked **from outside** over HTTP (Postman /
-Newman), and RG-05 through the UI. RG-01, RG-02, RG-04, RG-07 and RG-08 are covered by the E2E suite (2026-11-11).
+Seven of the eight rules are also checked **from outside** over HTTP by the Newman collection (RG-01, RG-02,
+RG-03, RG-04, RG-05, RG-07, RG-08; RG-06's lockout stays in the backend tests so the shared test
+accounts are not locked) — ✅ 2026-11-11. Still to build: RG-05 through the UI. RG-01, RG-02, RG-04, RG-07 and RG-08 are covered by the E2E suite (2026-11-11).
 
 ---
 
@@ -216,7 +218,7 @@ Newman), and RG-05 through the UI. RG-01, RG-02, RG-04, RG-07 and RG-08 are cove
 | Unit (dashboard) | 12 Vitest specs | Vitest (`ng test`) | ✅ 2026-11-11, saved report |
 | Unit (mobile) | 34 Flutter tests | flutter test | ✅ 34 passed, 1 skipped (2026-11-11, `reports/unit-mobile/`) |
 | Unit (ML) | 21 pytest tests | pytest | ✅ 2026-11-11, saved report |
-| API contract | Every endpoint: HTTP codes, response structure, rights per role | Postman + Newman (HTML report) | ❌ To build |
+| API contract | Every endpoint: HTTP codes, response structure (JSON Schema), rights per role, both auth methods | Postman + Newman (HTML report) | ✅ 240/240 assertions (2026-11-11, `reports/api/`) |
 | E2E | Farmer journey (upload) and agronomist journey (review, close, chat) in the real dashboard | Playwright (HTML report, traces) | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
 
 ### ISO-6.2 Performance efficiency
@@ -240,7 +242,7 @@ several accounts or raise the limits for the run (environment variable), and say
 | --- | --- | --- | --- |
 | Multi-browser | The same E2E suite on Chromium, Firefox and WebKit | Playwright projects | ✅ Chromium + Firefox: same 25 tests each, all pass (2026-11-11); WebKit ⏳ installed, needs `sudo npx playwright install-deps` |
 | Coexistence | Both auth methods on the same API (EF-01.4 and EF-01.5), and the Flutter app running in a browser | Django tests, `live_api_test.dart`, Flutter web build | ✅ Django tests 77/77; ✅ web build OK (2026-11-10) |
-| API contract | The OpenAPI schema (`/api/schema/`) is valid and matches the Postman collection | drf-spectacular + Newman | ❌ To build |
+| API contract | The OpenAPI schema (`/api/schema/`) is valid OpenAPI 3 and documents every path the collection calls | drf-spectacular + Newman | ✅ 240/240 assertions (2026-11-11, `reports/api/`) |
 
 ### ISO-6.4 Usability
 
@@ -317,7 +319,7 @@ rows below.
 
 | Characteristic | Proof already in hand | Missing |
 | --- | --- | --- |
-| 6.1 Functional suitability | Backend 77 ✅, dashboard 15 ✅, mobile 34 ✅, ML 22 ✅, E2E 50 ✅, all with saved reports | Newman API tests |
+| 6.1 Functional suitability | Backend 77 ✅, dashboard 15 ✅, mobile 34 ✅, ML 22 ✅, API 240 assertions ✅, E2E 50 ✅, all with saved reports | — |
 | 6.2 Performance | — | The whole Locust test |
 | 6.3 Compatibility | Two clients on one API ✅, E2E on Chromium + Firefox ✅ | WebKit run (system libraries) |
 | 6.4 Usability | Mobile form errors ✅, E2E journeys ✅, axe 0 serious ✅ (after fixes) | User acceptance sheet |

@@ -1,7 +1,7 @@
 import { Page, expect } from '@playwright/test';
 import path from 'node:path';
 
-/** The accounts start-backend.sh creates on the throwaway E2E database (never real ones). */
+/** The accounts testing/stack/start-backend.sh creates on the throwaway E2E database (never real ones). */
 export const ACCOUNTS = {
   farmer: { username: 'e2e_farmer', password: 'E2e-Farmer-Pass-2026', home: '/request' },
   agronomist: { username: 'e2e_agronomist', password: 'E2e-Agronomist-Pass-2026', home: '/dashboard' },
@@ -10,7 +10,7 @@ export const ACCOUNTS = {
 
 export type Role = keyof typeof ACCOUNTS;
 
-export const LEAF_PHOTO = path.join(__dirname, '..', 'fixtures', 'leaf.png');
+export const LEAF_PHOTO = path.join(__dirname, '..', '..', 'stack', 'fixtures', 'leaf.png');
 
 /** Signs in through the real form and waits for the role's home page. */
 export async function signIn(page: Page, role: Role): Promise<void> {

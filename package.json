@@ -6,7 +6,8 @@
   "packageManager": "npm@12.2.0",
   "workspaces": [
     "apps/*",
-    "testing/e2e"
+    "testing/e2e",
+    "testing/api"
   ],
   "main": "index.js",
   "scripts": {
@@ -17,7 +18,8 @@
     "test:unit": "testing/run.sh unit-backend unit-dashboard unit-mobile unit-ml",
     "test:security": "testing/run.sh sast sca",
     "test:layers": "testing/run.sh all",
-    "test:e2e": "testing/run.sh e2e"
+    "test:e2e": "testing/run.sh e2e",
+    "test:api": "testing/run.sh api"
   },
   "repository": {
     "type": "git",

@@ -1,4 +1,4 @@
-# Seed data for the E2E run (piped into `manage.py shell` by start-backend.sh).
+# Seed data for the E2E and API test runs (piped into `manage.py shell` by start-backend.sh).
 #
 # The pending submissions are created directly, without queuing a diagnosis, so they stay
 # "submitted" for the whole run: that is the only state in which a farmer may edit or delete one
@@ -12,10 +12,11 @@ from core.models import Crop, Region, Submission
 
 farmer = User.objects.get(username="e2e_farmer")
 bean = Crop.objects.get(name="Bean")
-Region.objects.get_or_create(name="Nabeul", country="Tunisia")
-photo = Path("../../testing/e2e/fixtures/leaf.png").resolve()
+nabeul, _ = Region.objects.get_or_create(name="Nabeul", country="Tunisia")
+photo = Path("../../testing/stack/fixtures/leaf.png").resolve()
 
-for browser in ("chromium", "firefox", "webkit"):
+# One pair per browser project (E2E) and one for the Newman collection ("api").
+for browser in ("chromium", "firefox", "webkit", "api"):
     for purpose in ("edit", "delete"):
         with photo.open("rb") as image:
             submission = Submission(farmer=farmer, crop=bean, description=f"E2E pending {purpose} {browser}")
@@ -37,7 +38,9 @@ from core.models import Correction, Diagnosis, Disease  # noqa: E402
 
 agronomist = User.objects.get(username="e2e_agronomist")
 with photo.open("rb") as image:
-    reviewed = Submission(farmer=farmer, crop=bean, description="E2E reviewed low-confidence case")
+    reviewed = Submission(
+        farmer=farmer, crop=bean, region=nabeul, description="E2E reviewed low-confidence case"
+    )
     reviewed.image.save("e2e-reviewed.png", File(image), save=True)
 rust, powdery = Disease.objects.get(name="Rust"), Disease.objects.get(name="Powdery")
 diagnosis = Diagnosis.objects.create(
@@ -50,3 +53,11 @@ Correction.objects.create(
 )
 reviewed.status = Submission.Status.REVIEWED
 reviewed.save(update_fields=("status",))
+
+# Volume for the list endpoints: pagination (20 per page), search and ordering.
+for number in range(1, 26):
+    with photo.open("rb") as image:
+        bulk = Submission(farmer=other, crop=bean, description=f"API bulk case {number:02d}")
+        bulk.image.save(f"e2e-bulk-{number}.png", File(image), save=True)
+
+print(f"Seed complete: {Submission.objects.count()} submissions.")
