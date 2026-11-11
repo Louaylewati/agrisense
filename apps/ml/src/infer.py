@@ -66,6 +66,8 @@ def load_model(checkpoint: str | None = None, device: str = "cpu"):
         num_classes=len(class_names),
         dropout=0.0,
         unfreeze=payload.get("unfreeze", "last_stage"),
+        # The checkpoint holds every weight: no ImageNet download, so the worker starts offline.
+        pretrained=False,
     )
     model.load_state_dict(payload["state_dict"])
     model.eval().to(resolved)

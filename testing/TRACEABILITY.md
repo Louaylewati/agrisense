@@ -30,7 +30,8 @@ output, not yet saved as reports):
 | unit-backend | 77 tests (+ 9 subtests) passed, **coverage 92.05 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
 | unit-dashboard | 15/15 passed, line coverage 58.29 % | `reports/unit-dashboard/` (JUnit XML, coverage HTML) |
 | unit-mobile | 34 passed, 1 skipped (`live_api_test.dart` needs a server) | `reports/unit-mobile/` (JSON, lcov) |
-| unit-ml | 22/22 passed | `reports/unit-ml/` (JUnit XML) |
+| unit-ml | 23/23 passed (incl. REL-10, inference offline) | `reports/unit-ml/` (JUnit XML) |
+| perf | 20 users, 1,790 requests, 0 failed, read p95 ≤ 130 ms, 104/104 uploads diagnosed | `reports/perf/` (Locust HTML, CSV, `summary.json`) |
 | sast | Bandit 0 issues, Ruff 0 errors | `reports/sast/` (HTML, JSON, text) |
 | api | 240/240 assertions over ~160 requests (Newman): rights matrix, CRUD, rules, workflow, search, contract | `reports/api/` (HTML, JUnit XML) |
 | e2e | 50/50 on Chromium + Firefox (25 tests × 2). Found and fixed: the chat Send button reloaded the page and lost the message; text contrast below WCAG AA; the hidden low-confidence warning colour | `reports/e2e/` (HTML report, JUnit XML) |
@@ -176,7 +177,7 @@ Eight rules are defined (see section 2 below). ✅ Each one has at least one ded
 | EF-08.3 | Chat: text is required, a length limit applies, `after` is validated, closed cases are read-only | `MessageTests::test_messages_must_have_text_and_stay_under_the_limit`, `…::test_after_must_be_a_message_id`, `…::test_closed_cases_are_read_only` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-08.4 | Chat: the client reads the whole thread, then only newer messages | `dashboard/api.service.spec.ts` ("reads a whole chat thread…"), `mobile/controllers_test.dart` ("reads chat threads incrementally…") | Unit (front, mobile) | Vitest, flutter test | ✅ mobile 34/34, dashboard 12/12 (2026-11-11, saved reports) |
 | EF-09.1 | Training-set export: closed cases with their verified labels | `TrainingSetAndAuditTests::test_training_set_exports_closed_cases_with_verified_labels` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
-| EF-10.1 | ML: data pipeline, model, metrics and checkpoint contract | `ml/test_data_and_models.py`, `ml/test_train_and_infer.py` (22 tests) | Unit | pytest | ✅ 22/22 (2026-11-11, `reports/unit-ml/`) |
+| EF-10.1 | ML: data pipeline, model, metrics and checkpoint contract | `ml/test_data_and_models.py`, `ml/test_train_and_infer.py` (23 tests) | Unit | pytest | ✅ 23/23 (2026-11-11, `reports/unit-ml/`) |
 | EF-11.1 | Mobile app: models parse the API, screens behave (sign-in, sign-up errors, waiting for the model, the verdict, chat, history) | `mobile/models_test.dart`, `mobile/widget_test.dart` | Unit / widget | flutter test | ✅ 34/34 (2026-11-11) |
 | EF-11.2 | Mobile app against a real server: sign-up → upload → diagnosis → chat → review → sign-out | `mobile/live_api_test.dart` | System | flutter test + live Django | ✅ Passed once against a scratch server (2026-11-10, console only); ⏳ re-run with a saved log |
 | EF-12.1 | Dashboard in English and Arabic (right to left); the build fails if a key is missing | Build-time type check of `i18n/ar.ts` | Static | Angular build | ⏳ To re-run |
@@ -217,7 +218,7 @@ accounts are not locked) — ✅ 2026-11-11. Still to build: RG-05 through the U
 | Unit / integration (backend) | The 65 Django tests (sections 1 and 2 above) | Django test runner (pytest-django is installed too) | ✅ 77/77 (2026-11-11, `reports/unit-backend/junit.xml`) |
 | Unit (dashboard) | 12 Vitest specs | Vitest (`ng test`) | ✅ 2026-11-11, saved report |
 | Unit (mobile) | 34 Flutter tests | flutter test | ✅ 34 passed, 1 skipped (2026-11-11, `reports/unit-mobile/`) |
-| Unit (ML) | 21 pytest tests | pytest | ✅ 2026-11-11, saved report |
+| Unit (ML) | 23 pytest tests | pytest | ✅ 2026-11-11, saved report |
 | API contract | Every endpoint: HTTP codes, response structure (JSON Schema), rights per role, both auth methods | Postman + Newman (HTML report) | ✅ 240/240 assertions (2026-11-11, `reports/api/`) |
 | E2E | Farmer journey (upload) and agronomist journey (review, close, chat) in the real dashboard | Playwright (HTML report, traces) | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
 
@@ -276,6 +277,7 @@ rows below.
 | REL-7 | Data survives a restart of the containers (backend, db) | — | Docker scenario script | ❌ To build |
 | REL-8 | Clients recover from an expired token without losing the request | `dashboard/auth.interceptor.spec.ts`, `mobile/api_client_test.dart` ("refreshes an expired access token once and replays…") | Vitest, flutter test | ✅ mobile 34/34, dashboard 12/12 (2026-11-11, saved reports) |
 | REL-9 | The mobile app shows a clear message when the server is unreachable | `mobile/api_client_test.dart` ("reports an unreachable server as a network error") | flutter test | ✅ 34/34 (2026-11-11) |
+| REL-10 | The prediction worker starts and diagnoses without internet access (no ImageNet download when loading the trained model) | `ml/test_train_and_infer.py::test_rel10_loading_a_checkpoint_needs_no_network` (blocks weight downloads and sockets, checks identical scores); manual check: inference in the Docker image with `--network none` | pytest, Docker | ✅ 23/23 (2026-11-11). Found by the load test; fixed in `ml/src/models.py` (`pretrained=False` for inference) |
 
 ### ISO-6.6 Security
 
@@ -320,11 +322,11 @@ rows below.
 
 | Characteristic | Proof already in hand | Missing |
 | --- | --- | --- |
-| 6.1 Functional suitability | Backend 77 ✅, dashboard 15 ✅, mobile 34 ✅, ML 22 ✅, API 240 assertions ✅, E2E 50 ✅, all with saved reports | — |
+| 6.1 Functional suitability | Backend 77 ✅, dashboard 15 ✅, mobile 34 ✅, ML 23 ✅, API 240 assertions ✅, E2E 50 ✅, all with saved reports | — |
 | 6.2 Performance | Locust, 20 users on the Docker stack: 0 failures, read p95 ≤ 130 ms ✅ | — |
 | 6.3 Compatibility | Two clients on one API ✅, E2E on Chromium + Firefox ✅ | WebKit run (system libraries) |
 | 6.4 Usability | Mobile form errors ✅, E2E journeys ✅, axe 0 serious ✅ (after fixes) | User acceptance sheet |
-| 6.5 Reliability | REL-1 to 4 and REL-9 ✅ | REL-5 to 7 |
+| 6.5 Reliability | REL-1 to 4, REL-9, REL-10 ✅ | REL-5 to 7 |
 | 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | `check --deploy` (DAST with ZAP skipped by decision) |
 | 6.7 Maintainability | Coverage 92.05 % ✅, Ruff 0 ✅ | Complexity measure (radon or Sonar) |
 | 6.8 Portability | Docker stack works ✅ (manual) | Fresh-clone script |

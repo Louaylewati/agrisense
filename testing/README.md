@@ -152,12 +152,6 @@ Kept up to date after each work session. Done items move to section 2.2.
 - [ ] Reliability scenarios REL-5 (refused upload leaves nothing), REL-6 (rollback on error),
       REL-7 (data survives a container restart) (ISO 6.5).
 - [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8).
-- [ ] **Worker needs the internet at start-up.** `apps/ml/src/models.py` builds the network with
-      `weights=…IMAGENET1K_V1`, so every fresh worker container downloads ImageNet weights from
-      download.pytorch.org before loading our own checkpoint (seen in
-      `reports/perf/worker.log`). Offline, the worker would fail to start. Fix: build with
-      `weights=None` when loading a trained checkpoint (keep ImageNet weights for training).
-      Covers ISO 6.5 / 6.8; add a test that inference makes no network call.
 - [ ] **Test tools in the production image.** `apps/backend/requirements.txt` is a full
       `pip freeze`: locust, pip-audit, ruff, bandit… are installed in the Docker image. Split
       into `requirements.txt` (runtime) and `requirements-dev.txt` (ISO 6.6 attack surface,
@@ -292,6 +286,16 @@ Real results observed on **2026-11-10** during that work (console output; report
     and the target covers read endpoints only. All 20 users sign in during the first 4 s ramp.
     Two findings recorded in the follow-ups: the worker downloads ImageNet weights at start-up,
     and test tools ship in the production image.
+
+11. **Worker no longer needs the internet (2026-11-11), REL-10.** The load test's worker log
+    showed every fresh worker container downloading ImageNet weights from download.pytorch.org,
+    then overwriting them with our checkpoint: offline, the worker could not start.
+    `create_model(..., pretrained=False)` is now used when loading a checkpoint (`infer.py`,
+    `train.load_checkpoint`); training still starts from ImageNet. New test
+    `test_rel10_loading_a_checkpoint_needs_no_network` blocks weight downloads and sockets and
+    checks the scores are unchanged; it was confirmed to **fail on the old code**. The production
+    model gives bit-identical outputs before and after (max difference 0.0), and inference runs
+    in the rebuilt Docker image with `--network none`. unit-ml 23/23, unit-backend green, SAST 0.
 
    The SCA find-fix-verify cycle is a good story for the defence: both runs are in
    `reports/RUNS.md`. The ML training environment still has advisories; it is never deployed,

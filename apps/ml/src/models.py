@@ -10,22 +10,22 @@ from . import CLASSES
 ARCHITECTURES = {}
 
 
-def _resnet34(num_classes: int, dropout: float):
-    net = models.resnet34(weights=models.ResNet34_Weights.IMAGENET1K_V1)
+def _resnet34(num_classes: int, dropout: float, pretrained: bool):
+    net = models.resnet34(weights=models.ResNet34_Weights.IMAGENET1K_V1 if pretrained else None)
     head = nn.Sequential(nn.Dropout(dropout), nn.Linear(net.fc.in_features, num_classes))
     net.fc = nn.Identity()
     return net, head, ("layer4",)
 
 
-def _efficientnet_b0(num_classes: int, dropout: float):
-    net = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1)
+def _efficientnet_b0(num_classes: int, dropout: float, pretrained: bool):
+    net = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1 if pretrained else None)
     head = nn.Sequential(nn.Dropout(dropout), nn.Linear(net.classifier[-1].in_features, num_classes))
     net.classifier = nn.Identity()
     return net, head, ("features.7", "features.8")
 
 
-def _mobilenet_v2(num_classes: int, dropout: float):
-    net = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1)
+def _mobilenet_v2(num_classes: int, dropout: float, pretrained: bool):
+    net = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1 if pretrained else None)
     head = nn.Sequential(nn.Dropout(dropout), nn.Linear(net.classifier[-1].in_features, num_classes))
     net.classifier = nn.Identity()
     return net, head, ("features.16", "features.17")
@@ -80,13 +80,20 @@ def create_model(
     num_classes: int = len(CLASSES),
     dropout: float = 0.3,
     unfreeze: str = "last_stage",
+    pretrained: bool = True,
 ) -> LeafClassifier:
+    """Build a classifier.
+
+    pretrained=True starts the backbone from ImageNet weights (downloaded once by torchvision):
+    what training needs. pretrained=False builds the same network with random weights and
+    no network access: what inference needs, since a trained checkpoint replaces every weight.
+    """
     if arch not in ARCHITECTURES:
         raise ValueError(f"unknown arch '{arch}'. Available: {sorted(ARCHITECTURES)}")
     if unfreeze not in UNFREEZE_MODES:
         raise ValueError(f"unknown unfreeze '{unfreeze}'. Available: {list(UNFREEZE_MODES)}")
 
-    backbone, head, stage_dotted = ARCHITECTURES[arch](num_classes, dropout)
+    backbone, head, stage_dotted = ARCHITECTURES[arch](num_classes, dropout, pretrained)
     if unfreeze == "all":
         _set_requires_grad([backbone, head], True)
         freeze_bn = False

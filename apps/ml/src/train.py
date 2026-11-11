@@ -362,6 +362,7 @@ def load_checkpoint(path: Path | str, device=None) -> tuple[torch.nn.Module, dic
         num_classes=len(payload["class_names"]),
         dropout=0.0,
         unfreeze=payload.get("unfreeze", "last_stage"),
+        pretrained=False,
     )
     model.load_state_dict(payload["state_dict"])
     model.eval().to(resolved)
