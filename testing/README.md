@@ -92,6 +92,7 @@ npm run test:unit                   # unit-backend unit-dashboard unit-mobile un
 npm run test:security               # sast sca
 npm run test:api                    # Newman API contract tests; starts its own backend
 npm run test:e2e                    # Playwright; starts its own backend, worker and dashboard
+npm run test:perf                   # Locust, 20 users for 3 min on a throwaway Docker stack
 E2E_BROWSERS=chromium,firefox testing/run.sh e2e
 ```
 
@@ -103,6 +104,13 @@ model. The API layer uses port 8200; the E2E layer uses 8100 plus the dashboard 
 It never touches the development database. Rate limits are lifted on that server only, because
 every test signs in from 127.0.0.1. WebKit needs system libraries once:
 `cd testing/e2e && sudo env PATH=$PATH npx playwright install-deps webkit`.
+
+The perf layer builds and starts its **own** Docker stack (`testing/perf/docker-compose.perf.yml`,
+project `agrisense-perf`, port 8090: PostgreSQL, gunicorn, worker, nginx), seeds it with 5,000
+submissions (`testing/perf/seed_perf.py`), runs Locust, checks that the worker diagnosed every
+upload, then removes it with its volumes. Your normal `agrisense` stack is not touched.
+`PERF_USERS=50 PERF_DURATION=5m testing/run.sh perf` changes the load. The first build is slow
+(PyTorch).
 
 Each layer replaces `testing/reports/<layer>/` with fresh reports (JUnit XML, coverage HTML,
 Bandit HTML, audit JSON, and the console log) and appends one line to `reports/RUNS.md`: date,
@@ -138,13 +146,20 @@ Kept up to date after each work session. Done items move to section 2.2.
 
 **Next test work, in order:**
 
-- [ ] Locust load test: 20 users, p95 < 500 ms, a seed script for volume (ISO 6.2, EF-05.4).
 - [ ] OWASP ZAP baseline scan of the Docker stack + `manage.py check --deploy` (ISO 6.6).
 - [ ] Reliability scenarios REL-5 (refused upload leaves nothing), REL-6 (rollback on error),
       REL-7 (data survives a container restart) (ISO 6.5).
 - [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8).
-- [ ] Rebuild the Docker image after the dependency upgrades (Pillow 13, DRF 3.18.2) and check
-      it runs; not verified yet.
+- [ ] **Worker needs the internet at start-up.** `apps/ml/src/models.py` builds the network with
+      `weights=…IMAGENET1K_V1`, so every fresh worker container downloads ImageNet weights from
+      download.pytorch.org before loading our own checkpoint (seen in
+      `reports/perf/worker.log`). Offline, the worker would fail to start. Fix: build with
+      `weights=None` when loading a trained checkpoint (keep ImageNet weights for training).
+      Covers ISO 6.5 / 6.8; add a test that inference makes no network call.
+- [ ] **Test tools in the production image.** `apps/backend/requirements.txt` is a full
+      `pip freeze`: locust, pip-audit, ruff, bandit… are installed in the Docker image. Split
+      into `requirements.txt` (runtime) and `requirements-dev.txt` (ISO 6.6 attack surface,
+      6.8 image size), then re-run SCA.
 - [ ] E2E test of the dashboard page: indicators shown, filters change them (EF-04.5).
 - [ ] Complexity measure (radon or Ruff `C901`, or SonarQube) (ISO 6.7).
 - [ ] Optional: ESLint security rules on the dashboard (SAST).
@@ -246,6 +261,36 @@ Real results observed on **2026-11-10** during that work (console output; report
    Note: `npm audit` reports advisories in Newman's own dependency tree; Newman is a test-only
    tool, never deployed, so this is not counted against the application (SCA covers the app).
 
+10. **Locust load test (2026-11-11).** `testing/perf/`: a production-like Docker stack
+    (PostgreSQL 17, gunicorn 3 workers, the prediction worker, nginx), seeded with **5,000
+    submissions** (4,741 diagnoses, 3,243 corrections) so lists, search, filters and stats run
+    on volume. 20 simulated users (15 farmers, 5 agronomists, each with its own account so the
+    production 120 req/min per-user limit applies unchanged; only the per-IP sign-in limit is
+    raised, since all users sign in from one machine) for 3 minutes. Result: **1,790 requests,
+    0 failed, every read endpoint p95 < 500 ms** (worst: 130 ms), and **104/104 uploads
+    diagnosed** by the worker before the stack was stopped. The Docker image built with the
+    upgraded dependencies (Pillow 13, DRF 3.18.2) and ran, which closes that follow-up.
+
+    | Endpoint | Requests | Median (ms) | p95 (ms) | Max (ms) |
+    | --- | --- | --- | --- | --- |
+    | GET /api/submissions/ (farmer history) | 620 | 36 | 76 | 168 |
+    | GET /api/submissions/ (queue, filtered + ordered) | 115 | 43 | 78 | 93 |
+    | GET /api/submissions/?search= | 68 | 53 | 100 | 209 |
+    | GET /api/submissions/[id]/ | 431 | 12 | 20 | 36 |
+    | GET /api/submissions/[id]/messages/ | 237 | 12 | 19 | 33 |
+    | GET /api/stats/ | 70 | 36 | 53 | 107 |
+    | GET /api/stats/ (filtered) | 34 | 36 | 68 | 87 |
+    | GET /api/map/ | 37 | 44 | 120 | 167 |
+    | GET /api/model-performance/ | 39 | 59 | 97 | 109 |
+    | GET /api/crops/ | 15 | 20 | 130 | 132 |
+    | POST /api/submissions/ (upload, measured) | 104 | 40 | 75 | 96 |
+    | POST /api/auth/token/ (sign-in, measured) | 20 | 300 | **730** | 730 |
+
+    Sign-in is above 500 ms on purpose: it is password hashing (Argon2), done once per session,
+    and the target covers read endpoints only. All 20 users sign in during the first 4 s ramp.
+    Two findings recorded in the follow-ups: the worker downloads ImageNet weights at start-up,
+    and test tools ship in the production image.
+
    The SCA find-fix-verify cycle is a good story for the defence: both runs are in
    `reports/RUNS.md`. The ML training environment still has advisories; it is never deployed,
    so this is reported as information, not a failure.
@@ -262,7 +307,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | Unit: ML | 22 tests (data, model, training, inference) | pytest | ✅ Saved by `run.sh` (2026-11-11) |
 | API (contract) | ~160 requests, 240 assertions (`testing/api/`) | **Postman + Newman** | ✅ 240/240 (2026-11-11) |
 | Functional / E2E | 25 Playwright tests (`testing/e2e/`) | **Playwright** | ✅ 50/50 on Chromium + Firefox (2026-11-11); WebKit pending system libraries |
-| Performance | Locust is installed in the venv; no script | **Locust** | `locustfile.py` with 20 users, target p95 < 500 ms |
+| Performance | Load test on the Docker stack (`testing/perf/`) | **Locust** | ✅ 20 users, 0 failures, read p95 ≤ 130 ms (2026-11-11, `reports/perf/`) |
 | Reliability | 4 scenarios already tested (model down, retries, idempotent worker, invalid model output) | pytest | Failed upload leaves nothing behind, transaction rollback, restart without data loss |
 | SAST | Bandit and Ruff in CI | Bandit, Ruff | ✅ Saved by `run.sh` (2026-11-11) |
 | SCA | pip-audit and npm audit in CI | pip-audit, npm audit | ✅ Saved by `run.sh` (2026-11-11) |
@@ -289,7 +334,8 @@ Real results observed on **2026-11-10** during that work (console output; report
    test with one account would measure the throttle, not performance. The load test needs
    several accounts, or limits raised through an environment variable, and the report must say
    which. *Update 2026-11-11:* the limits can now be set with `THROTTLE_ANON`, `THROTTLE_USER`
-   and `THROTTLE_LOGIN` (defaults unchanged). The E2E stack already uses them.
+   and `THROTTLE_LOGIN` (defaults unchanged). The E2E stack already uses them. The load test keeps the
+   production per-user limits (one account per simulated user) and raises only `THROTTLE_LOGIN`.
 4. **Mobile actor in the audit log (EF-06.3) — done on 2026-11-11.**
    `SubmissionCrudTests::test_edits_and_deletes_are_audited_with_the_mobile_actor` proves it.
 5. **No Android SDK in WSL.** An APK cannot be built here until the Android licences are accepted
@@ -304,10 +350,10 @@ Real results observed on **2026-11-10** during that work (console output; report
 | --- | --- | --- |
 | 1 | ✅ Full CRUD on the API with its tests (2026-11-11) | EF-02.4 closed |
 | 2 | ⏳ (runner and reports done) Set up `testing/` with one folder per layer (`api/`, `e2e/`, `perf/`, `security/`, `reliability/`, `portability/`) and a `testing/reports/` output folder | Clear structure for the defence |
-| 3 | ⏳ (unit, sast, sca, api, e2e done) One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
+| 3 | ⏳ (unit, sast, sca, api, e2e, perf done) One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
 | 4 | ✅ Playwright E2E on Chromium + Firefox (WebKit: system libraries pending), plus axe | 6.1, 6.3, 6.4 |
 | 5 | ✅ Postman collection + Newman, 240/240 assertions (2026-11-11) | 6.1, 6.3, RG-01 … RG-08 over HTTP |
-| 6 | Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
+| 6 | ✅ (2026-11-11) Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
 | 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |
 | 8 | ⏳ (Bandit, pip-audit, npm audit done) Security: ZAP baseline, `check --deploy` | 6.6 |
 | 9 | ⏳ (coverage done: 92.05 %) Coverage report + complexity (Sonar or radon) | 6.7 |

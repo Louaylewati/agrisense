@@ -22,3 +22,5 @@ Appended by `testing/run.sh` after every run. Never edited by hand.
 | 2026-11-11 09:18:54 +0100 | ba25cd5 +local changes | api | 0 | PASS: requests 160 0 ;assertions 240 0  | `reports/api/` |
 | 2026-11-11 09:19:31 +0100 | ba25cd5 +local changes | api | 0 | PASS: 159 requests (0 failed), 240 assertions (0 failed) | `reports/api/` |
 | 2026-11-11 09:22:29 +0100 | ba25cd5 +local changes | e2e | 0 | PASS: 50/50 passed, 0 failed, 0 errors, 0 skipped on chromium,firefox | `reports/e2e/` |
+| 2026-11-11 09:56:02 +0100 | f5773ad +local changes | perf | 0 | PASS: 20 users, 3m: 1799 requests, 0 failed, 10.0 req/s, p95 all 52 ms; slowest read p95 140 ms (GET /api/crops/); upload p95 68 ms | `reports/perf/` |
+| 2026-11-11 10:00:32 +0100 | f5773ad +local changes | perf | 0 | PASS: 20 users, 3m: 1790 requests, 0 failed, 10.0 req/s, p95 all 74 ms; slowest read p95 130 ms (GET /api/crops/); upload p95 75 ms; 104/104 load-test uploads diagnosed by the worker | `reports/perf/` |

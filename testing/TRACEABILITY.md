@@ -147,7 +147,7 @@ Paths in the "Test" columns:
 | EF-05.1 | Filter by status and predicted class | `FilterAndStatsTests::test_submissions_can_be_filtered_by_status_and_predicted_class` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-05.2 | Empty filters are dropped from the query string | `dashboard/api.service.spec.ts` ("drops empty filters…") | Unit (front) | Vitest | ✅ 15/15 (2026-11-11, `reports/unit-dashboard/`) |
 | EF-05.3 | Free-text search (description, farmer), status filter (and an invalid one → 400), ordering both ways, pagination (20 per page, next/previous, past the end → 404) | `api` folder *07 Search, filters, ordering, pagination* | API | Postman + Newman | ✅ 240/240 assertions (2026-11-11, `reports/api/`) |
-| EF-05.4 | Search and filters stay fast on a large data set (thousands of submissions) | — | Performance | Locust + a seed script | ❌ To build |
+| EF-05.4 | Search and filters stay fast on a large data set (thousands of submissions) | `testing/perf/locustfile.py` (search, filtered + ordered queue, filtered stats) on 5,000 seeded submissions (`seed_perf.py`) | Performance | Locust + a seed script | ✅ search p95 100 ms, queue p95 78 ms, 0 failures (2026-11-11, `reports/perf/`) |
 
 ### EF-06: Audit log of sensitive actions (who, what, when)
 
@@ -228,10 +228,11 @@ read endpoints (list and filter submissions, stats), plus a measured upload time
 
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
-| Load test | `locustfile.py` with 20 users, mixed farmer/agronomist traffic, run on the Docker stack (gunicorn + PostgreSQL) | Locust 2.46.7 (already in the venv), HTML and CSV report | ❌ To build |
+| Load test | `testing/perf/locustfile.py` with 20 users (15 farmers, 5 agronomists), mixed traffic, on the Docker stack (gunicorn + PostgreSQL + nginx + worker) with 5,000 seeded submissions | Locust 2.46.7, HTML + CSV + `summary.json` | ✅ 1,790 requests, 0 failed, every read p95 < 500 ms (worst 130 ms); upload p95 75 ms; sign-in p95 730 ms (password hashing, outside the read target); 104/104 uploads diagnosed (2026-11-11, `reports/perf/`) |
 
-Note for this test: the API throttles at 120 requests/min per user. The load test must either use
-several accounts or raise the limits for the run (environment variable), and say which it did.
+Note for this test: the API throttles at 120 requests/min per user. The load test uses one account
+per simulated user, so that limit is unchanged; only the per-IP sign-in limit is raised
+(`THROTTLE_LOGIN=200/min` in `testing/perf/perf.env`) because all users sign in from one machine.
 
 ### ISO-6.3 Compatibility
 
@@ -320,7 +321,7 @@ rows below.
 | Characteristic | Proof already in hand | Missing |
 | --- | --- | --- |
 | 6.1 Functional suitability | Backend 77 ✅, dashboard 15 ✅, mobile 34 ✅, ML 22 ✅, API 240 assertions ✅, E2E 50 ✅, all with saved reports | — |
-| 6.2 Performance | — | The whole Locust test |
+| 6.2 Performance | Locust, 20 users on the Docker stack: 0 failures, read p95 ≤ 130 ms ✅ | — |
 | 6.3 Compatibility | Two clients on one API ✅, E2E on Chromium + Firefox ✅ | WebKit run (system libraries) |
 | 6.4 Usability | Mobile form errors ✅, E2E journeys ✅, axe 0 serious ✅ (after fixes) | User acceptance sheet |
 | 6.5 Reliability | REL-1 to 4 and REL-9 ✅ | REL-5 to 7 |

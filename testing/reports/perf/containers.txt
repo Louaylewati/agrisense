@@ -1,0 +1,5 @@
+NAME                         CPU %     MEM USAGE / LIMIT
+agrisense-perf-backend-1     0.01%     253MiB / 7.633GiB
+agrisense-perf-dashboard-1   0.00%     8.477MiB / 7.633GiB
+agrisense-perf-db-1          4.08%     57.3MiB / 7.633GiB
+agrisense-perf-worker-1      0.20%     345.5MiB / 7.633GiB

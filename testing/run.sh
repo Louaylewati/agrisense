@@ -32,6 +32,9 @@ Layers:
   sca             pip-audit (backend, ML) and npm audit (dashboard), JSON
   api             Postman collection run by Newman against a throwaway backend (starts it),
                   HTML report (htmlextra) + JUnit XML
+  perf            Locust, 20 users for 3 min on a throwaway Docker stack (gunicorn, PostgreSQL,
+                  nginx, worker) seeded with 5,000 submissions; target p95 < 500 ms on reads.
+                  PERF_USERS / PERF_DURATION to change the load. HTML + CSV + summary JSON
   e2e             Playwright on Chromium, Firefox and WebKit against the real stack (starts it),
                   HTML report + JUnit XML + traces. E2E_BROWSERS=chromium,firefox to choose
   all             ${OFFLINE_LAYERS[*]}
@@ -199,6 +202,53 @@ layer_api() {
   local tally; tally="$(grep -E '^│ +(requests|assertions) ' "$LOG" | tail -2 \
     | awk -F'│' '{gsub(/ /, "", $2); gsub(/ /, "", $3); gsub(/ /, "", $4); printf "%s%s %s (%s failed)", sep, $3, $2, $4; sep=", "}')"
   record api "$code" "${tally:-see console.log}"
+}
+
+layer_perf() {
+  prepare perf
+  local compose=(docker compose -f "$ROOT/testing/perf/docker-compose.perf.yml")
+  local users="${PERF_USERS:-20}" duration="${PERF_DURATION:-3m}"
+  echo "Load: $users users for $duration through nginx (http://localhost:8090)" | tee -a "$LOG"
+
+  "${compose[@]}" up -d --build --wait 2>&1 | tail -5 | tee -a "$LOG"
+  if ! curl -sf -o /dev/null http://localhost:8090/api/auth/csrf/; then
+    echo "The perf stack did not start." | tee -a "$LOG"
+    "${compose[@]}" logs --tail 50 >> "$LOG" 2>&1
+    "${compose[@]}" down -v >> "$LOG" 2>&1
+    record perf 1 "stack did not start"; return
+  fi
+  "${compose[@]}" exec -T backend python manage.py shell < "$ROOT/testing/perf/seed_perf.py" 2>&1 | tee -a "$LOG"
+
+  (cd "$ROOT" && PERF_SUMMARY="$OUT/summary.json" "$PY/locust" -f testing/perf/locustfile.py \
+      --host http://localhost:8090 --headless -u "$users" -r 5 -t "$duration" \
+      --html "$OUT/report.html" --csv "$OUT/stats" --only-summary) 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+
+  # Did the worker keep up? Give it 60 s to finish the queue, then count the load-test uploads.
+  local backlog=""
+  for _ in $(seq 12); do
+    backlog="$("${compose[@]}" exec -T backend python manage.py shell -c "
+from core.models import Submission as S
+q = S.objects.filter(description='Load-test upload')
+print(f'{q.exclude(status=S.Status.SUBMITTED).count()}/{q.count()} load-test uploads diagnosed by the worker')
+" 2>/dev/null | tail -1)"
+    [[ "$backlog" =~ ^([0-9]+)/([0-9]+) && "${BASH_REMATCH[1]}" == "${BASH_REMATCH[2]}" ]] && break
+    sleep 5
+  done
+  echo "${backlog:-could not count diagnosed uploads}" | tee -a "$LOG" "$OUT/worker-backlog.txt"
+
+  docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' \
+    $("${compose[@]}" ps -q) > "$OUT/containers.txt" 2>&1
+  "${compose[@]}" logs worker > "$OUT/worker.log" 2>&1
+  "${compose[@]}" down -v 2>&1 | tail -2 >> "$LOG"
+
+  local summary; summary="$(python3 -c "
+import json; s = json.load(open('$OUT/summary.json'))
+slowest = max((e for e in s['endpoints'] if e['target'] != 'measured'), key=lambda e: e['p95_ms'])
+upload = next((e for e in s['endpoints'] if 'upload' in e['name']), None)
+print(f\"{s['requests']} requests, {s['failures']} failed, {s['requests_per_second']} req/s, p95 all {s['p95_all_ms']} ms; slowest read p95 {slowest['p95_ms']} ms ({slowest['name']})\" + (f\"; upload p95 {upload['p95_ms']} ms\" if upload else ''))
+" 2>/dev/null)"
+  record perf "$code" "$users users, $duration: ${summary:-see console.log}; ${backlog:-worker not checked}"
 }
 
 layer_e2e() {

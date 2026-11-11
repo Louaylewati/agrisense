@@ -19,7 +19,8 @@
     "test:security": "testing/run.sh sast sca",
     "test:layers": "testing/run.sh all",
     "test:e2e": "testing/run.sh e2e",
-    "test:api": "testing/run.sh api"
+    "test:api": "testing/run.sh api",
+    "test:perf": "testing/run.sh perf"
   },
   "repository": {
     "type": "git",
