@@ -146,7 +146,9 @@ Kept up to date after each work session. Done items move to section 2.2.
 
 **Next test work, in order:**
 
-- [ ] OWASP ZAP baseline scan of the Docker stack + `manage.py check --deploy` (ISO 6.6).
+- [ ] `manage.py check --deploy` on the production settings (ISO 6.6; a few seconds).
+- ~~OWASP ZAP baseline scan~~: skipped by decision (2026-11-11). ISO 6.6 rests on the security
+  tests, the API rights matrix, SAST and SCA; the conformity report must say DAST was not done.
 - [ ] Reliability scenarios REL-5 (refused upload leaves nothing), REL-6 (rollback on error),
       REL-7 (data survives a container restart) (ISO 6.5).
 - [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8).
@@ -311,7 +313,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | Reliability | 4 scenarios already tested (model down, retries, idempotent worker, invalid model output) | pytest | Failed upload leaves nothing behind, transaction rollback, restart without data loss |
 | SAST | Bandit and Ruff in CI | Bandit, Ruff | ✅ Saved by `run.sh` (2026-11-11) |
 | SCA | pip-audit and npm audit in CI | pip-audit, npm audit | ✅ Saved by `run.sh` (2026-11-11) |
-| DAST | Nothing | **OWASP ZAP** (Docker) | Baseline scan of the Docker stack |
+| DAST | Nothing | OWASP ZAP (Docker) | Skipped by decision (2026-11-11) |
 | Quality / maintainability | 80 % coverage threshold in CI | coverage.py, SonarQube (optional) | Coverage report; complexity measure |
 | Compatibility | Two clients on one API; the E2E suite on several browsers | Playwright projects | ✅ Chromium + Firefox; WebKit pending |
 | Portability | Docker Compose works | Docker + a script | A "fresh clone → working app" smoke script |
@@ -355,7 +357,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | 5 | ✅ Postman collection + Newman, 240/240 assertions (2026-11-11) | 6.1, 6.3, RG-01 … RG-08 over HTTP |
 | 6 | ✅ (2026-11-11) Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
 | 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |
-| 8 | ⏳ (Bandit, pip-audit, npm audit done) Security: ZAP baseline, `check --deploy` | 6.6 |
+| 8 | ⏳ (Bandit, pip-audit, npm audit done; ZAP skipped) Security: `check --deploy` | 6.6 |
 | 9 | ⏳ (coverage done: 92.05 %) Coverage report + complexity (Sonar or radon) | 6.7 |
 | 10 | Portability smoke script (fresh clone → `docker compose up` → health check) | 6.8 |
 | 11 | Fill in the matrix with real results and links to `testing/reports/`; write the ISO 25010 conformity report; update `Chapitre6.tex` | Deliverables |

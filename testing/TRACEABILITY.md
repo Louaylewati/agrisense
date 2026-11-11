@@ -287,8 +287,8 @@ rows below.
 | SAST | Python code scan | Bandit (`bandit -r accounts core config`), already in CI | ✅ 0 issues (2026-11-11, `reports/sast/bandit.html`) |
 | SAST / lint | Lint rules | Ruff (backend); ESLint security rules (dashboard: not set up) | Ruff ✅ 0 errors (2026-11-11); ESLint ❌ |
 | SCA | Known CVEs in Python and npm dependencies | pip-audit, `npm audit`, already in CI | ✅ 2026-11-11: found 60+ advisories (Pillow, DRF, filelock, certifi, brotli, zod) → packages upgraded → re-run 0 (`reports/sca/`, both runs in `RUNS.md`). The ML training environment still has advisories (not deployed; informative) |
-| DAST | Scan of the running app: injections, missing headers, cookie flags | OWASP ZAP baseline (Docker image) against the Docker stack | ❌ To build |
-| Configuration | Argon2, minimum 12-character passwords, CSP, nosniff, frame-deny, HSTS when not DEBUG | Django `check --deploy` + ZAP report | ❌ To build |
+| DAST | Scan of the running app: injections, missing headers, cookie flags | OWASP ZAP baseline (Docker image) against the Docker stack | — Skipped by decision (2026-11-11) |
+| Configuration | Argon2, minimum 12-character passwords, CSP, nosniff, frame-deny, HSTS when not DEBUG | Django `check --deploy` | ❌ To build |
 
 ### ISO-6.7 Maintainability
 
@@ -325,7 +325,7 @@ rows below.
 | 6.3 Compatibility | Two clients on one API ✅, E2E on Chromium + Firefox ✅ | WebKit run (system libraries) |
 | 6.4 Usability | Mobile form errors ✅, E2E journeys ✅, axe 0 serious ✅ (after fixes) | User acceptance sheet |
 | 6.5 Reliability | REL-1 to 4 and REL-9 ✅ | REL-5 to 7 |
-| 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | ZAP (DAST), `check --deploy` |
+| 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | `check --deploy` (DAST with ZAP skipped by decision) |
 | 6.7 Maintainability | Coverage 92.05 % ✅, Ruff 0 ✅ | Complexity measure (radon or Sonar) |
 | 6.8 Portability | Docker stack works ✅ (manual) | Fresh-clone script |
 | Section 4 | EF-01 to EF-07 tested at API level and through the UI, including full CRUD (2026-11-11) | — |
