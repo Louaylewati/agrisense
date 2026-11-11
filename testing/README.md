@@ -117,6 +117,42 @@ cd apps/ml && python3 -m venv .venv
 
 ---
 
+## Open follow-ups (checklist)
+
+Kept up to date after each work session. Done items move to section 2.2.
+
+**Needs you (cannot be done by the assistant):**
+
+- [ ] Install the WebKit system libraries (sudo password), then re-run `npm run test:e2e` so the
+      E2E layer covers all three browsers:
+      `cd testing/e2e && sudo env PATH=$PATH npx playwright install-deps webkit`
+- [ ] User-acceptance session (ISO 6.4): a real person runs the farmer and agronomist scenarios;
+      write the sheet (scenario, user, observations, verdict).
+- [ ] Install-guide check (ISO 6.8): someone else follows the root `README.md` on another machine.
+- [ ] Decide whether to commit `Cahier des Charges Projet ISO25010.pdf` (still untracked).
+- [ ] Android SDK licences, if the APK build should be shown (otherwise documented as not
+      available).
+
+**Next test work, in order:**
+
+- [ ] API contract tests with Postman + Newman: every endpoint, HTTP codes, response structure,
+      rights per role (401/403), search/ordering/pagination (EF-01.12, EF-05.3).
+- [ ] Locust load test: 20 users, p95 < 500 ms, a seed script for volume (ISO 6.2, EF-05.4).
+- [ ] OWASP ZAP baseline scan of the Docker stack + `manage.py check --deploy` (ISO 6.6).
+- [ ] Reliability scenarios REL-5 (refused upload leaves nothing), REL-6 (rollback on error),
+      REL-7 (data survives a container restart) (ISO 6.5).
+- [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8).
+- [ ] Rebuild the Docker image after the dependency upgrades (Pillow 13, DRF 3.18.2) and check
+      it runs; not verified yet.
+- [ ] E2E test of the dashboard page: indicators shown, filters change them (EF-04.5).
+- [ ] Complexity measure (radon or Ruff `C901`, or SonarQube) (ISO 6.7).
+- [ ] Optional: ESLint security rules on the dashboard (SAST).
+- [ ] Conformity report (ISO 25010, proof per characteristic) and update `Chapitre6.tex`
+      (the "no submission lost offline" requirement is replaced by REL-1 … REL-9).
+- [ ] Rehearse the 15-minute demo.
+
+---
+
 ## 2. What has been done so far
 
 ### 2.1 Groundwork (before the testing branch)
@@ -228,7 +264,7 @@ Real results observed on **2026-11-10** during that work (console output; report
    (admins change, everyone reads), and `PATCH/DELETE` on `/api/submissions/<id>/` (the owner
    while it is `submitted`; admins can delete). Two new business rules come with it: RG-07
    (in-use reference data → 409) and RG-08 (edit window). 12 new tests; the suite is 77/77.
-   Still missing: dashboard screens for it (EF-02.6).
+   The dashboard screens followed the same day (EF-02.6, covered by E2E).
 2. **The reliability requirement is out of date.** "No submission lost offline" (in the
    project overview and `report_agrisense/Chapitre6.tex`) no longer applies since offline mode
    was removed. It is replaced by scenarios REL-1 … REL-9 in the matrix. The report must be
@@ -236,8 +272,10 @@ Real results observed on **2026-11-10** during that work (console output; report
 3. **Rate limits and load testing.** The API allows 120 requests/min per user. A 20-user Locust
    test with one account would measure the throttle, not performance. The load test needs
    several accounts, or limits raised through an environment variable, and the report must say
-   which.
-4. **Mobile actor in the audit log (EF-06.3).** The code records it, but no test proves it.
+   which. *Update 2026-11-11:* the limits can now be set with `THROTTLE_ANON`, `THROTTLE_USER`
+   and `THROTTLE_LOGIN` (defaults unchanged). The E2E stack already uses them.
+4. **Mobile actor in the audit log (EF-06.3) — done on 2026-11-11.**
+   `SubmissionCrudTests::test_edits_and_deletes_are_audited_with_the_mobile_actor` proves it.
 5. **No Android SDK in WSL.** An APK cannot be built here until the Android licences are accepted
    by the user. Until then, the portability row for Android is documented as "procedure given,
    result not available".
@@ -250,12 +288,12 @@ Real results observed on **2026-11-10** during that work (console output; report
 | --- | --- | --- |
 | 1 | ✅ Full CRUD on the API with its tests (2026-11-11) | EF-02.4 closed |
 | 2 | ⏳ (runner and reports done) Set up `testing/` with one folder per layer (`api/`, `e2e/`, `perf/`, `security/`, `reliability/`, `portability/`) and a `testing/reports/` output folder | Clear structure for the defence |
-| 3 | ⏳ (unit, sast, sca done) One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
+| 3 | ⏳ (unit, sast, sca, e2e done) One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
 | 4 | ✅ Playwright E2E on Chromium + Firefox (WebKit: system libraries pending), plus axe | 6.1, 6.3, 6.4 |
 | 5 | Postman collection + Newman | 6.1, 6.3, RG-01 … RG-06 over HTTP |
 | 6 | Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
 | 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |
-| 8 | Security: saved Bandit, pip-audit and npm audit reports, ZAP baseline, `check --deploy` | 6.6 |
+| 8 | ⏳ (Bandit, pip-audit, npm audit done) Security: ZAP baseline, `check --deploy` | 6.6 |
 | 9 | ⏳ (coverage done: 92.05 %) Coverage report + complexity (Sonar or radon) | 6.7 |
 | 10 | Portability smoke script (fresh clone → `docker compose up` → health check) | 6.8 |
 | 11 | Fill in the matrix with real results and links to `testing/reports/`; write the ISO 25010 conformity report; update `Chapitre6.tex` | Deliverables |
