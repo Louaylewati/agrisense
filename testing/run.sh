@@ -30,6 +30,8 @@ Layers:
   unit-ml         ML pipeline tests (pytest, apps/ml/.venv), JUnit XML
   sast            Bandit (HTML + JSON) and Ruff on the backend
   sca             pip-audit (backend, ML) and npm audit (dashboard), JSON
+  e2e             Playwright on Chromium, Firefox and WebKit against the real stack (starts it),
+                  HTML report + JUnit XML + traces. E2E_BROWSERS=chromium,firefox to choose
   all             ${OFFLINE_LAYERS[*]}
 EOF
 }
@@ -160,6 +162,15 @@ layer_sca() {
   local npm=${PIPESTATUS[0]}
   local code=$(( backend != 0 || npm != 0 ))
   record sca "$code" "pip-audit backend exit $backend, ML exit $ml (informative); npm audit (high+) exit $npm"
+}
+
+layer_e2e() {
+  prepare e2e
+  local browsers="${E2E_BROWSERS:-chromium,firefox,webkit}"
+  echo "Browsers: $browsers" | tee -a "$LOG"
+  (cd "$ROOT/testing/e2e" && E2E_BROWSERS="$browsers" npx playwright test) 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  record e2e "$code" "$(junit_summary "$OUT/junit.xml" 2>/dev/null || echo 'no report') on $browsers"
 }
 
 main() {

@@ -28,10 +28,11 @@ output, not yet saved as reports):
 | Layer | Result | Report |
 | --- | --- | --- |
 | unit-backend | 77 tests (+ 9 subtests) passed, **coverage 92.05 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
-| unit-dashboard | 12/12 passed, line coverage 58.22 % | `reports/unit-dashboard/` (JUnit XML, coverage HTML) |
+| unit-dashboard | 15/15 passed, line coverage 58.29 % | `reports/unit-dashboard/` (JUnit XML, coverage HTML) |
 | unit-mobile | 34 passed, 1 skipped (`live_api_test.dart` needs a server) | `reports/unit-mobile/` (JSON, lcov) |
 | unit-ml | 22/22 passed | `reports/unit-ml/` (JUnit XML) |
 | sast | Bandit 0 issues, Ruff 0 errors | `reports/sast/` (HTML, JSON, text) |
+| e2e | 50/50 on Chromium + Firefox (25 tests × 2). Found and fixed: the chat Send button reloaded the page and lost the message; text contrast below WCAG AA; the hidden low-confidence warning colour | `reports/e2e/` (HTML report, JUnit XML) |
 | sca | First run **FAIL**: Pillow 12.3.0, DRF 3.18.1, filelock, certifi, brotli (backend) and zod (dashboard, high). Upgraded, re-run **PASS**: 0 known vulnerabilities in backend and dashboard | `reports/sca/` (JSON) |
 
 Paths in the "Test" columns:
@@ -64,11 +65,11 @@ Paths in the "Test" columns:
 | EF-01.4 | Tokens are HttpOnly cookies on the web | `…::test_registration_creates_user_and_sets_http_only_tokens` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
 | EF-01.5 | Mobile tokens: returned in the body, Bearer works without CSRF, invalid token refused | `MobileTokenApiTests::test_token_login_returns_tokens_in_the_body_and_no_cookies`, `…::test_bearer_token_authenticates_writes_without_csrf`, `…::test_invalid_bearer_token_is_rejected` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
 | EF-01.6 | Refresh rotates the token, logout revokes it, a deactivated user cannot refresh | `MobileTokenApiTests::test_refresh_rotates_and_the_old_refresh_token_stops_working`, `…::test_logout_revokes_the_refresh_token`, `…::test_refresh_rejects_tokens_of_deactivated_users` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
-| EF-01.7 | Each role lands on its own home page; farmers are kept out of the review queue and agronomists out of user management | `dashboard/app.spec.ts` ("lands each role…", "keeps farmers out…", "keeps agronomists out…") | Unit (front) | Vitest | ✅ 12/12 (2026-11-11, `reports/unit-dashboard/`) |
-| EF-01.8 | The web session refreshes once and replays the request; concurrent requests share one refresh; expired → sign-in | `dashboard/auth.interceptor.spec.ts` (4 tests) | Unit (front) | Vitest | ✅ 12/12 (2026-11-11, `reports/unit-dashboard/`) |
+| EF-01.7 | Each role lands on its own home page; farmers are kept out of the review queue and agronomists out of user management | `dashboard/app.spec.ts` ("lands each role…", "keeps farmers out…", "keeps agronomists out…") | Unit (front) | Vitest | ✅ 15/15 (2026-11-11, `reports/unit-dashboard/`) |
+| EF-01.8 | The web session refreshes once and replays the request; concurrent requests share one refresh; expired → sign-in | `dashboard/auth.interceptor.spec.ts` (4 tests) | Unit (front) | Vitest | ✅ 15/15 (2026-11-11, `reports/unit-dashboard/`) |
 | EF-01.9 | Mobile: tokens stored, one refresh with replay, session expiry, farmers only | `mobile/api_client_test.dart`, `mobile/controllers_test.dart` (AuthController group) | Unit (mobile) | flutter test | ✅ 34/34 (2026-11-11) |
 | EF-01.10 | Admin manages users and roles but cannot demote or deactivate themselves; non-admins are refused | `backend/accounts/tests.py::UserManagementApiTests` (3 tests) | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
-| EF-01.11 | Rights per role checked end to end through the real UI (3 accounts) | — | E2E | Playwright | ❌ To build |
+| EF-01.11 | Rights per role checked end to end through the real UI (3 accounts): each role's home, hidden links, guarded URLs, API 403, sign-out | `e2e/tests/auth-and-roles.spec.ts` (9 tests) | E2E | Playwright | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
 | EF-01.12 | Rights per role checked on the HTTP contract (401/403 per endpoint and role) | — | API | Postman + Newman | ❌ To build |
 
 ### EF-02: At least 4 linked business entities (1-N, N-N) with full CRUD
@@ -94,7 +95,7 @@ Paths in the "Test" columns:
 | EF-02.3 | Submission: create, list, detail | `SubmissionWorkflowTests::test_full_workflow_from_photo_to_closed_case` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-02.4 | **Full CRUD on Crop, Region, Disease** (admin): create, read, update (PUT/PATCH), delete; the Disease ↔ Crop N-N link is editable | `ReferenceDataCrudTests::test_admin_can_create_read_update_and_delete_a_crop`, `…::test_admin_can_update_and_delete_regions`, `…::test_admin_can_relink_a_disease_to_its_crops`, `…::test_only_admins_can_change_or_delete_reference_data` | Integration | Django test runner | ✅ 77/77 (2026-11-11, console) |
 | EF-02.5 | **Full CRUD on Submission**: the owner edits (crop, region, description, location) or deletes it while it is `submitted`; the photo file is removed with it; an admin can delete any submission | `SubmissionCrudTests::test_rule_8_farmer_can_edit_their_submission_while_it_waits`, `…::test_rule_8_farmer_can_delete_their_submission_and_its_photo`, `…::test_edits_cannot_touch_status_owner_or_half_a_location`, `…::test_only_the_owner_can_change_a_submission`, `…::test_admin_can_delete_any_submission` | Integration | Django test runner | ✅ 77/77 (2026-11-11, console) |
-| EF-02.6 | CRUD through the dashboard UI (admin reference-data screens, farmer edit/delete) | — | E2E | Playwright | ❌ To build (the API exists; no screen yet) |
+| EF-02.6 | CRUD through the dashboard UI: admin Reference data page (crops, regions, diseases with their N-N crops; in-use delete refused, RG-07); farmer edits and deletes a pending request (RG-08) | `e2e/tests/crud.spec.ts` (6 tests) | E2E | Playwright | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
 
 ### EF-03: Status workflow with transition rules
 
@@ -113,7 +114,7 @@ Paths in the "Test" columns:
 | EF-03.2 | Status only moves forward, one step at a time (= RG-04) | `BusinessRuleTests::test_rule_4_status_only_advances_in_order` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-03.3 | Only farmers submit; only agronomists re-run the model | `SubmissionWorkflowTests::test_only_farmers_can_submit`, `…::test_farmer_cannot_rerun_the_model`, `…::test_agronomist_can_rerun_the_model_once_it_is_available` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-03.4 | The diagnosis runs in the background; the upload returns at once | `BackgroundPredictionTests::test_upload_returns_before_the_model_runs` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
-| EF-03.5 | The workflow done through the UI: the farmer uploads, the agronomist reviews and closes | — | E2E | Playwright | ❌ To build |
+| EF-03.5 | The workflow done through the UI with the real model: the farmer uploads, the worker diagnoses, the agronomist finds it with search, they chat, the agronomist corrects and closes; closed = read-only | `e2e/tests/diagnosis-workflow.spec.ts` | E2E | Playwright | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
 
 ### EF-04: Dashboard (aggregated indicators, filters)
 
@@ -143,7 +144,7 @@ Paths in the "Test" columns:
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
 | EF-05.1 | Filter by status and predicted class | `FilterAndStatsTests::test_submissions_can_be_filtered_by_status_and_predicted_class` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
-| EF-05.2 | Empty filters are dropped from the query string | `dashboard/api.service.spec.ts` ("drops empty filters…") | Unit (front) | Vitest | ✅ 12/12 (2026-11-11, `reports/unit-dashboard/`) |
+| EF-05.2 | Empty filters are dropped from the query string | `dashboard/api.service.spec.ts` ("drops empty filters…") | Unit (front) | Vitest | ✅ 15/15 (2026-11-11, `reports/unit-dashboard/`) |
 | EF-05.3 | Free-text search (`?search=`), ordering and pagination | — | API | Postman + Newman | ❌ To build |
 | EF-05.4 | Search and filters stay fast on a large data set (thousands of submissions) | — | Performance | Locust + a seed script | ❌ To build |
 
@@ -199,7 +200,7 @@ test, named `test_rule_N_…`.
 | RG-08 | A farmer can edit or delete their own submission only while it is `submitted` (before the model diagnoses it); the row is locked so the worker cannot diagnose it mid-edit | `SubmissionDetailView.check_change_allowed` | `SubmissionCrudTests::test_rule_8_…` (3 tests) | Django test runner | ✅ 77/77 (2026-11-11) |
 
 Still to build for the rules: the same six rules checked **from outside** over HTTP (Postman /
-Newman), and RG-01, RG-04 and RG-05 through the UI (Playwright).
+Newman), and RG-05 through the UI. RG-01, RG-02, RG-04, RG-07 and RG-08 are covered by the E2E suite (2026-11-11).
 
 ---
 
@@ -216,7 +217,7 @@ Newman), and RG-01, RG-04 and RG-05 through the UI (Playwright).
 | Unit (mobile) | 34 Flutter tests | flutter test | ✅ 34 passed, 1 skipped (2026-11-11, `reports/unit-mobile/`) |
 | Unit (ML) | 21 pytest tests | pytest | ✅ 2026-11-11, saved report |
 | API contract | Every endpoint: HTTP codes, response structure, rights per role | Postman + Newman (HTML report) | ❌ To build |
-| E2E | Farmer journey (upload) and agronomist journey (review, close, chat) in the real dashboard | Playwright (HTML report, traces) | ❌ To build |
+| E2E | Farmer journey (upload) and agronomist journey (review, close, chat) in the real dashboard | Playwright (HTML report, traces) | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
 
 ### ISO-6.2 Performance efficiency
 
@@ -237,7 +238,7 @@ several accounts or raise the limits for the run (environment variable), and say
 
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
-| Multi-browser | The same E2E suite on Chromium, Firefox and WebKit | Playwright projects | ❌ To build |
+| Multi-browser | The same E2E suite on Chromium, Firefox and WebKit | Playwright projects | ✅ Chromium + Firefox: same 25 tests each, all pass (2026-11-11); WebKit ⏳ installed, needs `sudo npx playwright install-deps` |
 | Coexistence | Both auth methods on the same API (EF-01.4 and EF-01.5), and the Flutter app running in a browser | Django tests, `live_api_test.dart`, Flutter web build | ✅ Django tests 77/77; ✅ web build OK (2026-11-10) |
 | API contract | The OpenAPI schema (`/api/schema/`) is valid and matches the Postman collection | drf-spectacular + Newman | ❌ To build |
 
@@ -248,8 +249,8 @@ several accounts or raise the limits for the run (environment variable), and say
 
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
-| E2E journeys | The farmer and agronomist journeys finish without errors | Playwright | ❌ To build |
-| Accessibility | No serious or critical axe violations on the main pages | `@axe-core/playwright` (or Lighthouse) | ❌ To build |
+| E2E journeys | The farmer and agronomist journeys finish without errors | Playwright | ✅ Chromium + Firefox, 50/50 (2026-11-11, `reports/e2e/`); WebKit ⏳ (system libraries to install) |
+| Accessibility | No serious or critical WCAG 2.1 A/AA violation (axe) on 8 pages: sign-in (English and Arabic RTL), request, history, a reviewed case, dashboard, review queue, reference data | `@axe-core/playwright` in `e2e/tests/accessibility.spec.ts` | ✅ 2026-11-11 after fixes: the first runs **failed** (text contrast 2.4–4.1:1 on labels, hints, table headers, footer, workflow steps; and the low-confidence warning colour was hidden by a CSS specificity bug). Colours fixed, now 0 serious/critical on Chromium and Firefox |
 | User acceptance | A written test-session sheet: scenario, user, observations, verdict | Manual session | ❌ To do |
 | Clear errors | Server errors are shown under the right form field (mobile) | `mobile/widget_test.dart` ("sign-up shows server validation errors…") | ✅ 34/34 (2026-11-11) |
 
@@ -316,12 +317,12 @@ rows below.
 
 | Characteristic | Proof already in hand | Missing |
 | --- | --- | --- |
-| 6.1 Functional suitability | Backend 77 ✅, dashboard 12 ✅, mobile 34 ✅, ML 22 ✅, all with saved reports | Newman API tests, Playwright E2E |
+| 6.1 Functional suitability | Backend 77 ✅, dashboard 15 ✅, mobile 34 ✅, ML 22 ✅, E2E 50 ✅, all with saved reports | Newman API tests |
 | 6.2 Performance | — | The whole Locust test |
-| 6.3 Compatibility | Two clients on one API ✅ | Playwright on 3 browsers |
-| 6.4 Usability | Mobile form errors ✅ | E2E journeys, axe, user acceptance sheet |
+| 6.3 Compatibility | Two clients on one API ✅, E2E on Chromium + Firefox ✅ | WebKit run (system libraries) |
+| 6.4 Usability | Mobile form errors ✅, E2E journeys ✅, axe 0 serious ✅ (after fixes) | User acceptance sheet |
 | 6.5 Reliability | REL-1 to 4 and REL-9 ✅ | REL-5 to 7 |
 | 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | ZAP (DAST), `check --deploy` |
 | 6.7 Maintainability | Coverage 92.05 % ✅, Ruff 0 ✅ | Complexity measure (radon or Sonar) |
 | 6.8 Portability | Docker stack works ✅ (manual) | Fresh-clone script |
-| Section 4 | EF-01 to EF-07 tested at API level, including full CRUD (2026-11-11) | CRUD screens in the dashboard (EF-02.6) |
+| Section 4 | EF-01 to EF-07 tested at API level and through the UI, including full CRUD (2026-11-11) | — |

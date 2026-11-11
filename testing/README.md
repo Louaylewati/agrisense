@@ -90,7 +90,16 @@ testing/run.sh all                  # every layer that needs no running server
 testing/run.sh unit-backend sast    # some layers
 npm run test:unit                   # unit-backend unit-dashboard unit-mobile unit-ml
 npm run test:security               # sast sca
+npm run test:e2e                    # Playwright; starts its own backend, worker and dashboard
+E2E_BROWSERS=chromium,firefox testing/run.sh e2e
 ```
+
+The E2E layer starts a **throwaway** stack (`testing/e2e/start-backend.sh`): a fresh SQLite
+database and media folder in `testing/e2e/.state/`, test accounts `e2e_farmer`, `e2e_agronomist`
+and `e2e_admin`, the real worker and model, the API on port 8100 and the dashboard on port 4300.
+It never touches the development database. Rate limits are lifted on that server only, because
+every test signs in from 127.0.0.1. WebKit needs system libraries once:
+`cd testing/e2e && sudo env PATH=$PATH npx playwright install-deps webkit`.
 
 Each layer replaces `testing/reports/<layer>/` with fresh reports (JUnit XML, coverage HTML,
 Bandit HTML, audit JSON, and the console log) and appends one line to `reports/RUNS.md`: date,
@@ -172,6 +181,19 @@ Real results observed on **2026-11-10** during that work (console output; report
    | sast | Bandit 0 issues, Ruff 0 errors |
    | sca | **Failed first**: known CVEs in Pillow 12.3.0, DRF 3.18.1, filelock, certifi and brotli (backend) and a high one in zod (dashboard). The packages were upgraded (Pillow 13.0.0, DRF 3.18.2, …), the unit layers re-run green, and SCA then passed with 0 known vulnerabilities |
 
+8. **CRUD screens and Playwright E2E (2026-11-11).** An admin *Reference data* page (crops,
+   regions, diseases and their crops) and edit/delete on a farmer's pending request. Then 25
+   Playwright tests (`testing/e2e/`) run on Chromium and Firefox: roles and rights, the full
+   diagnosis workflow with the real model and a two-person chat, CRUD, rules 1/2/4/7/8, and an
+   axe accessibility audit of 8 pages including Arabic. **50/50 pass.** The E2E layer found
+   three real defects, all fixed and re-run:
+
+   | Defect found by E2E | Fix |
+   | --- | --- |
+   | The chat **Send** button submitted the form natively: the page reloaded and the message was lost (only the Enter key worked) | `(ngSubmit)` needs `NgForm`, which the chat form did not have; it now handles `(submit)` itself |
+   | Text contrast below WCAG AA (2.4–4.1:1) on section labels, hints, table headers, footer and workflow steps | Darker greys and greens (≥ 4.5:1) |
+   | The orange "low confidence" warning never showed: a more specific grey rule overrode it | A more specific rule for the warning |
+
    The SCA find-fix-verify cycle is a good story for the defence: both runs are in
    `reports/RUNS.md`. The ML training environment still has advisories; it is never deployed,
    so this is reported as information, not a failure.
@@ -187,14 +209,14 @@ Real results observed on **2026-11-10** during that work (console output; report
 | Unit / widget: mobile | 34 tests on a fake backend | flutter test | ✅ Saved by `run.sh` (2026-11-11) |
 | Unit: ML | 22 tests (data, model, training, inference) | pytest | ✅ Saved by `run.sh` (2026-11-11) |
 | API (contract) | Nothing | **Postman + Newman** | Build the collection: every endpoint, the HTTP codes, response structure, rights per role, both auth methods |
-| Functional / E2E | Nothing | **Playwright** | Farmer and agronomist journeys in the real dashboard |
+| Functional / E2E | 25 Playwright tests (`testing/e2e/`) | **Playwright** | ✅ 50/50 on Chromium + Firefox (2026-11-11); WebKit pending system libraries |
 | Performance | Locust is installed in the venv; no script | **Locust** | `locustfile.py` with 20 users, target p95 < 500 ms |
 | Reliability | 4 scenarios already tested (model down, retries, idempotent worker, invalid model output) | pytest | Failed upload leaves nothing behind, transaction rollback, restart without data loss |
 | SAST | Bandit and Ruff in CI | Bandit, Ruff | ✅ Saved by `run.sh` (2026-11-11) |
 | SCA | pip-audit and npm audit in CI | pip-audit, npm audit | ✅ Saved by `run.sh` (2026-11-11) |
 | DAST | Nothing | **OWASP ZAP** (Docker) | Baseline scan of the Docker stack |
 | Quality / maintainability | 80 % coverage threshold in CI | coverage.py, SonarQube (optional) | Coverage report; complexity measure |
-| Compatibility | Two clients (web with cookies, mobile with Bearer tokens) on one API | Playwright projects | Same E2E suite on Chromium, Firefox and WebKit |
+| Compatibility | Two clients on one API; the E2E suite on several browsers | Playwright projects | ✅ Chromium + Firefox; WebKit pending |
 | Portability | Docker Compose works | Docker + a script | A "fresh clone → working app" smoke script |
 
 ---
@@ -229,7 +251,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | 1 | ✅ Full CRUD on the API with its tests (2026-11-11) | EF-02.4 closed |
 | 2 | ⏳ (runner and reports done) Set up `testing/` with one folder per layer (`api/`, `e2e/`, `perf/`, `security/`, `reliability/`, `portability/`) and a `testing/reports/` output folder | Clear structure for the defence |
 | 3 | ⏳ (unit, sast, sca done) One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
-| 4 | Playwright E2E: farmer and agronomist journeys, rights per role, on 3 browsers, plus axe | 6.1, 6.3, 6.4 |
+| 4 | ✅ Playwright E2E on Chromium + Firefox (WebKit: system libraries pending), plus axe | 6.1, 6.3, 6.4 |
 | 5 | Postman collection + Newman | 6.1, 6.3, RG-01 … RG-06 over HTTP |
 | 6 | Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
 | 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |

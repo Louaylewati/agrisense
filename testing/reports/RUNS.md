@@ -14,3 +14,7 @@ Appended by `testing/run.sh` after every run. Never edited by hand.
 | 2026-11-11 08:32:47 +0100 | 5f0130a +local changes | unit-dashboard | 0 | PASS: 12/12 passed, 0 failed, 0 errors, 0 skipped; coverage Lines : 58.22% | `reports/unit-dashboard/` |
 | 2026-11-11 08:32:49 +0100 | 5f0130a +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0 | `reports/sast/` |
 | 2026-11-11 08:32:54 +0100 | 5f0130a +local changes | sca | 0 | PASS: pip-audit backend exit 0, ML exit 1 (informative); npm audit (high+) exit 0 | `reports/sca/` |
+| 2026-11-11 09:01:52 +0100 | 343623f +local changes | e2e | 1 | FAIL: 47/48 passed, 1 failed, 0 errors, 0 skipped on chromium,firefox | `reports/e2e/` |
+| 2026-11-11 09:09:54 +0100 | 343623f +local changes | e2e | 0 | PASS: 50/50 passed, 0 failed, 0 errors, 0 skipped on chromium,firefox | `reports/e2e/` |
+| 2026-11-11 09:10:05 +0100 | 343623f +local changes | unit-dashboard | 0 | PASS: 15/15 passed, 0 failed, 0 errors, 0 skipped; coverage Lines : 58.29% | `reports/unit-dashboard/` |
+| 2026-11-11 09:10:41 +0100 | 343623f +local changes | unit-backend | 0 | PASS: 86/86 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.05% | `reports/unit-backend/` |

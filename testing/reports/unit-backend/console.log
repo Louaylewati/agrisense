@@ -1,4 +1,4 @@
-Run of 'unit-backend' on 2026-11-11 08:32:02 +0100 at commit 5f0130a
+Run of 'unit-backend' on 2026-11-11 09:10:14 +0100 at commit 343623f
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
 django: version: 6.1.1, settings: config.settings (from option)
@@ -17,7 +17,7 @@ Name                                               Stmts   Miss  Cover   Missing
 --------------------------------------------------------------------------------
 accounts/authentication.py                            29      3    90%   17, 42-43
 accounts/views.py                                    217     34    84%   42, 47, 53-54, 93-94, 102-103, 263-264, 280-302, 310-319
-config/settings.py                                    61      8    87%   69, 198-204
+config/settings.py                                    61      8    87%   69, 200-206
 core/images.py                                        41      5    88%   35, 45-46, 57-58
 core/inference.py                                     33     22    33%   18-34, 38-49
 core/management/commands/strip_image_metadata.py      27      5    81%   25-28, 31
@@ -32,4 +32,4 @@ TOTAL                                               1094     87    92%
 Coverage HTML written to dir /home/louay/projects/agrisense/testing/reports/unit-backend/coverage-html
 Coverage XML written to file /home/louay/projects/agrisense/testing/reports/unit-backend/coverage.xml
 Required test coverage of 80.0% reached. Total coverage: 92.05%
-============================= 77 passed in 25.92s ==============================
+============================= 77 passed in 25.33s ==============================

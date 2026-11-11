@@ -5,7 +5,8 @@
   "private": true,
   "packageManager": "npm@12.2.0",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "testing/e2e"
   ],
   "main": "index.js",
   "scripts": {
@@ -15,7 +16,8 @@
     "dev:all": "turbo run dev worker",
     "test:unit": "testing/run.sh unit-backend unit-dashboard unit-mobile unit-ml",
     "test:security": "testing/run.sh sast sca",
-    "test:layers": "testing/run.sh all"
+    "test:layers": "testing/run.sh all",
+    "test:e2e": "testing/run.sh e2e"
   },
   "repository": {
     "type": "git",
