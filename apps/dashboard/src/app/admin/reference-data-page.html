@@ -1,0 +1,117 @@
+<section class="content-heading">
+  <div>
+    <span class="eyebrow">{{ 'admin.eyebrow' | t }}</span>
+    <h1>{{ 'nav.reference' | t }}</h1>
+    <p>{{ 'ref.intro' | t }}</p>
+  </div>
+</section>
+
+<div class="tab-list" role="tablist" [attr.aria-label]="'ref.kinds' | t">
+  @for (entry of kinds; track entry.kind) {
+    <button type="button" role="tab" [id]="'tab-' + entry.kind" [attr.aria-selected]="kind() === entry.kind"
+      [attr.aria-controls]="'panel-' + entry.kind" [class.active]="kind() === entry.kind" (click)="select(entry.kind)">
+      {{ entry.label | t }}
+    </button>
+  }
+</div>
+
+<div role="tabpanel" [id]="'panel-' + kind()" [attr.aria-labelledby]="'tab-' + kind()">
+  @if (error(); as message) { <div class="form-alert" role="alert">{{ message }}</div> }
+  @if (notice(); as message) { <p class="form-notice" role="status">{{ message }}</p> }
+
+  <form class="panel reference-form" (ngSubmit)="save()" [attr.aria-label]="editingId() ? ('ref.editing' | t: { name: draft().name }) : ('ref.new' | t)">
+    <h2>{{ editingId() ? ('ref.editing' | t: { name: (draft().name | name) }) : ('ref.new' | t) }}</h2>
+    <div class="reference-fields">
+      <label class="field">
+        <span>{{ 'ref.name' | t }}</span>
+        <input name="name" required maxlength="100" [ngModel]="draft().name" (ngModelChange)="setField('name', $event)" />
+      </label>
+      @switch (kind()) {
+        @case ('crops') {
+          <label class="field">
+            <span>{{ 'ref.category' | t }}</span>
+            <input name="category" maxlength="100" [ngModel]="draft().category" (ngModelChange)="setField('category', $event)" />
+          </label>
+        }
+        @case ('regions') {
+          <label class="field">
+            <span>{{ 'ref.country' | t }}</span>
+            <input name="country" required maxlength="100" [ngModel]="draft().country" (ngModelChange)="setField('country', $event)" />
+          </label>
+        }
+        @case ('diseases') {
+          <label class="field grow">
+            <span>{{ 'ref.advice' | t }}</span>
+            <textarea name="advice" rows="3" maxlength="5000" [ngModel]="draft().advice" (ngModelChange)="setField('advice', $event)"></textarea>
+          </label>
+          <fieldset class="field crop-choices">
+            <legend>{{ 'ref.linkedCrops' | t }}</legend>
+            @for (crop of crops(); track crop.id) {
+              <label class="toggle">
+                <input type="checkbox" [checked]="draft().crops.includes(crop.id)" (change)="toggleCrop(crop.id, $any($event.target).checked)" />
+                <span>{{ crop.name | name }}</span>
+              </label>
+            }
+          </fieldset>
+        }
+      }
+    </div>
+    <div class="review-actions">
+      <button class="primary-button" type="submit" [disabled]="isBusy()">
+        {{ (isBusy() ? 'common.saving' : editingId() ? 'common.save' : 'ref.add') | t }}
+      </button>
+      @if (editingId()) {
+        <button class="secondary-button" type="button" (click)="resetForm()">{{ 'common.cancel' | t }}</button>
+      }
+    </div>
+  </form>
+
+  <section class="panel admin-table-panel">
+    @if (isLoading() && !items().length) {
+      <p class="empty-state">{{ 'ref.loading' | t }}</p>
+    } @else if (!items().length) {
+      <p class="empty-state">{{ 'ref.empty' | t }}</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'ref.name' | t }}</th>
+              @switch (kind()) {
+                @case ('crops') { <th>{{ 'ref.category' | t }}</th> }
+                @case ('regions') { <th>{{ 'ref.country' | t }}</th> }
+                @case ('diseases') { <th>{{ 'ref.linkedCrops' | t }}</th><th>{{ 'ref.advice' | t }}</th> }
+              }
+              <th>{{ 'common.actions' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [class.editing-row]="editingId() === item.id">
+                <td>{{ item.name | name }}</td>
+                @switch (kind()) {
+                  @case ('crops') { <td>{{ asCrop(item).category }}</td> }
+                  @case ('regions') { <td>{{ asRegion(item).country }}</td> }
+                  @case ('diseases') {
+                    <td>{{ cropNames(asDisease(item)) }}</td>
+                    <td class="advice-cell">{{ asDisease(item).advice }}</td>
+                  }
+                }
+                <td class="row-actions">
+                  @if (deletingId() === item.id) {
+                    <span>{{ 'ref.confirmDelete' | t: { name: (item.name | name) } }}</span>
+                    <button class="reject-button" type="button" [disabled]="isBusy()" (click)="remove(item)">{{ 'common.yesDelete' | t }}</button>
+                    <button class="secondary-button" type="button" (click)="deletingId.set(null)">{{ 'common.cancel' | t }}</button>
+                  } @else {
+                    <button class="secondary-button" type="button" [attr.aria-label]="('common.edit' | t) + ' ' + (item.name | name)" (click)="edit(item)">{{ 'common.edit' | t }}</button>
+                    <button class="reject-button" type="button" [attr.aria-label]="('common.delete' | t) + ' ' + (item.name | name)" (click)="deletingId.set(item.id)">{{ 'common.delete' | t }}</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

@@ -81,4 +81,14 @@ describe('App routing', () => {
 
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
+
+  it('keeps agronomists and farmers out of reference-data management', async () => {
+    currentUser.set(user('agronomist'));
+    await navigate('/reference-data');
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
+
+    currentUser.set(user('farmer'));
+    await navigate('/reference-data');
+    expect(TestBed.inject(Router).url).toBe('/request');
+  });
 });

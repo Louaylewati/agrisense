@@ -105,6 +105,16 @@ export interface NewSubmission {
   image: File;
 }
 
+/** The fields a farmer may change while the submission still waits for the model. */
+export interface SubmissionChanges {
+  crop?: number;
+  region?: number | null;
+  description?: string;
+}
+
+export type ReferenceKind = 'crops' | 'regions' | 'diseases';
+export type ReferenceItem<K extends ReferenceKind> = K extends 'crops' ? Crop : K extends 'regions' ? Region : Disease;
+
 export interface SubmissionQuery {
   page?: number;
   status?: SubmissionStatus | '';
@@ -229,6 +239,22 @@ export class ApiService {
     return this.http.get<Disease[]>(`${API}/diseases/`);
   }
 
+  /** Creates (no id) or updates (with id) a crop, region or disease. Admins only. */
+  saveReference<K extends ReferenceKind>(
+    kind: K,
+    item: Omit<ReferenceItem<K>, 'id'>,
+    id?: number,
+  ): Observable<ReferenceItem<K>> {
+    return id === undefined
+      ? this.http.post<ReferenceItem<K>>(`${API}/${kind}/`, item)
+      : this.http.put<ReferenceItem<K>>(`${API}/${kind}/${id}/`, item);
+  }
+
+  /** Fails with 409 while the item is still used by a submission (business rule 7). */
+  deleteReference(kind: ReferenceKind, id: number): Observable<void> {
+    return this.http.delete<void>(`${API}/${kind}/${id}/`);
+  }
+
   submissions(query: SubmissionQuery = {}): Observable<Page<Submission>> {
     return this.http.get<Page<Submission>>(`${API}/submissions/`, { params: toParams(query) });
   }
@@ -266,6 +292,16 @@ export class ApiService {
       body.set('longitude', details.longitude.toFixed(6));
     }
     return this.http.post<Submission>(`${API}/submissions/`, body);
+  }
+
+  /** Business rule 8: only the owner, and only while the submission is still `submitted`. */
+  updateSubmission(id: number, changes: SubmissionChanges): Observable<Submission> {
+    return this.http.patch<Submission>(`${API}/submissions/${id}/`, changes);
+  }
+
+  /** The owner while it is still `submitted`, or an admin at any time. */
+  deleteSubmission(id: number): Observable<void> {
+    return this.http.delete<void>(`${API}/submissions/${id}/`);
   }
 
   /** A submission's chat thread, oldest first; with `after`, only messages newer than that id. */

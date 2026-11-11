@@ -100,6 +100,12 @@ export const routes: Routes = [
         title: pageTitle('nav.users'),
       },
       {
+        path: 'reference-data',
+        loadComponent: () => import('./admin/reference-data-page').then((m) => m.ReferenceDataPage),
+        canActivate: [roles('admin')],
+        title: pageTitle('nav.reference'),
+      },
+      {
         path: 'audit-log',
         loadComponent: () => import('./admin/audit-log-page').then((m) => m.AuditLogPage),
         canActivate: [roles('admin')],
