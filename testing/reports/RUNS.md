@@ -1,0 +1,16 @@
+# Test runs
+
+Appended by `testing/run.sh` after every run. Never edited by hand.
+
+| Date | Commit | Layer | Exit code | Result | Reports |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-11 08:29:54 +0100 | 5f0130a +local changes | unit-backend | 0 | PASS: 86/86 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.05% | `reports/unit-backend/` |
+| 2026-11-11 08:30:13 +0100 | 5f0130a +local changes | unit-dashboard | 0 | PASS: 12/12 passed, 0 failed, 0 errors, 0 skipped; coverage Lines : 58.22% | `reports/unit-dashboard/` |
+| 2026-11-11 08:30:29 +0100 | 5f0130a +local changes | unit-mobile | 0 | PASS: +34 ~1: All tests passed! | `reports/unit-mobile/` |
+| 2026-11-11 08:30:45 +0100 | 5f0130a +local changes | unit-ml | 0 | PASS: 22/22 passed, 0 failed, 0 errors, 0 skipped | `reports/unit-ml/` |
+| 2026-11-11 08:30:46 +0100 | 5f0130a +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0 | `reports/sast/` |
+| 2026-11-11 08:31:07 +0100 | 5f0130a +local changes | sca | 1 | FAIL: pip-audit backend exit 1, ML exit 1 (informative); npm audit (high+) exit 1 | `reports/sca/` |
+| 2026-11-11 08:32:29 +0100 | 5f0130a +local changes | unit-backend | 0 | PASS: 86/86 passed, 0 failed, 0 errors, 0 skipped; Total coverage: 92.05% | `reports/unit-backend/` |
+| 2026-11-11 08:32:47 +0100 | 5f0130a +local changes | unit-dashboard | 0 | PASS: 12/12 passed, 0 failed, 0 errors, 0 skipped; coverage Lines : 58.22% | `reports/unit-dashboard/` |
+| 2026-11-11 08:32:49 +0100 | 5f0130a +local changes | sast | 0 | PASS: Bandit: 0 issues ( 0 high) (exit 0); Ruff exit 0 | `reports/sast/` |
+| 2026-11-11 08:32:54 +0100 | 5f0130a +local changes | sca | 0 | PASS: pip-audit backend exit 0, ML exit 1 (informative); npm audit (high+) exit 0 | `reports/sca/` |

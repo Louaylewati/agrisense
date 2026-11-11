@@ -9,6 +9,8 @@ is AgriSense itself. The course has two documents:
 | File | Contents |
 | --- | --- |
 | [`TRACEABILITY.md`](TRACEABILITY.md) | The traceability matrix: each requirement ↔ its implementation ↔ test(s) ↔ tool ↔ result |
+| [`run.sh`](run.sh) | Runs one test layer (or all of them) and writes its reports |
+| [`reports/`](reports/) | The reports of the last run of each layer, and [`RUNS.md`](reports/RUNS.md), the log of every run |
 | `README.md` (this file) | What was done, why, the current state of each test layer, and the plan |
 
 ---
@@ -78,6 +80,34 @@ on our machines is documented as such (procedure given, result not available), n
 
 ---
 
+## How to run the tests
+
+From the repo root:
+
+```bash
+testing/run.sh list                 # the layers
+testing/run.sh all                  # every layer that needs no running server
+testing/run.sh unit-backend sast    # some layers
+npm run test:unit                   # unit-backend unit-dashboard unit-mobile unit-ml
+npm run test:security               # sast sca
+```
+
+Each layer replaces `testing/reports/<layer>/` with fresh reports (JUnit XML, coverage HTML,
+Bandit HTML, audit JSON, and the console log) and appends one line to `reports/RUNS.md`: date,
+commit, exit code and result. That log is the proof required by the golden rule. Failed runs are
+kept in it too.
+
+Prerequisites: the backend venv (`apps/backend/venv`), `npm install` at the root, Flutter at
+`~/flutter/bin/flutter` (or `FLUTTER=...`), and the ML venv:
+
+```bash
+cd apps/ml && python3 -m venv .venv
+.venv/bin/pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/pip install -r requirements.txt pytest
+```
+
+---
+
 ## 2. What has been done so far
 
 ### 2.1 Groundwork (before the testing branch)
@@ -129,8 +159,22 @@ Real results observed on **2026-11-10** during that work (console output; report
      - ⚠️ the application itself has a gap.
 5. **Found the gaps** described in section 4.
 
-No test was run on the `testing` branch yet. The results in the matrix all come from the
-2026-11-10 runs listed above, and their dates are given.
+6. **Full CRUD added (2026-11-11).** See section 4, item 1.
+7. **Layer runner and saved reports (2026-11-11).** `testing/run.sh` runs the unit, SAST and SCA
+   layers and saves their reports. Results of the first full run:
+
+   | Layer | Result |
+   | --- | --- |
+   | unit-backend | 77 tests passed, coverage **92.05 %** (threshold 80 %) |
+   | unit-dashboard | 12/12, line coverage 58.22 % |
+   | unit-mobile | 34 passed, 1 skipped (the live test needs a server) |
+   | unit-ml | 22/22 |
+   | sast | Bandit 0 issues, Ruff 0 errors |
+   | sca | **Failed first**: known CVEs in Pillow 12.3.0, DRF 3.18.1, filelock, certifi and brotli (backend) and a high one in zod (dashboard). The packages were upgraded (Pillow 13.0.0, DRF 3.18.2, …), the unit layers re-run green, and SCA then passed with 0 known vulnerabilities |
+
+   The SCA find-fix-verify cycle is a good story for the defence: both runs are in
+   `reports/RUNS.md`. The ML training environment still has advisories; it is never deployed,
+   so this is reported as information, not a failure.
 
 ---
 
@@ -138,16 +182,16 @@ No test was run on the `testing` branch yet. The results in the matrix all come 
 
 | Layer (section 7) | Exists today | Tool | Gap |
 | --- | --- | --- | --- |
-| Unit / integration: backend | 65 tests in `apps/backend/accounts/tests.py` and `core/tests.py`. They cover workflow, rules RG-01 to RG-06, stats, map, audit, chat, tokens and user management | Django test runner (pytest and pytest-django are installed) | Save a JUnit/HTML report |
-| Unit: dashboard | 12 specs (routing and role guards, the auth interceptor, the API service) | Vitest | Save a report |
-| Unit / widget: mobile | 34 tests on a fake backend | flutter test | Save a report |
-| Unit: ML | 21 tests (data, model, training, inference) | pytest | Save a report |
+| Unit / integration: backend | 77 tests in `apps/backend/accounts/tests.py` and `core/tests.py`. They cover workflow, rules RG-01 to RG-06, stats, map, audit, chat, tokens and user management | Django test runner (pytest and pytest-django are installed) | ✅ Saved by `run.sh` (2026-11-11) |
+| Unit: dashboard | 12 specs (routing and role guards, the auth interceptor, the API service) | Vitest | ✅ Saved by `run.sh` (2026-11-11) |
+| Unit / widget: mobile | 34 tests on a fake backend | flutter test | ✅ Saved by `run.sh` (2026-11-11) |
+| Unit: ML | 22 tests (data, model, training, inference) | pytest | ✅ Saved by `run.sh` (2026-11-11) |
 | API (contract) | Nothing | **Postman + Newman** | Build the collection: every endpoint, the HTTP codes, response structure, rights per role, both auth methods |
 | Functional / E2E | Nothing | **Playwright** | Farmer and agronomist journeys in the real dashboard |
 | Performance | Locust is installed in the venv; no script | **Locust** | `locustfile.py` with 20 users, target p95 < 500 ms |
 | Reliability | 4 scenarios already tested (model down, retries, idempotent worker, invalid model output) | pytest | Failed upload leaves nothing behind, transaction rollback, restart without data loss |
-| SAST | Bandit and Ruff in CI | Bandit, Ruff | Save the reports; possibly ESLint security rules on the dashboard |
-| SCA | pip-audit and npm audit in CI | pip-audit, npm audit | Save the reports |
+| SAST | Bandit and Ruff in CI | Bandit, Ruff | ✅ Saved by `run.sh` (2026-11-11) |
+| SCA | pip-audit and npm audit in CI | pip-audit, npm audit | ✅ Saved by `run.sh` (2026-11-11) |
 | DAST | Nothing | **OWASP ZAP** (Docker) | Baseline scan of the Docker stack |
 | Quality / maintainability | 80 % coverage threshold in CI | coverage.py, SonarQube (optional) | Coverage report; complexity measure |
 | Compatibility | Two clients (web with cookies, mobile with Bearer tokens) on one API | Playwright projects | Same E2E suite on Chromium, Firefox and WebKit |
@@ -182,15 +226,15 @@ No test was run on the `testing` branch yet. The results in the matrix all come 
 
 | # | Step | Result |
 | --- | --- | --- |
-| 1 | Decide on the CRUD gap; implement it with its tests if we add endpoints | EF-02.4 closed |
-| 2 | Set up `testing/` with one folder per layer (`api/`, `e2e/`, `perf/`, `security/`, `reliability/`, `portability/`) and a `testing/reports/` output folder | Clear structure for the defence |
-| 3 | One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
+| 1 | ✅ Full CRUD on the API with its tests (2026-11-11) | EF-02.4 closed |
+| 2 | ⏳ (runner and reports done) Set up `testing/` with one folder per layer (`api/`, `e2e/`, `perf/`, `security/`, `reliability/`, `portability/`) and a `testing/reports/` output folder | Clear structure for the defence |
+| 3 | ⏳ (unit, sast, sca done) One command per layer from the root (`npm run test:unit`, `test:api`, `test:e2e`, `test:perf`, `test:security`, …), each writing an HTML/XML report | "Run it live" in one line |
 | 4 | Playwright E2E: farmer and agronomist journeys, rights per role, on 3 browsers, plus axe | 6.1, 6.3, 6.4 |
 | 5 | Postman collection + Newman | 6.1, 6.3, RG-01 … RG-06 over HTTP |
 | 6 | Locust: 20 users on the Docker stack, a seed script for volume | 6.2, EF-05.4 |
 | 7 | Reliability scenarios REL-5 … REL-7 | 6.5 |
 | 8 | Security: saved Bandit, pip-audit and npm audit reports, ZAP baseline, `check --deploy` | 6.6 |
-| 9 | Coverage report + complexity (Sonar or radon) | 6.7 |
+| 9 | ⏳ (coverage done: 92.05 %) Coverage report + complexity (Sonar or radon) | 6.7 |
 | 10 | Portability smoke script (fresh clone → `docker compose up` → health check) | 6.8 |
 | 11 | Fill in the matrix with real results and links to `testing/reports/`; write the ISO 25010 conformity report; update `Chapitre6.tex` | Deliverables |
 | 12 | Rehearse the 15-minute demo: the app live, then E2E on 3 browsers + Locust (+ Newman) run live, then the matrix | Defence |

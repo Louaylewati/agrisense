@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# AgriSense test layers: one command per layer, each writing its reports to testing/reports/<layer>/.
+#
+#   testing/run.sh <layer> [<layer> ...]
+#   testing/run.sh all            # every layer that runs offline (no server needed)
+#   testing/run.sh list
+#
+# Every run appends one line to testing/reports/RUNS.md (date, layer, exit code, result), so each
+# result in the traceability matrix can be traced back to a real run (golden rule, section 8).
+
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPORTS="$ROOT/testing/reports"
+BACKEND="$ROOT/apps/backend"
+DASHBOARD="$ROOT/apps/dashboard"
+MOBILE="$ROOT/apps/mobile"
+ML="$ROOT/apps/ml"
+FLUTTER="${FLUTTER:-$HOME/flutter/bin/flutter}"
+PY="$BACKEND/venv/bin"
+
+OFFLINE_LAYERS=(unit-backend unit-dashboard unit-mobile unit-ml sast sca)
+
+usage() {
+  cat <<EOF
+Layers:
+  unit-backend    Django unit + integration tests (pytest), JUnit XML + coverage HTML/XML (>= 80 %)
+  unit-dashboard  Angular specs (Vitest), JUnit XML + coverage HTML
+  unit-mobile     Flutter unit + widget tests, JSON results + lcov coverage
+  unit-ml         ML pipeline tests (pytest, apps/ml/.venv), JUnit XML
+  sast            Bandit (HTML + JSON) and Ruff on the backend
+  sca             pip-audit (backend, ML) and npm audit (dashboard), JSON
+  all             ${OFFLINE_LAYERS[*]}
+EOF
+}
+
+# run_layer <layer> <summary command...>: runs the layer function, records the outcome.
+record() {
+  local layer="$1" code="$2" summary="$3"
+  local stamp; stamp="$(date '+%Y-%m-%d %H:%M:%S %z')"
+  local commit; commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
+  local dirty=""; git -C "$ROOT" diff --quiet HEAD 2>/dev/null || dirty="+local changes"
+  if [[ ! -f "$REPORTS/RUNS.md" ]]; then
+    printf '# Test runs\n\nAppended by `testing/run.sh` after every run. Never edited by hand.\n\n' \
+      > "$REPORTS/RUNS.md"
+    printf '| Date | Commit | Layer | Exit code | Result | Reports |\n| --- | --- | --- | --- | --- | --- |\n' \
+      >> "$REPORTS/RUNS.md"
+  fi
+  local verdict="PASS"; [[ "$code" -ne 0 ]] && verdict="FAIL"
+  printf '| %s | %s %s | %s | %s | %s: %s | `reports/%s/` |\n' \
+    "$stamp" "$commit" "$dirty" "$layer" "$code" "$verdict" "$summary" "$layer" >> "$REPORTS/RUNS.md"
+  printf '\n==> %s: %s (exit %s) — %s\n    reports: testing/reports/%s/\n' \
+    "$layer" "$verdict" "$code" "$summary" "$layer"
+}
+
+prepare() {
+  OUT="$REPORTS/$1"
+  rm -rf "$OUT" && mkdir -p "$OUT"
+  LOG="$OUT/console.log"
+  echo "Run of '$1' on $(date '+%Y-%m-%d %H:%M:%S %z') at commit $(git -C "$ROOT" rev-parse --short HEAD)" > "$LOG"
+}
+
+# Reads tests/failures/errors/skipped from a JUnit XML file.
+junit_summary() {
+  python3 - "$1" <<'EOF'
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+t = sum(int(s.get("tests", 0)) for s in suites)
+f = sum(int(s.get("failures", 0)) for s in suites)
+e = sum(int(s.get("errors", 0)) for s in suites)
+k = sum(int(s.get("skipped", 0)) for s in suites)
+print(f"{t - f - e - k}/{t} passed, {f} failed, {e} errors, {k} skipped")
+EOF
+}
+
+layer_unit_backend() {
+  prepare unit-backend
+  (cd "$BACKEND" && "$PY/pytest" --ds=config.settings -p no:cacheprovider -o python_files=tests.py \
+      --junitxml="$OUT/junit.xml" \
+      --cov --cov-config=.coveragerc \
+      --cov-report=term --cov-report=html:"$OUT/coverage-html" --cov-report=xml:"$OUT/coverage.xml" \
+    ) 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  rm -f "$OUT/coverage-html/.gitignore"  # coverage.py hides its HTML from git; we keep it as proof
+  local cov; cov="$(grep -o 'Total coverage: [0-9.]*%' "$LOG" | tail -1)"
+  record unit-backend "$code" "$(junit_summary "$OUT/junit.xml" 2>/dev/null || echo 'no report'); $cov"
+}
+
+layer_unit_dashboard() {
+  prepare unit-dashboard
+  (cd "$DASHBOARD" && npx ng test --watch=false \
+      --reporters=junit --output-file="$OUT/junit.xml" --reporters=default \
+      --coverage --coverage-reporters=html --coverage-reporters=text-summary \
+      --coverage-reporters=cobertura \
+    ) 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  if [[ -d "$DASHBOARD/coverage/dashboard" ]]; then
+    mv "$DASHBOARD/coverage/dashboard" "$OUT/coverage-html"
+    rmdir "$DASHBOARD/coverage" 2>/dev/null || true
+  fi
+  local cov; cov="$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -o 'Lines *: [0-9.]*%' | tail -1 | tr -s ' ')"
+  record unit-dashboard "$code" "$(junit_summary "$OUT/junit.xml" 2>/dev/null || echo 'no report'); coverage $cov"
+}
+
+layer_unit_mobile() {
+  prepare unit-mobile
+  if [[ ! -x "$FLUTTER" ]]; then
+    echo "Flutter not found at $FLUTTER (set FLUTTER=...)." | tee -a "$LOG"
+    record unit-mobile 127 "not available: Flutter SDK missing"; return
+  fi
+  # live_api_test.dart needs a running server and is skipped without one (see testing/README.md).
+  (cd "$MOBILE" && "$FLUTTER" test --coverage --coverage-path="$OUT/lcov.info" \
+      --file-reporter=json:"$OUT/results.json" --reporter=expanded \
+    ) 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  local last; last="$(grep -E '^[0-9:]+ \+[0-9]+' "$LOG" | tail -1 | sed -E 's/^[0-9:]+ //')"
+  record unit-mobile "$code" "${last:-see console.log}"
+}
+
+layer_unit_ml() {
+  prepare unit-ml
+  if [[ ! -x "$ML/.venv/bin/pytest" ]]; then
+    echo "apps/ml/.venv is missing; see apps/ml/requirements.txt for the install steps." | tee -a "$LOG"
+    record unit-ml 127 "not available: apps/ml/.venv missing"; return
+  fi
+  (cd "$ML" && .venv/bin/pytest -p no:cacheprovider tests --junitxml="$OUT/junit.xml") 2>&1 | tee -a "$LOG"
+  local code=${PIPESTATUS[0]}
+  record unit-ml "$code" "$(junit_summary "$OUT/junit.xml" 2>/dev/null || echo 'no report')"
+}
+
+layer_sast() {
+  prepare sast
+  local exclude='*/tests.py,*/migrations/*'
+  (cd "$BACKEND" && "$PY/bandit" -r accounts core config -x "$exclude" -f html -o "$OUT/bandit.html"; \
+                    "$PY/bandit" -r accounts core config -x "$exclude" -f json -o "$OUT/bandit.json" -q; \
+                    "$PY/bandit" -r accounts core config -x "$exclude" -q) 2>&1 | tee -a "$LOG"
+  local bandit=${PIPESTATUS[0]}
+  (cd "$BACKEND" && "$PY/ruff" check . --output-format=full) 2>&1 | tee "$OUT/ruff.txt" | tee -a "$LOG"
+  local ruff=${PIPESTATUS[0]}
+  local issues; issues="$(python3 -c "import json;d=json.load(open('$OUT/bandit.json'));r=d['results'];print(len(r),'issues (',sum(i['issue_severity']=='HIGH' for i in r),'high)')" 2>/dev/null)"
+  local code=$(( bandit != 0 || ruff != 0 ))
+  record sast "$code" "Bandit: ${issues:-?} (exit $bandit); Ruff exit $ruff"
+}
+
+layer_sca() {
+  prepare sca
+  (cd "$BACKEND" && "$PY/pip-audit" -r requirements.txt --no-deps --disable-pip --progress-spinner off \
+      -f json -o "$OUT/pip-audit-backend.json"; \
+   "$PY/pip-audit" -r requirements.txt --no-deps --disable-pip --progress-spinner off) 2>&1 | tee -a "$LOG"
+  local backend=${PIPESTATUS[0]}
+  local ml=0
+  if [[ -f "$ML/requirements-lock.txt" ]]; then
+    (cd "$ML" && "$PY/pip-audit" -r requirements-lock.txt --no-deps --disable-pip --progress-spinner off \
+        -f json -o "$OUT/pip-audit-ml.json") 2>&1 | tee -a "$LOG"
+    ml=${PIPESTATUS[0]}
+  fi
+  (cd "$ROOT" && npm audit --omit=dev --workspace dashboard --json > "$OUT/npm-audit-dashboard.json"; \
+   npm audit --omit=dev --audit-level=high --workspace dashboard) 2>&1 | tee -a "$LOG"
+  local npm=${PIPESTATUS[0]}
+  local code=$(( backend != 0 || npm != 0 ))
+  record sca "$code" "pip-audit backend exit $backend, ML exit $ml (informative); npm audit (high+) exit $npm"
+}
+
+main() {
+  [[ $# -eq 0 || "$1" == "list" || "$1" == "-h" || "$1" == "--help" ]] && { usage; exit 0; }
+  mkdir -p "$REPORTS"
+  local layers=("$@") failed=0
+  [[ "$1" == "all" ]] && layers=("${OFFLINE_LAYERS[@]}")
+  for layer in "${layers[@]}"; do
+    local fn="layer_${layer//-/_}"
+    if ! declare -F "$fn" > /dev/null; then echo "Unknown layer: $layer"; usage; exit 2; fi
+    "$fn" || true
+    tail -1 "$REPORTS/RUNS.md" | grep -q '| FAIL:' && failed=1
+  done
+  exit "$failed"
+}
+
+main "$@"

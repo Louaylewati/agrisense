@@ -12,7 +12,10 @@
     "dev": "turbo run dev worker --filter=!@agrisense/mobile",
     "build": "turbo run build",
     "test": "turbo run test",
-    "dev:all": "turbo run dev worker"
+    "dev:all": "turbo run dev worker",
+    "test:unit": "testing/run.sh unit-backend unit-dashboard unit-mobile unit-ml",
+    "test:security": "testing/run.sh sast sca",
+    "test:layers": "testing/run.sh all"
   },
   "repository": {
     "type": "git",

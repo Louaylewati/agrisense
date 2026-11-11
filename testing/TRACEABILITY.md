@@ -23,8 +23,16 @@ output, not yet saved as reports):
 - Flutter suite: **34 tests, passed**.
 - Flutter web build: **succeeded**.
 
-The dashboard (Vitest) specs, the ML tests and the coverage measurement have **not** been run on
-the `testing` branch yet.
+**2026-11-11, saved runs** (`testing/run.sh`, each logged in [`reports/RUNS.md`](reports/RUNS.md)):
+
+| Layer | Result | Report |
+| --- | --- | --- |
+| unit-backend | 77 tests (+ 9 subtests) passed, **coverage 92.05 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
+| unit-dashboard | 12/12 passed, line coverage 58.22 % | `reports/unit-dashboard/` (JUnit XML, coverage HTML) |
+| unit-mobile | 34 passed, 1 skipped (`live_api_test.dart` needs a server) | `reports/unit-mobile/` (JSON, lcov) |
+| unit-ml | 22/22 passed | `reports/unit-ml/` (JUnit XML) |
+| sast | Bandit 0 issues, Ruff 0 errors | `reports/sast/` (HTML, JSON, text) |
+| sca | First run **FAIL**: Pillow 12.3.0, DRF 3.18.1, filelock, certifi, brotli (backend) and zod (dashboard, high). Upgraded, re-run **PASS**: 0 known vulnerabilities in backend and dashboard | `reports/sca/` (JSON) |
 
 Paths in the "Test" columns:
 
@@ -50,16 +58,16 @@ Paths in the "Test" columns:
 
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-01.1 | Sign-in with username **or** email; `/me` returns the user | `backend/accounts/tests.py::AuthenticationApiTests::test_login_accepts_username_or_email_and_me_uses_access_cookie` | Integration | Django test runner | ✅ 65/65 suite OK (2026-11-10) |
-| EF-01.2 | Wrong credentials are refused | `…::test_login_rejects_invalid_credentials`, `MobileTokenApiTests::test_token_login_rejects_invalid_credentials` | Integration | Django test runner | ✅ (same run) |
-| EF-01.3 | Self sign-up only creates farmers | `…::test_registration_only_creates_farmers`, `…::test_registration_still_accepts_an_explicit_farmer_role`, `MobileTokenApiTests::test_token_registration_creates_a_farmer_and_signs_in` | Integration | Django test runner | ✅ (same run) |
-| EF-01.4 | Tokens are HttpOnly cookies on the web | `…::test_registration_creates_user_and_sets_http_only_tokens` | Integration | Django test runner | ✅ (same run) |
-| EF-01.5 | Mobile tokens: returned in the body, Bearer works without CSRF, invalid token refused | `MobileTokenApiTests::test_token_login_returns_tokens_in_the_body_and_no_cookies`, `…::test_bearer_token_authenticates_writes_without_csrf`, `…::test_invalid_bearer_token_is_rejected` | Integration | Django test runner | ✅ (same run) |
-| EF-01.6 | Refresh rotates the token, logout revokes it, a deactivated user cannot refresh | `MobileTokenApiTests::test_refresh_rotates_and_the_old_refresh_token_stops_working`, `…::test_logout_revokes_the_refresh_token`, `…::test_refresh_rejects_tokens_of_deactivated_users` | Integration | Django test runner | ✅ (same run) |
-| EF-01.7 | Each role lands on its own home page; farmers are kept out of the review queue and agronomists out of user management | `dashboard/app.spec.ts` ("lands each role…", "keeps farmers out…", "keeps agronomists out…") | Unit (front) | Vitest | ⏳ To re-run |
-| EF-01.8 | The web session refreshes once and replays the request; concurrent requests share one refresh; expired → sign-in | `dashboard/auth.interceptor.spec.ts` (4 tests) | Unit (front) | Vitest | ⏳ To re-run |
-| EF-01.9 | Mobile: tokens stored, one refresh with replay, session expiry, farmers only | `mobile/api_client_test.dart`, `mobile/controllers_test.dart` (AuthController group) | Unit (mobile) | flutter test | ✅ 34/34 (2026-11-10) |
-| EF-01.10 | Admin manages users and roles but cannot demote or deactivate themselves; non-admins are refused | `backend/accounts/tests.py::UserManagementApiTests` (3 tests) | Integration | Django test runner | ✅ 65/65 |
+| EF-01.1 | Sign-in with username **or** email; `/me` returns the user | `backend/accounts/tests.py::AuthenticationApiTests::test_login_accepts_username_or_email_and_me_uses_access_cookie` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
+| EF-01.2 | Wrong credentials are refused | `…::test_login_rejects_invalid_credentials`, `MobileTokenApiTests::test_token_login_rejects_invalid_credentials` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
+| EF-01.3 | Self sign-up only creates farmers | `…::test_registration_only_creates_farmers`, `…::test_registration_still_accepts_an_explicit_farmer_role`, `MobileTokenApiTests::test_token_registration_creates_a_farmer_and_signs_in` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
+| EF-01.4 | Tokens are HttpOnly cookies on the web | `…::test_registration_creates_user_and_sets_http_only_tokens` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
+| EF-01.5 | Mobile tokens: returned in the body, Bearer works without CSRF, invalid token refused | `MobileTokenApiTests::test_token_login_returns_tokens_in_the_body_and_no_cookies`, `…::test_bearer_token_authenticates_writes_without_csrf`, `…::test_invalid_bearer_token_is_rejected` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
+| EF-01.6 | Refresh rotates the token, logout revokes it, a deactivated user cannot refresh | `MobileTokenApiTests::test_refresh_rotates_and_the_old_refresh_token_stops_working`, `…::test_logout_revokes_the_refresh_token`, `…::test_refresh_rejects_tokens_of_deactivated_users` | Integration | Django test runner | ✅ 77/77 (2026-11-11, saved) |
+| EF-01.7 | Each role lands on its own home page; farmers are kept out of the review queue and agronomists out of user management | `dashboard/app.spec.ts` ("lands each role…", "keeps farmers out…", "keeps agronomists out…") | Unit (front) | Vitest | ✅ 12/12 (2026-11-11, `reports/unit-dashboard/`) |
+| EF-01.8 | The web session refreshes once and replays the request; concurrent requests share one refresh; expired → sign-in | `dashboard/auth.interceptor.spec.ts` (4 tests) | Unit (front) | Vitest | ✅ 12/12 (2026-11-11, `reports/unit-dashboard/`) |
+| EF-01.9 | Mobile: tokens stored, one refresh with replay, session expiry, farmers only | `mobile/api_client_test.dart`, `mobile/controllers_test.dart` (AuthController group) | Unit (mobile) | flutter test | ✅ 34/34 (2026-11-11) |
+| EF-01.10 | Admin manages users and roles but cannot demote or deactivate themselves; non-admins are refused | `backend/accounts/tests.py::UserManagementApiTests` (3 tests) | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-01.11 | Rights per role checked end to end through the real UI (3 accounts) | — | E2E | Playwright | ❌ To build |
 | EF-01.12 | Rights per role checked on the HTTP contract (401/403 per endpoint and role) | — | API | Postman + Newman | ❌ To build |
 
@@ -81,9 +89,9 @@ Paths in the "Test" columns:
 
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-02.1 | Reference data (crops, regions, diseases): everyone reads, only admins add | `backend/core/tests.py::ReferenceDataTests::test_only_admins_can_add_reference_data` | Integration | Django test runner | ✅ 65/65 |
-| EF-02.2 | The seeded diseases match the model's classes (N-N data) | `ReferenceDataTests::test_seeded_diseases_match_the_model_classes` | Integration | Django test runner | ✅ 65/65 |
-| EF-02.3 | Submission: create, list, detail | `SubmissionWorkflowTests::test_full_workflow_from_photo_to_closed_case` | Integration | Django test runner | ✅ 65/65 |
+| EF-02.1 | Reference data (crops, regions, diseases): everyone reads, only admins add | `backend/core/tests.py::ReferenceDataTests::test_only_admins_can_add_reference_data` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-02.2 | The seeded diseases match the model's classes (N-N data) | `ReferenceDataTests::test_seeded_diseases_match_the_model_classes` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-02.3 | Submission: create, list, detail | `SubmissionWorkflowTests::test_full_workflow_from_photo_to_closed_case` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-02.4 | **Full CRUD on Crop, Region, Disease** (admin): create, read, update (PUT/PATCH), delete; the Disease ↔ Crop N-N link is editable | `ReferenceDataCrudTests::test_admin_can_create_read_update_and_delete_a_crop`, `…::test_admin_can_update_and_delete_regions`, `…::test_admin_can_relink_a_disease_to_its_crops`, `…::test_only_admins_can_change_or_delete_reference_data` | Integration | Django test runner | ✅ 77/77 (2026-11-11, console) |
 | EF-02.5 | **Full CRUD on Submission**: the owner edits (crop, region, description, location) or deletes it while it is `submitted`; the photo file is removed with it; an admin can delete any submission | `SubmissionCrudTests::test_rule_8_farmer_can_edit_their_submission_while_it_waits`, `…::test_rule_8_farmer_can_delete_their_submission_and_its_photo`, `…::test_edits_cannot_touch_status_owner_or_half_a_location`, `…::test_only_the_owner_can_change_a_submission`, `…::test_admin_can_delete_any_submission` | Integration | Django test runner | ✅ 77/77 (2026-11-11, console) |
 | EF-02.6 | CRUD through the dashboard UI (admin reference-data screens, farmer edit/delete) | — | E2E | Playwright | ❌ To build (the API exists; no screen yet) |
@@ -101,10 +109,10 @@ Paths in the "Test" columns:
 
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-03.1 | The whole cycle from photo to closed case | `SubmissionWorkflowTests::test_full_workflow_from_photo_to_closed_case` | Integration | Django test runner | ✅ 65/65 |
-| EF-03.2 | Status only moves forward, one step at a time (= RG-04) | `BusinessRuleTests::test_rule_4_status_only_advances_in_order` | Integration | Django test runner | ✅ 65/65 |
-| EF-03.3 | Only farmers submit; only agronomists re-run the model | `SubmissionWorkflowTests::test_only_farmers_can_submit`, `…::test_farmer_cannot_rerun_the_model`, `…::test_agronomist_can_rerun_the_model_once_it_is_available` | Integration | Django test runner | ✅ 65/65 |
-| EF-03.4 | The diagnosis runs in the background; the upload returns at once | `BackgroundPredictionTests::test_upload_returns_before_the_model_runs` | Integration | Django test runner | ✅ 65/65 |
+| EF-03.1 | The whole cycle from photo to closed case | `SubmissionWorkflowTests::test_full_workflow_from_photo_to_closed_case` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-03.2 | Status only moves forward, one step at a time (= RG-04) | `BusinessRuleTests::test_rule_4_status_only_advances_in_order` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-03.3 | Only farmers submit; only agronomists re-run the model | `SubmissionWorkflowTests::test_only_farmers_can_submit`, `…::test_farmer_cannot_rerun_the_model`, `…::test_agronomist_can_rerun_the_model_once_it_is_available` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-03.4 | The diagnosis runs in the background; the upload returns at once | `BackgroundPredictionTests::test_upload_returns_before_the_model_runs` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-03.5 | The workflow done through the UI: the farmer uploads, the agronomist reviews and closes | — | E2E | Playwright | ❌ To build |
 
 ### EF-04: Dashboard (aggregated indicators, filters)
@@ -117,10 +125,10 @@ Paths in the "Test" columns:
 
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-04.1 | Stats summarise statuses, labels, the trend and model agreement | `FilterAndStatsTests::test_stats_summarise_status_labels_trend_and_model_agreement` | Integration | Django test runner | ✅ 65/65 |
-| EF-04.2 | Stats honour the date filters | `FilterAndStatsTests::test_stats_honour_date_filters` | Integration | Django test runner | ✅ 65/65 |
-| EF-04.3 | Map points carry their verified label; a confusion matrix is built from the reviews | `MapAndPerformanceTests::test_map_returns_located_points_with_their_verified_label`, `…::test_model_performance_builds_confusion_matrix_from_reviews` | Integration | Django test runner | ✅ 65/65 |
-| EF-04.4 | Farmers cannot read stats, the map or performance | `FilterAndStatsTests::test_farmers_cannot_read_stats`, `MapAndPerformanceTests::test_farmers_cannot_read_the_map_or_performance` | Integration | Django test runner | ✅ 65/65 |
+| EF-04.1 | Stats summarise statuses, labels, the trend and model agreement | `FilterAndStatsTests::test_stats_summarise_status_labels_trend_and_model_agreement` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-04.2 | Stats honour the date filters | `FilterAndStatsTests::test_stats_honour_date_filters` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-04.3 | Map points carry their verified label; a confusion matrix is built from the reviews | `MapAndPerformanceTests::test_map_returns_located_points_with_their_verified_label`, `…::test_model_performance_builds_confusion_matrix_from_reviews` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-04.4 | Farmers cannot read stats, the map or performance | `FilterAndStatsTests::test_farmers_cannot_read_stats`, `MapAndPerformanceTests::test_farmers_cannot_read_the_map_or_performance` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-04.5 | The dashboard page shows the indicators and its filters change them | — | E2E | Playwright | ❌ To build |
 
 ### EF-05: Search and filtering on a high-volume entity
@@ -134,8 +142,8 @@ Paths in the "Test" columns:
 
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-05.1 | Filter by status and predicted class | `FilterAndStatsTests::test_submissions_can_be_filtered_by_status_and_predicted_class` | Integration | Django test runner | ✅ 65/65 |
-| EF-05.2 | Empty filters are dropped from the query string | `dashboard/api.service.spec.ts` ("drops empty filters…") | Unit (front) | Vitest | ⏳ To re-run |
+| EF-05.1 | Filter by status and predicted class | `FilterAndStatsTests::test_submissions_can_be_filtered_by_status_and_predicted_class` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-05.2 | Empty filters are dropped from the query string | `dashboard/api.service.spec.ts` ("drops empty filters…") | Unit (front) | Vitest | ✅ 12/12 (2026-11-11, `reports/unit-dashboard/`) |
 | EF-05.3 | Free-text search (`?search=`), ordering and pagination | — | API | Postman + Newman | ❌ To build |
 | EF-05.4 | Search and filters stay fast on a large data set (thousands of submissions) | — | Performance | Locust + a seed script | ❌ To build |
 
@@ -149,8 +157,8 @@ Paths in the "Test" columns:
 
 | # | Requirement detail | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-06.1 | Changes are audited; only admins read the log | `TrainingSetAndAuditTests::test_changes_are_audited_and_only_admins_can_read_the_log` | Integration | Django test runner | ✅ 65/65 |
-| EF-06.2 | The audit entry names the actor signed in with a cookie | `TrainingSetAndAuditTests::test_audit_entries_record_the_cookie_authenticated_actor` | Integration | Django test runner | ✅ 65/65 |
+| EF-06.1 | Changes are audited; only admins read the log | `TrainingSetAndAuditTests::test_changes_are_audited_and_only_admins_can_read_the_log` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-06.2 | The audit entry names the actor signed in with a cookie | `TrainingSetAndAuditTests::test_audit_entries_record_the_cookie_authenticated_actor` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
 | EF-06.3 | The audit entry names the actor signed in with a Bearer token (mobile); edits and deletes are audited too | `SubmissionCrudTests::test_edits_and_deletes_are_audited_with_the_mobile_actor` | Integration | Django test runner | ✅ 77/77 (2026-11-11, console) |
 
 ### EF-07: At least 5 explicit, documented, testable business rules
@@ -161,13 +169,13 @@ Eight rules are defined (see section 2 below). ✅ Each one has at least one ded
 
 | # | Feature | Test(s) | Layer | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| EF-08.1 | Chat per submission: the farmer and the agronomist talk | `MessageTests::test_farmer_and_agronomist_can_chat_about_a_submission` | Integration | Django test runner | ✅ 65/65 |
-| EF-08.2 | Chat: other farmers and anonymous users are refused | `MessageTests::test_other_farmers_cannot_read_or_post_in_a_thread`, `…::test_anonymous_users_cannot_read_threads` | Integration | Django test runner | ✅ 65/65 |
-| EF-08.3 | Chat: text is required, a length limit applies, `after` is validated, closed cases are read-only | `MessageTests::test_messages_must_have_text_and_stay_under_the_limit`, `…::test_after_must_be_a_message_id`, `…::test_closed_cases_are_read_only` | Integration | Django test runner | ✅ 65/65 |
-| EF-08.4 | Chat: the client reads the whole thread, then only newer messages | `dashboard/api.service.spec.ts` ("reads a whole chat thread…"), `mobile/controllers_test.dart` ("reads chat threads incrementally…") | Unit (front, mobile) | Vitest, flutter test | Mobile ✅ 34/34; dashboard ⏳ |
-| EF-09.1 | Training-set export: closed cases with their verified labels | `TrainingSetAndAuditTests::test_training_set_exports_closed_cases_with_verified_labels` | Integration | Django test runner | ✅ 65/65 |
-| EF-10.1 | ML: data pipeline, model, metrics and checkpoint contract | `ml/test_data_and_models.py` (12 tests), `ml/test_train_and_infer.py` (9 tests) | Unit | pytest | ⏳ To re-run |
-| EF-11.1 | Mobile app: models parse the API, screens behave (sign-in, sign-up errors, waiting for the model, the verdict, chat, history) | `mobile/models_test.dart`, `mobile/widget_test.dart` | Unit / widget | flutter test | ✅ 34/34 |
+| EF-08.1 | Chat per submission: the farmer and the agronomist talk | `MessageTests::test_farmer_and_agronomist_can_chat_about_a_submission` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-08.2 | Chat: other farmers and anonymous users are refused | `MessageTests::test_other_farmers_cannot_read_or_post_in_a_thread`, `…::test_anonymous_users_cannot_read_threads` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-08.3 | Chat: text is required, a length limit applies, `after` is validated, closed cases are read-only | `MessageTests::test_messages_must_have_text_and_stay_under_the_limit`, `…::test_after_must_be_a_message_id`, `…::test_closed_cases_are_read_only` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-08.4 | Chat: the client reads the whole thread, then only newer messages | `dashboard/api.service.spec.ts` ("reads a whole chat thread…"), `mobile/controllers_test.dart` ("reads chat threads incrementally…") | Unit (front, mobile) | Vitest, flutter test | ✅ mobile 34/34, dashboard 12/12 (2026-11-11, saved reports) |
+| EF-09.1 | Training-set export: closed cases with their verified labels | `TrainingSetAndAuditTests::test_training_set_exports_closed_cases_with_verified_labels` | Integration | Django test runner | ✅ 77/77 (2026-11-11) |
+| EF-10.1 | ML: data pipeline, model, metrics and checkpoint contract | `ml/test_data_and_models.py`, `ml/test_train_and_infer.py` (22 tests) | Unit | pytest | ✅ 22/22 (2026-11-11, `reports/unit-ml/`) |
+| EF-11.1 | Mobile app: models parse the API, screens behave (sign-in, sign-up errors, waiting for the model, the verdict, chat, history) | `mobile/models_test.dart`, `mobile/widget_test.dart` | Unit / widget | flutter test | ✅ 34/34 (2026-11-11) |
 | EF-11.2 | Mobile app against a real server: sign-up → upload → diagnosis → chat → review → sign-out | `mobile/live_api_test.dart` | System | flutter test + live Django | ✅ Passed once against a scratch server (2026-11-10, console only); ⏳ re-run with a saved log |
 | EF-12.1 | Dashboard in English and Arabic (right to left); the build fails if a key is missing | Build-time type check of `i18n/ar.ts` | Static | Angular build | ⏳ To re-run |
 
@@ -180,13 +188,13 @@ test, named `test_rule_N_…`.
 
 | ID | Rule | Implemented in | Test(s) | Tool | Status |
 | --- | --- | --- | --- | --- | --- |
-| RG-01 | A farmer can only read and list their own submissions | `SubmissionListCreateView.get_queryset`, `SubmissionImageView` | `BusinessRuleTests::test_rule_1_farmers_only_see_their_own_submissions`, `SubmissionImageTests::test_photos_are_only_served_to_people_who_can_see_the_submission` | Django test runner | ✅ 65/65 |
-| RG-02 | Only an agronomist or admin can create a correction | `SubmissionReviewView` (`IsAgronomist`) | `BusinessRuleTests::test_rule_2_only_agronomists_and_admins_can_correct` | Django test runner | ✅ 65/65 |
-| RG-03 | At most one diagnosis per submission and one correction per diagnosis | 1-1 relations in `core/models.py` | `BusinessRuleTests::test_rule_3_one_diagnosis_per_submission_and_one_correction_per_diagnosis` | Django test runner | ✅ 65/65 |
-| RG-04 | Status only advances in order; skipping or going back is refused | `Submission.advance_to()` | `BusinessRuleTests::test_rule_4_status_only_advances_in_order` | Django test runner | ✅ 65/65 |
-| RG-05 | Uploads are images only (the content is checked, not the claimed type), at most 5 MB, with EXIF removed | `core/serializers.py` (`MAX_IMAGE_BYTES`), `core/images.py` | `BusinessRuleTests::test_rule_5_uploads_must_be_images_of_at_most_5_mb`, `…::test_rule_5_checks_the_file_contents_not_the_claimed_type`, `…::test_uploads_are_stored_without_exif_metadata` | Django test runner | ✅ 65/65 |
-| RG-06 | Five failed logins lock the account for one hour | django-axes (`AXES_FAILURE_LIMIT=5`, `AXES_COOLOFF_TIME=1h`) | `AuthenticationApiTests::test_rule_6_five_failed_logins_lock_the_account` | Django test runner | ✅ 65/65 |
-| RG-06b | Sign-in and sign-up have their own rate limits (10/min and 5/hour) | `DEFAULT_THROTTLE_RATES` | `AuthenticationApiTests::test_sign_in_and_sign_up_have_their_own_rate_limits` | Django test runner | ✅ 65/65 |
+| RG-01 | A farmer can only read and list their own submissions | `SubmissionListCreateView.get_queryset`, `SubmissionImageView` | `BusinessRuleTests::test_rule_1_farmers_only_see_their_own_submissions`, `SubmissionImageTests::test_photos_are_only_served_to_people_who_can_see_the_submission` | Django test runner | ✅ 77/77 (2026-11-11) |
+| RG-02 | Only an agronomist or admin can create a correction | `SubmissionReviewView` (`IsAgronomist`) | `BusinessRuleTests::test_rule_2_only_agronomists_and_admins_can_correct` | Django test runner | ✅ 77/77 (2026-11-11) |
+| RG-03 | At most one diagnosis per submission and one correction per diagnosis | 1-1 relations in `core/models.py` | `BusinessRuleTests::test_rule_3_one_diagnosis_per_submission_and_one_correction_per_diagnosis` | Django test runner | ✅ 77/77 (2026-11-11) |
+| RG-04 | Status only advances in order; skipping or going back is refused | `Submission.advance_to()` | `BusinessRuleTests::test_rule_4_status_only_advances_in_order` | Django test runner | ✅ 77/77 (2026-11-11) |
+| RG-05 | Uploads are images only (the content is checked, not the claimed type), at most 5 MB, with EXIF removed | `core/serializers.py` (`MAX_IMAGE_BYTES`), `core/images.py` | `BusinessRuleTests::test_rule_5_uploads_must_be_images_of_at_most_5_mb`, `…::test_rule_5_checks_the_file_contents_not_the_claimed_type`, `…::test_uploads_are_stored_without_exif_metadata` | Django test runner | ✅ 77/77 (2026-11-11) |
+| RG-06 | Five failed logins lock the account for one hour | django-axes (`AXES_FAILURE_LIMIT=5`, `AXES_COOLOFF_TIME=1h`) | `AuthenticationApiTests::test_rule_6_five_failed_logins_lock_the_account` | Django test runner | ✅ 77/77 (2026-11-11) |
+| RG-06b | Sign-in and sign-up have their own rate limits (10/min and 5/hour) | `DEFAULT_THROTTLE_RATES` | `AuthenticationApiTests::test_sign_in_and_sign_up_have_their_own_rate_limits` | Django test runner | ✅ 77/77 (2026-11-11) |
 | RG-07 | Reference data still in use (by a submission, diagnosis or correction) cannot be deleted; the API answers 409 `in_use` | `on_delete=PROTECT` in `core/models.py`, `ReferenceDetailView.perform_destroy` | `ReferenceDataCrudTests::test_rule_7_reference_data_in_use_cannot_be_deleted` | Django test runner | ✅ 77/77 (2026-11-11) |
 | RG-08 | A farmer can edit or delete their own submission only while it is `submitted` (before the model diagnoses it); the row is locked so the worker cannot diagnose it mid-edit | `SubmissionDetailView.check_change_allowed` | `SubmissionCrudTests::test_rule_8_…` (3 tests) | Django test runner | ✅ 77/77 (2026-11-11) |
 
@@ -203,10 +211,10 @@ Newman), and RG-01, RG-04 and RG-05 through the UI (Playwright).
 
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
-| Unit / integration (backend) | The 65 Django tests (sections 1 and 2 above) | Django test runner (pytest-django is installed too) | ✅ 65/65 (2026-11-10, console); ⏳ save a JUnit/HTML report |
-| Unit (dashboard) | 12 Vitest specs | Vitest (`ng test`) | ⏳ To re-run with a report |
-| Unit (mobile) | 34 Flutter tests | flutter test | ✅ 34/34 (2026-11-10, console); ⏳ save a report |
-| Unit (ML) | 21 pytest tests | pytest | ⏳ To re-run with a report |
+| Unit / integration (backend) | The 65 Django tests (sections 1 and 2 above) | Django test runner (pytest-django is installed too) | ✅ 77/77 (2026-11-11, `reports/unit-backend/junit.xml`) |
+| Unit (dashboard) | 12 Vitest specs | Vitest (`ng test`) | ✅ 2026-11-11, saved report |
+| Unit (mobile) | 34 Flutter tests | flutter test | ✅ 34 passed, 1 skipped (2026-11-11, `reports/unit-mobile/`) |
+| Unit (ML) | 21 pytest tests | pytest | ✅ 2026-11-11, saved report |
 | API contract | Every endpoint: HTTP codes, response structure, rights per role | Postman + Newman (HTML report) | ❌ To build |
 | E2E | Farmer journey (upload) and agronomist journey (review, close, chat) in the real dashboard | Playwright (HTML report, traces) | ❌ To build |
 
@@ -230,7 +238,7 @@ several accounts or raise the limits for the run (environment variable), and say
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
 | Multi-browser | The same E2E suite on Chromium, Firefox and WebKit | Playwright projects | ❌ To build |
-| Coexistence | Both auth methods on the same API (EF-01.4 and EF-01.5), and the Flutter app running in a browser | Django tests, `live_api_test.dart`, Flutter web build | ✅ Django tests 65/65; ✅ web build OK (2026-11-10) |
+| Coexistence | Both auth methods on the same API (EF-01.4 and EF-01.5), and the Flutter app running in a browser | Django tests, `live_api_test.dart`, Flutter web build | ✅ Django tests 77/77; ✅ web build OK (2026-11-10) |
 | API contract | The OpenAPI schema (`/api/schema/`) is valid and matches the Postman collection | drf-spectacular + Newman | ❌ To build |
 
 ### ISO-6.4 Usability
@@ -243,7 +251,7 @@ several accounts or raise the limits for the run (environment variable), and say
 | E2E journeys | The farmer and agronomist journeys finish without errors | Playwright | ❌ To build |
 | Accessibility | No serious or critical axe violations on the main pages | `@axe-core/playwright` (or Lighthouse) | ❌ To build |
 | User acceptance | A written test-session sheet: scenario, user, observations, verdict | Manual session | ❌ To do |
-| Clear errors | Server errors are shown under the right form field (mobile) | `mobile/widget_test.dart` ("sign-up shows server validation errors…") | ✅ 34/34 |
+| Clear errors | Server errors are shown under the right form field (mobile) | `mobile/widget_test.dart` ("sign-up shows server validation errors…") | ✅ 34/34 (2026-11-11) |
 
 ### ISO-6.5 Reliability
 
@@ -255,15 +263,15 @@ rows below.
 
 | # | Scenario | Test(s) | Tool | Status |
 | --- | --- | --- | --- | --- |
-| REL-1 | Model unavailable → the submission is kept with a clear error and nothing is lost | `SubmissionWorkflowTests::test_submission_is_kept_with_clear_error_when_model_is_unavailable` | Django test runner | ✅ 65/65 |
-| REL-2 | The worker retries later while the model is down, then succeeds | `BackgroundPredictionTests::test_worker_retries_later_while_the_model_is_unavailable` | Django test runner | ✅ 65/65 |
-| REL-3 | Running the worker twice does not diagnose twice (idempotent) | `BackgroundPredictionTests::test_worker_skips_submissions_that_are_already_diagnosed` | Django test runner | ✅ 65/65 |
-| REL-4 | Invalid model output is recorded, not raised | `BackgroundPredictionTests::test_invalid_model_output_is_recorded_not_raised` | Django test runner | ✅ 65/65 |
+| REL-1 | Model unavailable → the submission is kept with a clear error and nothing is lost | `SubmissionWorkflowTests::test_submission_is_kept_with_clear_error_when_model_is_unavailable` | Django test runner | ✅ 77/77 (2026-11-11) |
+| REL-2 | The worker retries later while the model is down, then succeeds | `BackgroundPredictionTests::test_worker_retries_later_while_the_model_is_unavailable` | Django test runner | ✅ 77/77 (2026-11-11) |
+| REL-3 | Running the worker twice does not diagnose twice (idempotent) | `BackgroundPredictionTests::test_worker_skips_submissions_that_are_already_diagnosed` | Django test runner | ✅ 77/77 (2026-11-11) |
+| REL-4 | Invalid model output is recorded, not raised | `BackgroundPredictionTests::test_invalid_model_output_is_recorded_not_raised` | Django test runner | ✅ 77/77 (2026-11-11) |
 | REL-5 | A refused upload (too large or not an image) leaves no row and no file behind | — | pytest scenario | ❌ To build |
 | REL-6 | A database error during a review rolls back the whole transaction (no half-reviewed case) | — | pytest scenario | ❌ To build |
 | REL-7 | Data survives a restart of the containers (backend, db) | — | Docker scenario script | ❌ To build |
-| REL-8 | Clients recover from an expired token without losing the request | `dashboard/auth.interceptor.spec.ts`, `mobile/api_client_test.dart` ("refreshes an expired access token once and replays…") | Vitest, flutter test | Mobile ✅ 34/34; dashboard ⏳ |
-| REL-9 | The mobile app shows a clear message when the server is unreachable | `mobile/api_client_test.dart` ("reports an unreachable server as a network error") | flutter test | ✅ 34/34 |
+| REL-8 | Clients recover from an expired token without losing the request | `dashboard/auth.interceptor.spec.ts`, `mobile/api_client_test.dart` ("refreshes an expired access token once and replays…") | Vitest, flutter test | ✅ mobile 34/34, dashboard 12/12 (2026-11-11, saved reports) |
+| REL-9 | The mobile app shows a clear message when the server is unreachable | `mobile/api_client_test.dart` ("reports an unreachable server as a network error") | flutter test | ✅ 34/34 (2026-11-11) |
 
 ### ISO-6.6 Security
 
@@ -271,10 +279,10 @@ rows below.
 
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
-| Security tests | RG-01, RG-02, RG-06, EF-01.x, the photo access rules (`SubmissionImageTests`), the `DevCredentialsApiTests` (demo passwords hidden outside DEBUG) | Django test runner | ✅ 65/65 |
-| SAST | Python code scan | Bandit (`bandit -r accounts core config`), already in CI | ⏳ To re-run and save a report |
-| SAST / lint | Lint rules | Ruff (backend); ESLint security rules (dashboard: not set up) | Ruff ⏳; ESLint ❌ |
-| SCA | Known CVEs in Python and npm dependencies | pip-audit, `npm audit`, already in CI | ⏳ To re-run and save reports |
+| Security tests | RG-01, RG-02, RG-06, EF-01.x, the photo access rules (`SubmissionImageTests`), the `DevCredentialsApiTests` (demo passwords hidden outside DEBUG) | Django test runner | ✅ 77/77 (2026-11-11) |
+| SAST | Python code scan | Bandit (`bandit -r accounts core config`), already in CI | ✅ 0 issues (2026-11-11, `reports/sast/bandit.html`) |
+| SAST / lint | Lint rules | Ruff (backend); ESLint security rules (dashboard: not set up) | Ruff ✅ 0 errors (2026-11-11); ESLint ❌ |
+| SCA | Known CVEs in Python and npm dependencies | pip-audit, `npm audit`, already in CI | ✅ 2026-11-11: found 60+ advisories (Pillow, DRF, filelock, certifi, brotli, zod) → packages upgraded → re-run 0 (`reports/sca/`, both runs in `RUNS.md`). The ML training environment still has advisories (not deployed; informative) |
 | DAST | Scan of the running app: injections, missing headers, cookie flags | OWASP ZAP baseline (Docker image) against the Docker stack | ❌ To build |
 | Configuration | Argon2, minimum 12-character passwords, CSP, nosniff, frame-deny, HSTS when not DEBUG | Django `check --deploy` + ZAP report | ❌ To build |
 
@@ -285,11 +293,11 @@ rows below.
 
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
-| Coverage | Backend coverage report (HTML + XML) | coverage.py / pytest-cov | ⏳ To re-run (CI fails under 80 %; the figure is not measured on this branch yet) |
-| Lint / style | 0 Ruff errors | Ruff (`ruff.toml`) | ⏳ To re-run with a report |
+| Coverage | Backend coverage report (HTML + XML) | coverage.py / pytest-cov | ✅ **92.05 %** backend (2026-11-11, `reports/unit-backend/coverage-html/`); dashboard 58.22 % lines (informative) |
+| Lint / style | 0 Ruff errors | Ruff (`ruff.toml`) | ✅ 2026-11-11, saved report |
 | Complexity / duplication / debt | Quality gate | SonarQube Community (Docker) or Ruff's `C901` rule + radon | ❌ To build |
-| Mobile static analysis | 0 issues | `flutter analyze` | ⏳ To re-run with a report |
-| Migrations | No missing migration | `manage.py makemigrations --check` (CI) | ⏳ To re-run |
+| Mobile static analysis | 0 issues | `flutter analyze` | ✅ 2026-11-11, saved report |
+| Migrations | No missing migration | `manage.py makemigrations --check` (CI) | ✅ No changes detected (2026-11-11, console) |
 
 ### ISO-6.8 Portability
 
@@ -308,12 +316,12 @@ rows below.
 
 | Characteristic | Proof already in hand | Missing |
 | --- | --- | --- |
-| 6.1 Functional suitability | Backend 65 ✅, mobile 34 ✅ | Newman API tests, Playwright E2E, saved reports |
+| 6.1 Functional suitability | Backend 77 ✅, dashboard 12 ✅, mobile 34 ✅, ML 22 ✅, all with saved reports | Newman API tests, Playwright E2E |
 | 6.2 Performance | — | The whole Locust test |
 | 6.3 Compatibility | Two clients on one API ✅ | Playwright on 3 browsers |
 | 6.4 Usability | Mobile form errors ✅ | E2E journeys, axe, user acceptance sheet |
 | 6.5 Reliability | REL-1 to 4 and REL-9 ✅ | REL-5 to 7 |
-| 6.6 Security | Security tests ✅ | Saved Bandit/pip-audit/npm audit reports, ZAP |
-| 6.7 Maintainability | — (CI only) | Coverage report, Sonar or complexity |
+| 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | ZAP (DAST), `check --deploy` |
+| 6.7 Maintainability | Coverage 92.05 % ✅, Ruff 0 ✅ | Complexity measure (radon or Sonar) |
 | 6.8 Portability | Docker stack works ✅ (manual) | Fresh-clone script |
 | Section 4 | EF-01 to EF-07 tested at API level, including full CRUD (2026-11-11) | CRUD screens in the dashboard (EF-02.6) |

@@ -1,0 +1,35 @@
+Run of 'unit-backend' on 2026-11-11 08:32:02 +0100 at commit 5f0130a
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+django: version: 6.1.1, settings: config.settings (from option)
+rootdir: /home/louay/projects/agrisense/apps/backend
+plugins: Faker-40.42.0, locust-2.46.7, django-4.14.0, cov-7.1.0, platformdirs-4.12.4
+collected 77 items
+
+accounts/tests.py ...........................                            [ 35%]
+core/tests.py ..................................................         [100%]
+
+- generated xml file: /home/louay/projects/agrisense/testing/reports/unit-backend/junit.xml -
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                               Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------------
+accounts/authentication.py                            29      3    90%   17, 42-43
+accounts/views.py                                    217     34    84%   42, 47, 53-54, 93-94, 102-103, 263-264, 280-302, 310-319
+config/settings.py                                    61      8    87%   69, 198-204
+core/images.py                                        41      5    88%   35, 45-46, 57-58
+core/inference.py                                     33     22    33%   18-34, 38-49
+core/management/commands/strip_image_metadata.py      27      5    81%   25-28, 31
+core/models.py                                        94      1    99%   185
+core/serializers.py                                  110      1    99%   221
+core/tasks.py                                         49      1    98%   36
+core/views.py                                        307      7    98%   223-224, 241, 348, 421, 496-497
+--------------------------------------------------------------------------------
+TOTAL                                               1094     87    92%
+
+16 files skipped due to complete coverage.
+Coverage HTML written to dir /home/louay/projects/agrisense/testing/reports/unit-backend/coverage-html
+Coverage XML written to file /home/louay/projects/agrisense/testing/reports/unit-backend/coverage.xml
+Required test coverage of 80.0% reached. Total coverage: 92.05%
+============================= 77 passed in 25.92s ==============================

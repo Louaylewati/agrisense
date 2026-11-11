@@ -1,0 +1,97 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":82995,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"/home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"suite":{"id":2,"platform":"vm","path":"/home/louay/projects/agrisense/apps/mobile/test/live_api_test.dart"},"type":"suite","time":4}
+{"test":{"id":3,"name":"loading /home/louay/projects/agrisense/apps/mobile/test/live_api_test.dart","suiteID":2,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":4}
+{"suite":{"id":4,"platform":"vm","path":"/home/louay/projects/agrisense/apps/mobile/test/models_test.dart"},"type":"suite","time":4}
+{"test":{"id":5,"name":"loading /home/louay/projects/agrisense/apps/mobile/test/models_test.dart","suiteID":4,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":4}
+{"suite":{"id":6,"platform":"vm","path":"/home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"suite","time":5}
+{"test":{"id":7,"name":"loading /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart","suiteID":6,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":5}
+{"count":5,"time":6,"type":"allSuites"}
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3326}
+{"group":{"id":8,"suiteID":4,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":null,"column":null,"url":null},"type":"group","time":3332}
+{"test":{"id":9,"name":"Submission parses the API payload with its diagnosis and review","suiteID":4,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/models_test.dart"},"type":"testStart","time":3333}
+{"testID":7,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3372}
+{"group":{"id":10,"suiteID":6,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":8,"line":null,"column":null,"url":null},"type":"group","time":3373}
+{"group":{"id":11,"suiteID":6,"parentID":10,"name":"ApiClient","metadata":{"skip":false,"skipReason":null},"testCount":8,"line":13,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"group","time":3373}
+{"test":{"id":12,"name":"ApiClient signs requests with the stored access token","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":14,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3373}
+{"testID":9,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3384}
+{"test":{"id":13,"name":"a submitted photo is awaiting the model until the worker fails","suiteID":4,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":35,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/models_test.dart"},"type":"testStart","time":3385}
+{"testID":13,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3395}
+{"test":{"id":14,"name":"AppUser falls back to the username when the name is empty","suiteID":4,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":47,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/models_test.dart"},"type":"testStart","time":3395}
+{"testID":14,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3404}
+{"test":{"id":15,"name":"ChatMessage marks agronomist and admin messages as expert","suiteID":4,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":53,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/models_test.dart"},"type":"testStart","time":3405}
+{"testID":15,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3416}
+{"test":{"id":16,"name":"sign-up validators mirror the server rules","suiteID":4,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":59,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/models_test.dart"},"type":"testStart","time":3417}
+{"testID":16,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3424}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3441}
+{"group":{"id":17,"suiteID":2,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":3442}
+{"test":{"id":18,"name":"farmer signs up, submits, gets diagnosed and reviewed, and chats with an agronomist","suiteID":2,"groupIDs":[17],"metadata":{"skip":true,"skipReason":"Set --dart-define=LIVE_API_URL to run against a server"},"line":33,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/live_api_test.dart"},"type":"testStart","time":3442}
+{"testID":18,"messageType":"skip","message":"Skip: Set --dart-define=LIVE_API_URL to run against a server","type":"print","time":3444}
+{"testID":18,"result":"success","skipped":true,"hidden":false,"type":"testDone","time":3444}
+{"testID":12,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3446}
+{"test":{"id":19,"name":"ApiClient does not send a token to sign-in endpoints","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":25,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3451}
+{"testID":19,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3461}
+{"test":{"id":20,"name":"ApiClient refreshes an expired access token once and replays the request","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":36,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3462}
+{"testID":20,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3475}
+{"test":{"id":21,"name":"ApiClient ends the session when the refresh token is rejected too","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":59,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3476}
+{"testID":21,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3494}
+{"test":{"id":22,"name":"ApiClient turns DRF validation errors into a message and per-field errors","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":77,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3495}
+{"testID":22,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3508}
+{"test":{"id":23,"name":"ApiClient uses the detail message of other errors","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":94,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3509}
+{"testID":23,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3516}
+{"test":{"id":24,"name":"ApiClient reports an unreachable server as a network error","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":105,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3517}
+{"testID":24,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3524}
+{"test":{"id":25,"name":"ApiClient uploads files as multipart with an image content type","suiteID":6,"groupIDs":[10,11],"metadata":{"skip":false,"skipReason":null},"line":118,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart"},"type":"testStart","time":3525}
+{"testID":25,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3543}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3569}
+{"group":{"id":26,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":14,"line":null,"column":null,"url":null},"type":"group","time":3570}
+{"group":{"id":27,"suiteID":0,"parentID":26,"name":"AuthController","metadata":{"skip":false,"skipReason":null},"testCount":9,"line":15,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"group","time":3570}
+{"test":{"id":28,"name":"AuthController login stores the tokens and the signed-in user","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":16,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3570}
+{"testID":28,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3642}
+{"test":{"id":29,"name":"AuthController a failed login shows the server message and stores nothing","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":32,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3644}
+{"testID":29,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3654}
+{"test":{"id":30,"name":"AuthController signup sends the account fields and keeps field errors","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":45,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3654}
+{"testID":30,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3673}
+{"test":{"id":31,"name":"AuthController agronomists and admins are refused, and their session is revoked","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":69,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3674}
+{"testID":31,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3693}
+{"test":{"id":32,"name":"AuthController a stored agronomist session is not restored","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":89,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3694}
+{"testID":32,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3706}
+{"test":{"id":33,"name":"AuthController restores a stored session from /me","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":103,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3707}
+{"testID":33,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3716}
+{"test":{"id":34,"name":"AuthController without stored tokens, restoring signs nobody in and calls nothing","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":115,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3716}
+{"testID":34,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3722}
+{"test":{"id":35,"name":"AuthController logout revokes the refresh token and forgets the session","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":125,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3724}
+{"testID":35,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3732}
+{"test":{"id":36,"name":"AuthController an expired session signs the user out with a message","suiteID":0,"groupIDs":[26,27],"metadata":{"skip":false,"skipReason":null},"line":141,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3733}
+{"testID":36,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3746}
+{"group":{"id":37,"suiteID":0,"parentID":26,"name":"SubmissionController","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":158,"column":3,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"group","time":3748}
+{"test":{"id":38,"name":"SubmissionController loads every page of submissions and counts them by status","suiteID":0,"groupIDs":[26,37],"metadata":{"skip":false,"skipReason":null},"line":163,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3748}
+{"testID":38,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3770}
+{"test":{"id":39,"name":"SubmissionController a failed load keeps the error for the screens","suiteID":0,"groupIDs":[26,37],"metadata":{"skip":false,"skipReason":null},"line":191,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3770}
+{"testID":39,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3779}
+{"test":{"id":40,"name":"SubmissionController creating a submission uploads the photo and fields, then lists it first","suiteID":0,"groupIDs":[26,37],"metadata":{"skip":false,"skipReason":null},"line":202,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3780}
+{"testID":40,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3802}
+{"test":{"id":41,"name":"SubmissionController refresh replaces the stored copy of a submission","suiteID":0,"groupIDs":[26,37],"metadata":{"skip":false,"skipReason":null},"line":224,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3803}
+{"testID":41,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3817}
+{"test":{"id":42,"name":"SubmissionController reads chat threads incrementally and sends messages","suiteID":0,"groupIDs":[26,37],"metadata":{"skip":false,"skipReason":null},"line":239,"column":5,"url":"file:///home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart"},"type":"testStart","time":3818}
+{"testID":42,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3837}
+{"suite":{"id":43,"platform":"vm","path":"/home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"suite","time":5850}
+{"test":{"id":44,"name":"loading /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart","suiteID":43,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":5850}
+{"testID":44,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":6835}
+{"group":{"id":45,"suiteID":43,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":null,"column":null,"url":null},"type":"group","time":6835}
+{"test":{"id":46,"name":"signing in with wrong credentials shows the server message, then succeeds","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":64,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":6835}
+{"testID":46,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":9714}
+{"test":{"id":47,"name":"sign-up shows server validation errors under their field","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":88,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":9715}
+{"testID":47,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10791}
+{"test":{"id":48,"name":"the detail screen waits for the model, then shows the diagnosis","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":108,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":10792}
+{"testID":48,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10976}
+{"test":{"id":49,"name":"the detail screen shows the agronomist verdict and notes","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":128,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":10978}
+{"testID":49,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":11091}
+{"test":{"id":50,"name":"chat shows the thread, sends a message and picks up replies","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":150,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":11092}
+{"testID":50,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":11305}
+{"test":{"id":51,"name":"closed cases show a read-only chat","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":184,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":11306}
+{"testID":51,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":11396}
+{"test":{"id":52,"name":"history filters submissions by status","suiteID":43,"groupIDs":[45],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":196,"root_column":3,"root_url":"file:///home/louay/projects/agrisense/apps/mobile/test/widget_test.dart"},"type":"testStart","time":11397}
+{"testID":52,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":11618}
+{"success":true,"type":"done","time":12211}
