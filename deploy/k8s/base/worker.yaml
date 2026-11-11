@@ -1,0 +1,65 @@
+# Prediction worker: takes queued diagnoses from the database and runs the model.
+# No HTTP port, so no HTTP probe: if it crashes, the container exits and Kubernetes restarts it.
+# Queued tasks live in PostgreSQL, so nothing is lost while it restarts (REL-7).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: worker
+        app.kubernetes.io/component: worker
+    spec:
+      # Lets a diagnosis in progress finish after SIGTERM.
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: wait-for-migrations
+          image: agrisense-backend
+          command: ["sh", "-c", "until python manage.py migrate --check >/dev/null 2>&1; do echo 'waiting for migrations'; sleep 3; done"]
+          envFrom:
+            - configMapRef: {name: agrisense-config}
+            - secretRef: {name: agrisense-secrets}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      containers:
+        - name: worker
+          image: agrisense-backend
+          args: ["worker"]
+          envFrom:
+            - configMapRef: {name: agrisense-config}
+            - secretRef: {name: agrisense-secrets}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: media, mountPath: /app/backend/media, readOnly: true}
+            - {name: model-artifacts, mountPath: /app/ml/artifacts, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: media
+          persistentVolumeClaim: {claimName: media}
+        - name: model-artifacts
+          persistentVolumeClaim: {claimName: model-artifacts, readOnly: true}
+        - {name: tmp, emptyDir: {}}

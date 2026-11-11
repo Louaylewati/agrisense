@@ -1,0 +1,14 @@
+PASS wait-for-migrations sees pending migrations before the Job
+PASS migrate Job runs read-only (migrations + admin)
+PASS wait-for-migrations passes after the Job
+PASS collectstatic init container runs read-only
+PASS web: liveness 200 (gunicorn, read-only, RUN_MIGRATIONS=0)
+PASS web: readiness 200 with the database up
+PASS web: did not run migrations itself
+PASS worker: running read-only after 8 s
+PASS upload stored on the volume, diagnosed by the read-only worker
+PASS web: readiness 503 with the database down
+PASS web: liveness still 200 with the database down (no restart loop)
+PASS web: clean exit on SIGTERM (exit code 0)
+PASS worker: no download at start
+13 passed, 0 failed

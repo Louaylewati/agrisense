@@ -911,3 +911,30 @@ class RollbackOnErrorTests(WorkflowTestCase):
             self.assertEqual(self.client.delete(f"/api/submissions/{pk}/").status_code, 500)
         self.assertTrue(Submission.objects.filter(pk=pk).exists())
         self.assertTrue(photo.exists())
+
+
+class HealthEndpointTests(TestCase):
+    """Kubernetes probes: no sign-in, liveness never needs the database, readiness does."""
+
+    def test_liveness_answers_without_sign_in_or_database(self):
+        with self.assertNumQueries(0):
+            response = self.client.get("/api/health/live/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_readiness_checks_the_database(self):
+        response = self.client.get("/api/health/ready/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["database"], "ok")
+
+    def test_readiness_fails_when_the_database_is_down(self):
+        with patch("config.health.connection.cursor", fail_on_call()):
+            response = self.client.get("/api/health/ready/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["database"], "unreachable")
+        # Liveness stays up, so Kubernetes does not restart the pod for a database outage.
+        with patch("config.health.connection.cursor", fail_on_call()):
+            self.assertEqual(self.client.get("/api/health/live/").status_code, 200)
+
+    def test_health_endpoints_are_read_only(self):
+        self.assertEqual(self.client.post("/api/health/live/").status_code, 405)

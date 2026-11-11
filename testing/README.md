@@ -94,6 +94,7 @@ npm run test:api                    # Newman API contract tests; starts its own 
 npm run test:e2e                    # Playwright; starts its own backend, worker and dashboard
 npm run test:perf                   # Locust, 20 users for 3 min on a throwaway Docker stack
 npm run test:reliability            # REL-7: data survives docker compose down + up
+npm run test:k8s                    # Kubernetes manifests checked offline + image run as k8s would
 E2E_BROWSERS=chromium,firefox testing/run.sh e2e
 ```
 
@@ -144,13 +145,22 @@ Kept up to date after each work session. Done items move to section 2.2.
 - [ ] Decide whether to commit `Cahier des Charges Projet ISO25010.pdf` (still untracked).
 - [ ] Android SDK licences, if the APK build should be shown (otherwise documented as not
       available).
+- [ ] **Kubernetes downloads, when you are ready** (kept for later on purpose): `kubectl`, a local
+      cluster (`kind`, `minikube` or `k3d`) and ingress-nginx. Then
+      `cp deploy/k8s/overlays/local/secrets.env.example deploy/k8s/overlays/local/secrets.env`,
+      edit it, run `deploy/k8s/deploy.sh`, and the assistant can add a schema check
+      (`kubectl apply --dry-run=server` / kubeconform) and re-run E2E + REL-7 on the cluster.
 
 **Next test work, in order:**
 
 - [ ] `manage.py check --deploy` on the production settings (ISO 6.6; a few seconds).
 - ~~OWASP ZAP baseline scan~~: skipped by decision (2026-11-11). ISO 6.6 rests on the security
   tests, the API rights matrix, SAST and SCA; the conformity report must say DAST was not done.
-- [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8).
+- [ ] Portability script: fresh clone → `docker compose up` → health check (ISO 6.8). The
+      Kubernetes path is prepared (`deploy/k8s/`, item 13 of section 2.2) and waits for a cluster.
+- [ ] Kubernetes follow-ups listed in `deploy/k8s/README.md` ("Not done yet"): multi-node
+      storage (RWX or object storage), WhiteNoise, nginx-unprivileged, registry images,
+      sealed/external secrets.
 - [ ] **Test tools in the production image.** `apps/backend/requirements.txt` is a full
       `pip freeze`: locust, pip-audit, ruff, bandit… are installed in the Docker image. Split
       into `requirements.txt` (runtime) and `requirements-dev.txt` (ISO 6.6 attack surface,
@@ -320,6 +330,25 @@ Real results observed on **2026-11-10** during that work (console output; report
       shows no ImageNet download any more (REL-10 confirmed in Docker).
     - unit-backend now **96/96** (83 tests + 13 subtests), coverage 92.16 %.
 
+13. **Kubernetes preparation (2026-11-11), for the DevOps project.** Nothing downloaded; no
+    cluster yet. See [`deploy/k8s/README.md`](../deploy/k8s/README.md).
+    - **App changes:** health endpoints `/api/health/live/` (no database, for liveness) and
+      `/api/health/ready/` (database, for readiness), 4 new tests; the entrypoint gets
+      `migrate` and `collectstatic` modes and `RUN_MIGRATIONS` / `RUN_COLLECTSTATIC` switches
+      (default on, so Compose behaves as before); gunicorn gets a graceful timeout. The Compose
+      healthchecks use `/api/health/ready/`.
+    - **Manifests** (kustomize base + `local` overlay): PostgreSQL StatefulSet, migrate Job,
+      backend (2 replicas, startup/liveness/readiness probes, rolling update with no downtime),
+      worker, dashboard (2 replicas), PVCs for photos and the model, Ingress
+      `agrisense.localhost`, a NetworkPolicy on the database, secrets from a git-ignored
+      `secrets.env`, `deploy.sh` for kind/minikube/k3d.
+    - **Checked without a cluster** (`npm run test:k8s`): `validate.py` 0 errors (it caught every
+      fault injected on purpose: wrong probe path, missing `SECRET_KEY`, renamed Service,
+      `:latest` tag); `container-check.sh` **13/13**: the image runs non-root with a read-only
+      root filesystem as the manifests require, migrations only in the Job, readiness 503 and
+      liveness 200 with the database down, clean SIGTERM exit, a real upload diagnosed.
+    - unit-backend **100/100** (87 tests + 13 subtests), coverage 92.26 %.
+
    The SCA find-fix-verify cycle is a good story for the defence: both runs are in
    `reports/RUNS.md`. The ML training environment still has advisories; it is never deployed,
    so this is reported as information, not a failure.
@@ -343,7 +372,7 @@ Real results observed on **2026-11-10** during that work (console output; report
 | DAST | Nothing | OWASP ZAP (Docker) | Skipped by decision (2026-11-11) |
 | Quality / maintainability | 80 % coverage threshold in CI | coverage.py, SonarQube (optional) | Coverage report; complexity measure |
 | Compatibility | Two clients on one API; the E2E suite on several browsers | Playwright projects | ✅ Chromium + Firefox; WebKit pending |
-| Portability | Docker Compose works | Docker + a script | A "fresh clone → working app" smoke script |
+| Portability | Docker Compose works; Kubernetes manifests prepared (`deploy/k8s/`) | Docker + a script; `validate.py` + `container-check.sh` | ✅ k8s offline checks (2026-11-11); fresh-clone script and real cluster to do |
 
 ---
 

@@ -27,7 +27,7 @@ output, not yet saved as reports):
 
 | Layer | Result | Report |
 | --- | --- | --- |
-| unit-backend | 83 tests (+ 13 subtests) passed, **coverage 92.16 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
+| unit-backend | 87 tests (+ 13 subtests) passed, **coverage 92.26 %** | `reports/unit-backend/` (JUnit XML, coverage HTML/XML) |
 | unit-dashboard | 15/15 passed, line coverage 58.29 % | `reports/unit-dashboard/` (JUnit XML, coverage HTML) |
 | unit-mobile | 34 passed, 1 skipped (`live_api_test.dart` needs a server) | `reports/unit-mobile/` (JSON, lcov) |
 | unit-ml | 23/23 passed (incl. REL-10, inference offline) | `reports/unit-ml/` (JUnit XML) |
@@ -313,6 +313,8 @@ rows below.
 | Layer | What proves it | Tool | Status |
 | --- | --- | --- | --- |
 | Containers | `docker compose up --build` from a fresh clone gives a working app (health check on `/api/`) | Docker Compose + a smoke script | ✅ The stack was built and ran on 2026-11-10 (manual); ❌ scripted fresh-clone check to build |
+| Kubernetes (prepared) | `deploy/k8s/` manifests are consistent (`validate.py`) and the image runs as they require: non-root, read-only filesystem, migrate Job, health probes (`container-check.sh`) | `testing/run.sh k8s` | ✅ 0 manifest errors, 13/13 container checks (2026-11-11, `reports/k8s/`); ❌ not applied to a cluster yet (tools not installed) |
+| Health probes | `/api/health/live/` never touches the database; `/api/health/ready/` answers 503 when it is down (`HealthEndpointTests`, 4 tests) | Django test runner | ✅ 100/100 (2026-11-11) |
 | CI image build | `docker compose build` on every pull request | GitHub Actions (`ci.yml`) | ⏳ Collect a CI run link |
 | Several clients | Web, Android and the browser build of the Flutter app use the same API | Flutter web build, APK build | Web ✅ (2026-11-10); APK ❌ (no Android SDK in WSL; procedure to document) |
 | Install guide | A third person follows `README.md` and gets the app running | Manual check | ❌ To do |
@@ -330,5 +332,5 @@ rows below.
 | 6.5 Reliability | REL-1 to REL-10 ✅ (REL-5 found and fixed 2 defects) | — |
 | 6.6 Security | Security tests ✅, Bandit ✅, SCA found and fixed ✅ | `check --deploy` (DAST with ZAP skipped by decision) |
 | 6.7 Maintainability | Coverage 92.05 % ✅, Ruff 0 ✅ | Complexity measure (radon or Sonar) |
-| 6.8 Portability | Docker stack works ✅ (manual) | Fresh-clone script |
+| 6.8 Portability | Docker stack works ✅ (manual); Kubernetes manifests checked offline ✅ | Fresh-clone script; deployment on a real cluster |
 | Section 4 | EF-01 to EF-07 tested at API level and through the UI, including full CRUD (2026-11-11) | — |

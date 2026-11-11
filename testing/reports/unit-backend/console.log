@@ -1,13 +1,14 @@
-Run of 'unit-backend' on 2026-11-11 10:11:18 +0100 at commit 14c11d8
+Run of 'unit-backend' on 2026-11-11 10:24:58 +0100 at commit efc665c
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
 django: version: 6.1.1, settings: config.settings (from option)
 rootdir: /home/louay/projects/agrisense/apps/backend
 plugins: Faker-40.42.0, locust-2.46.7, django-4.14.0, cov-7.1.0, platformdirs-4.12.4
-collected 83 items
+collected 87 items
 
-accounts/tests.py ...........................                            [ 32%]
-core/tests.py ........................................................   [100%]
+accounts/tests.py ...........................                            [ 31%]
+core/tests.py .......................................................... [ 97%]
+..                                                                       [100%]
 
 - generated xml file: /home/louay/projects/agrisense/testing/reports/unit-backend/junit.xml -
 ================================ tests coverage ================================
@@ -26,10 +27,10 @@ core/serializers.py                                  119      1    99%   233
 core/tasks.py                                         49      1    98%   36
 core/views.py                                        313      7    98%   231-232, 249, 356, 429, 504-505
 --------------------------------------------------------------------------------
-TOTAL                                               1109     87    92%
+TOTAL                                               1124     87    92%
 
-16 files skipped due to complete coverage.
+17 files skipped due to complete coverage.
 Coverage HTML written to dir /home/louay/projects/agrisense/testing/reports/unit-backend/coverage-html
 Coverage XML written to file /home/louay/projects/agrisense/testing/reports/unit-backend/coverage.xml
-Required test coverage of 80.0% reached. Total coverage: 92.16%
-======================== 83 passed in 71.82s (0:01:11) =========================
+Required test coverage of 80.0% reached. Total coverage: 92.26%
+============================= 87 passed in 48.22s ==============================

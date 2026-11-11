@@ -1,0 +1,22 @@
+# One entry point: http://agrisense.localhost (*.localhost resolves to 127.0.0.1 in browsers).
+# Needs an ingress controller (ingress-nginx). Everything goes to the dashboard's nginx, which
+# routes /api/ and /admin/ to the backend exactly as in Docker Compose.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: agrisense
+  annotations:
+    # Rule 5 caps photos at 5 MB; leave headroom for the multipart envelope.
+    nginx.ingress.kubernetes.io/proxy-body-size: 6m
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: agrisense.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dashboard
+                port: {name: http}

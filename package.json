@@ -21,7 +21,8 @@
     "test:e2e": "testing/run.sh e2e",
     "test:api": "testing/run.sh api",
     "test:perf": "testing/run.sh perf",
-    "test:reliability": "testing/run.sh reliability"
+    "test:reliability": "testing/run.sh reliability",
+    "test:k8s": "testing/run.sh k8s"
   },
   "repository": {
     "type": "git",

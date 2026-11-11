@@ -3,69 +3,67 @@ dashboard-1  | /docker-entrypoint.sh: Looking for shell scripts in /docker-entry
 dashboard-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
 dashboard-1  | 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
 dashboard-1  | 10-listen-on-ipv6-by-default.sh: info: /etc/nginx/conf.d/default.conf differs from the packaged version
-worker-1     | Starting worker worker_id=ZQCnf49TtVcH6PIjZz9MXnkUuqWStmPQ queues=default
-db-1         | 
-db-1         | PostgreSQL Database directory appears to contain a database; Skipping initialization
-db-1         | 
-db-1         | 2026-11-11 09:13:06.062 UTC [1] LOG:  starting PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
-db-1         | 2026-11-11 09:13:06.062 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
-db-1         | 2026-11-11 09:13:06.062 UTC [1] LOG:  listening on IPv6 address "::", port 5432
-db-1         | 2026-11-11 09:13:06.069 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-db-1         | 2026-11-11 09:13:06.077 UTC [29] LOG:  database system was shut down at 2026-11-11 09:13:03 UTC
-db-1         | 2026-11-11 09:13:06.085 UTC [1] LOG:  database system is ready to accept connections
-backend-1    | Operations to perform:
-backend-1    |   Apply all migrations: accounts, admin, auditlog, auth, axes, contenttypes, core, django_tasks_database, sessions, token_blacklist
 dashboard-1  | /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
-backend-1    | Running migrations:
-backend-1    |   No migrations to apply.
-backend-1    | Admin 'perf_admin' already exists.
 dashboard-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
 dashboard-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
 dashboard-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: using the "epoll" event method
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: nginx/1.29.8
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: OS: Linux 6.6.87.2-microsoft-standard-WSL2
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:1048576
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker processes
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 29
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 30
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 31
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 32
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 33
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 34
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 35
-dashboard-1  | 2026/11/11 09:13:17 [notice] 1#1: start worker process 36
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:18 +0000] "POST /api/auth/token/ HTTP/1.1" 200 572 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:18 +0000] "POST /api/auth/token/ HTTP/1.1" 200 580 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/1/ HTTP/1.1" 200 1067 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/1/messages/ HTTP/1.1" 200 181 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/1/image/ HTTP/1.1" 200 2326 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/2/image/ HTTP/1.1" 200 2326 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:21 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:23 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:25 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 823 "-" "python-requests/2.34.2" "-"
-dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:13:25 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 823 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: using the "epoll" event method
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: nginx/1.29.8
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: OS: Linux 6.6.87.2-microsoft-standard-WSL2
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:1048576
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker processes
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 29
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 30
+backend-1    | Operations to perform:
+backend-1    |   Apply all migrations: accounts, admin, auditlog, auth, axes, contenttypes, core, django_tasks_database, sessions, token_blacklist
+backend-1    | Running migrations:
+backend-1    |   No migrations to apply.
+backend-1    | Admin 'perf_admin' already exists.
 backend-1    | FARMER_USERNAME or FARMER_PASSWORD not set; skipping farmer bootstrap.
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 31
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 32
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 33
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 34
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 35
+dashboard-1  | 2026/11/11 09:27:52 [notice] 1#1: start worker process 36
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "POST /api/auth/token/ HTTP/1.1" 200 572 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "POST /api/auth/token/ HTTP/1.1" 200 580 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/1/ HTTP/1.1" 200 1067 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/1/messages/ HTTP/1.1" 200 181 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/1/image/ HTTP/1.1" 200 2326 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/2/image/ HTTP/1.1" 200 2326 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:56 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:58 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 822 "-" "python-requests/2.34.2" "-"
+dashboard-1  | 172.20.0.1 - - [11/Nov/2026:09:27:58 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 822 "-" "python-requests/2.34.2" "-"
 backend-1    | AGRONOMIST_USERNAME or AGRONOMIST_PASSWORD not set; skipping agronomist bootstrap.
-backend-1    | [2026-11-11 09:13:15 +0000] [1] [INFO] Starting gunicorn 26.2.0
-backend-1    | [2026-11-11 09:13:15 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
-backend-1    | [2026-11-11 09:13:15 +0000] [1] [INFO] Using worker: sync
-backend-1    | [2026-11-11 09:13:15 +0000] [10] [INFO] Booting worker with pid: 10
-backend-1    | [2026-11-11 09:13:15 +0000] [11] [INFO] Booting worker with pid: 11
-backend-1    | [2026-11-11 09:13:15 +0000] [12] [INFO] Booting worker with pid: 12
-backend-1    | [2026-11-11 09:13:15 +0000] [1] [INFO] Control socket listening at /home/agrisense/.gunicorn/gunicorn.ctl
-backend-1    | 127.0.0.1 - - [11/Nov/2026:09:13:16 +0000] "GET /api/auth/csrf/ HTTP/1.1" 200 29 "-" "Python-urllib/3.14"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:18 +0000] "POST /api/auth/token/ HTTP/1.1" 200 572 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:18 +0000] "POST /api/auth/token/ HTTP/1.1" 200 580 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/1/ HTTP/1.1" 200 1067 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/1/messages/ HTTP/1.1" 200 181 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/1/image/ HTTP/1.1" 200 0 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/2/image/ HTTP/1.1" 200 0 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:19 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:21 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2"
-backend-1    | 127.0.0.1 - - [11/Nov/2026:09:13:21 +0000] "GET /api/auth/csrf/ HTTP/1.1" 200 29 "-" "Python-urllib/3.14"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:23 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:25 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 823 "-" "python-requests/2.34.2"
-backend-1    | 172.20.0.4 - - [11/Nov/2026:09:13:25 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 823 "-" "python-requests/2.34.2"
+backend-1    | [2026-11-11 09:27:50 +0000] [1] [INFO] Starting gunicorn 26.2.0
+backend-1    | [2026-11-11 09:27:50 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+db-1         | 
+db-1         | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1         | 
+db-1         | 2026-11-11 09:27:42.771 UTC [1] LOG:  starting PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1         | 2026-11-11 09:27:42.771 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1         | 2026-11-11 09:27:42.771 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1         | 2026-11-11 09:27:42.776 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1         | 2026-11-11 09:27:42.784 UTC [29] LOG:  database system was shut down at 2026-11-11 09:27:40 UTC
+db-1         | 2026-11-11 09:27:42.790 UTC [1] LOG:  database system is ready to accept connections
+backend-1    | [2026-11-11 09:27:50 +0000] [1] [INFO] Using worker: sync
+backend-1    | [2026-11-11 09:27:50 +0000] [10] [INFO] Booting worker with pid: 10
+backend-1    | [2026-11-11 09:27:50 +0000] [11] [INFO] Booting worker with pid: 11
+backend-1    | [2026-11-11 09:27:50 +0000] [12] [INFO] Booting worker with pid: 12
+backend-1    | [2026-11-11 09:27:50 +0000] [1] [INFO] Control socket listening at /home/agrisense/.gunicorn/gunicorn.ctl
+backend-1    | 127.0.0.1 - - [11/Nov/2026:09:27:52 +0000] "GET /api/health/ready/ HTTP/1.1" 200 34 "-" "Python-urllib/3.14"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "POST /api/auth/token/ HTTP/1.1" 200 572 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "POST /api/auth/token/ HTTP/1.1" 200 580 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/1/ HTTP/1.1" 200 1067 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/1/messages/ HTTP/1.1" 200 181 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/1/image/ HTTP/1.1" 200 0 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/2/image/ HTTP/1.1" 200 0 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:54 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:56 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 413 "-" "python-requests/2.34.2"
+backend-1    | 127.0.0.1 - - [11/Nov/2026:09:27:57 +0000] "GET /api/health/ready/ HTTP/1.1" 200 34 "-" "Python-urllib/3.14"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:58 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 822 "-" "python-requests/2.34.2"
+backend-1    | 172.20.0.4 - - [11/Nov/2026:09:27:58 +0000] "GET /api/submissions/2/ HTTP/1.1" 200 822 "-" "python-requests/2.34.2"
+worker-1     | Starting worker worker_id=hMMLlrmeO6eJsmjBqplBU0xsgIqT8KP4 queues=default

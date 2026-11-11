@@ -1,0 +1,73 @@
+# Angular dashboard served by nginx, which also proxies /api/ and /admin/ to the backend Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard
+spec:
+  selector:
+    app.kubernetes.io/name: dashboard
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dashboard
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dashboard
+        app.kubernetes.io/component: frontend
+    spec:
+      initContainers:
+        # Compose shares a `static` volume between the backend and nginx; pods cannot share a
+        # volume that easily, so each dashboard pod collects Django's static files (admin) itself.
+        - name: collect-django-static
+          image: agrisense-backend
+          args: ["collectstatic"]
+          envFrom:
+            - configMapRef: {name: agrisense-config}
+            - secretRef: {name: agrisense-secrets}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: static, mountPath: /app/backend/staticfiles}
+            - {name: tmp, mountPath: /tmp}
+      containers:
+        - name: nginx
+          image: agrisense-dashboard
+          ports:
+            - name: http
+              containerPort: 80
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          # The official nginx image starts as root to bind port 80, then drops to the nginx user.
+          # Follow-up: switch to nginx-unprivileged (port 8080) to run fully non-root.
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - {name: static, mountPath: /srv/static, readOnly: true}
+      volumes:
+        - {name: static, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}

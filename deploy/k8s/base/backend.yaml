@@ -1,0 +1,93 @@
+# Django API (gunicorn). Stateless apart from the media volume; scale with `replicas`.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend  # the dashboard's nginx proxies /api/ and /admin/ to http://backend:8000
+spec:
+  selector:
+    app.kubernetes.io/name: backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/component: api
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000  # lets the non-root user write photos to the media volume
+      initContainers:
+        # Start only once the migrate Job has brought the schema up to date.
+        - name: wait-for-migrations
+          image: agrisense-backend
+          command: ["sh", "-c", "until python manage.py migrate --check >/dev/null 2>&1; do echo 'waiting for migrations'; sleep 3; done"]
+          envFrom:
+            - configMapRef: {name: agrisense-config}
+            - secretRef: {name: agrisense-secrets}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      containers:
+        - name: backend
+          image: agrisense-backend
+          args: ["web"]
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef: {name: agrisense-config}
+            - secretRef: {name: agrisense-secrets}
+          # Probes send Host: backend; the pod IP would be refused by ALLOWED_HOSTS.
+          startupProbe:
+            httpGet: {path: /api/health/live/, port: http, httpHeaders: [{name: Host, value: backend}]}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: /api/health/live/, port: http, httpHeaders: [{name: Host, value: backend}]}
+            periodSeconds: 15
+            failureThreshold: 4
+          readinessProbe:
+            httpGet: {path: /api/health/ready/, port: http, httpHeaders: [{name: Host, value: backend}]}
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: media, mountPath: /app/backend/media}
+            - {name: model-artifacts, mountPath: /app/ml/artifacts, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: media
+          persistentVolumeClaim: {claimName: media}
+        - name: model-artifacts
+          persistentVolumeClaim: {claimName: model-artifacts, readOnly: true}
+        - {name: tmp, emptyDir: {}}

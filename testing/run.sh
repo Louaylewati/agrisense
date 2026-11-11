@@ -38,6 +38,9 @@ Layers:
   reliability     REL-7: data written through the API (reviewed case, chat, photo, and a case whose
                   diagnosis is still queued) survives docker compose down + up on a throwaway
                   stack (port 8090). REL-5/6 are Django tests in unit-backend. JSON result
+  k8s             Kubernetes readiness without a cluster: offline checks of deploy/k8s manifests
+                  (validate.py), then the backend image run as the manifests run it (read-only,
+                  non-root, migrate Job, probes) with Docker (container-check.sh). Text report
   e2e             Playwright on Chromium, Firefox and WebKit against the real stack (starts it),
                   HTML report + JUnit XML + traces. E2E_BROWSERS=chromium,firefox to choose
   all             ${OFFLINE_LAYERS[*]}
@@ -291,6 +294,19 @@ failed = [c['check'] for c in r['checks'] if not c['ok']]
 print(f\"REL-7 {r['passed']}/{r['total']} checks after down + up\" + (f'; failed: {failed}' if failed else ''))
 " 2>/dev/null)"
   record reliability "$code" "${summary:-before phase failed, see console.log}"
+}
+
+layer_k8s() {
+  prepare k8s
+  local img=agrisense-perf-backend
+  "$PY/python" "$ROOT/deploy/k8s/validate.py" 2>&1 | tee "$OUT/manifests.txt" | tee -a "$LOG"
+  local manifests=${PIPESTATUS[0]}
+  echo "--- build $img (code layer only when dependencies are unchanged)" | tee -a "$LOG"
+  docker compose -f "$ROOT/testing/perf/docker-compose.perf.yml" build backend 2>&1 | tail -1 | tee -a "$LOG"
+  IMG="$img" "$ROOT/deploy/k8s/container-check.sh" 2>&1 | tee "$OUT/container-check.txt" | tee -a "$LOG"
+  local containers=${PIPESTATUS[0]}
+  local code=$(( manifests || containers ))
+  record k8s "$code" "manifests: $(tail -1 "$OUT/manifests.txt"); container check: $(tail -1 "$OUT/container-check.txt")"
 }
 
 layer_e2e() {

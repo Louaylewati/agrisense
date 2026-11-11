@@ -1,8 +1,8 @@
-Run of 'reliability' on 2026-11-11 10:11:00 +0100 at commit 14c11d8
+Run of 'reliability' on 2026-11-11 10:24:58 +0100 at commit efc665c
 --- start the stack
- Container agrisense-perf-backend-1 Healthy 
- Container agrisense-perf-worker-1 Healthy 
  Container agrisense-perf-db-1 Healthy 
+ Container agrisense-perf-worker-1 Healthy 
+ Container agrisense-perf-backend-1 Healthy 
 26 objects imported automatically (use -v 2 for details).
 
 --- case A: upload, diagnosis, review, message
@@ -14,8 +14,8 @@ before (case-b): {"crop_id": 1, "case_a": {"id": 1, "status": "reviewed", "verif
  Network agrisense-perf_default Removing 
  Network agrisense-perf_default Removed 
  Container agrisense-perf-backend-1 Healthy 
- Container agrisense-perf-db-1 Healthy 
  Container agrisense-perf-dashboard-1 Healthy 
+ Container agrisense-perf-db-1 Healthy 
 --- after the restart
   [PASS] both accounts sign in after the restart
   [PASS] case A: status kept: reviewed

@@ -77,3 +77,6 @@ Thumbs.db
 
 # Turborepo cache
 .turbo/
+
+# Kubernetes secrets for a local cluster (deploy/k8s/overlays/*/secrets.env.example is committed)
+deploy/k8s/overlays/*/secrets.env

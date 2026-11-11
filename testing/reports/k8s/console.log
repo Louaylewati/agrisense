@@ -1,0 +1,22 @@
+Run of 'k8s' on 2026-11-11 10:23:57 +0100 at commit efc665c
+overlay 'local': 15 objects (1 ConfigMap, 3 Deployment, 1 Ingress, 1 Job, 1 Namespace, 1 NetworkPolicy, 2 PersistentVolumeClaim, 1 Secret, 3 Service, 1 StatefulSet)
+  note: worker/worker: no HTTP probes (no HTTP port; a crash exits the container and Kubernetes restarts it)
+  note: postgres: allowed to start as root (the official image starts as root, then runs as the postgres user)
+  note: dashboard: allowed to start as root (the official nginx image binds port 80 as root, then drops to nginx (follow-up: nginx-unprivileged))
+0 error(s)
+--- build agrisense-perf-backend (code layer only when dependencies are unchanged)
+ Image agrisense-perf-backend Built 
+PASS wait-for-migrations sees pending migrations before the Job
+PASS migrate Job runs read-only (migrations + admin)
+PASS wait-for-migrations passes after the Job
+PASS collectstatic init container runs read-only
+PASS web: liveness 200 (gunicorn, read-only, RUN_MIGRATIONS=0)
+PASS web: readiness 200 with the database up
+PASS web: did not run migrations itself
+PASS worker: running read-only after 8 s
+PASS upload stored on the volume, diagnosed by the read-only worker
+PASS web: readiness 503 with the database down
+PASS web: liveness still 200 with the database down (no restart loop)
+PASS web: clean exit on SIGTERM (exit code 0)
+PASS worker: no download at start
+13 passed, 0 failed
