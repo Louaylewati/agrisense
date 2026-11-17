@@ -57,6 +57,10 @@ class TrainConfig:
     channels_last: bool = True
     class_names: Sequence[str] = field(default_factory=lambda: list(CLASSES))
     run_name: str = "run"
+    # Which task in the hierarchy this run belongs to (see src/taxonomy.py).
+    # Both are stored in the checkpoint so inference can route without guessing.
+    task: str = ""
+    subject: str = ""
 
     def resolved_classes(self) -> tuple[str, ...]:
         return tuple(self.class_names)
@@ -142,6 +146,30 @@ def write_json(path: Path, payload: dict) -> Path:
 
 from .infer import predict, predict_ensemble, warmup  # noqa: E402
 from .models import create_model  # noqa: E402
+from .hierarchy import (  # noqa: E402
+    describe_pipeline,
+    predict_hierarchical,
+    resolve_task_checkpoint,
+)
+from .taxonomy import (  # noqa: E402
+    LEAF_CLASSES,
+    SCENE,
+    SOIL_MOISTURE,
+    SOIL_MOISTURE_CLASSES,
+    SOIL_TYPE,
+    SOIL_TYPE_CLASSES,
+    SUBJECTS,
+    SUBJECT_DISPLAY,
+    SUBJECT_LABEL_TO_IDX,
+    TASKS,
+    TREE_HEALTH,
+    TREE_HEALTH_CLASSES,
+    TREE_SPECIES,
+    TREE_SPECIES_CLASSES,
+    TaskSpec,
+    task_spec,
+    tasks_for_subject,
+)
 
 __all__ = [
     "ARTIFACTS_DIR",
@@ -151,19 +179,39 @@ __all__ = [
     "IMAGENET_MEAN",
     "IMAGENET_STD",
     "LABEL_TO_IDX",
+    "LEAF_CLASSES",
     "NUM_CLASSES",
     "OUTPUTS_DIR",
     "Paths",
     "ROOT",
+    "SCENE",
+    "SOIL_MOISTURE",
+    "SOIL_MOISTURE_CLASSES",
+    "SOIL_TYPE",
+    "SOIL_TYPE_CLASSES",
+    "SUBJECTS",
+    "SUBJECT_DISPLAY",
+    "SUBJECT_LABEL_TO_IDX",
+    "TASKS",
+    "TREE_HEALTH",
+    "TREE_HEALTH_CLASSES",
+    "TREE_SPECIES",
+    "TREE_SPECIES_CLASSES",
+    "TaskSpec",
     "TrainConfig",
     "configure_runtime",
     "count_parameters",
     "create_model",
     "default_paths",
+    "describe_pipeline",
     "predict",
     "predict_ensemble",
+    "predict_hierarchical",
     "resolve_device",
+    "resolve_task_checkpoint",
     "seed_everything",
+    "task_spec",
+    "tasks_for_subject",
     "warmup",
     "write_json",
 ]

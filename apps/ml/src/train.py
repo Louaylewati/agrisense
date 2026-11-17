@@ -15,6 +15,7 @@ from torch.optim.lr_scheduler import OneCycleLR
 
 from . import (
     ARTIFACTS_DIR,
+    CLASSES,
     DATA_ROOT,
     OUTPUTS_DIR,
     TrainConfig,
@@ -27,6 +28,7 @@ from . import (
 )
 from .data import build_loaders
 from .models import create_model, describe, split_param_groups
+from .taxonomy import TASKS, task_spec
 
 
 @dataclass
@@ -232,6 +234,8 @@ def train(
                 "unfreeze": cfg.unfreeze,
                 "image_size": cfg.image_size,
                 "class_names": list(cfg.resolved_classes()),
+                "task": cfg.task,
+                "subject": cfg.subject,
                 "epoch": epoch,
                 "val_accuracy": val_acc,
             }, checkpoint_path)
@@ -376,10 +380,41 @@ def evaluate_checkpoint(path: Path | str, loader, device=None) -> dict:
     return metrics
 
 
+def _parse_classes(value: str) -> tuple[str, ...]:
+    names = tuple(part.strip() for part in value.split(",") if part.strip())
+    if len(names) < 2:
+        raise argparse.ArgumentTypeError("--classes needs at least two comma-separated names")
+    if len(set(names)) != len(names):
+        raise argparse.ArgumentTypeError("--classes contains duplicate names")
+    return names
+
+
+def _default_data_root(spec) -> Path:
+    if spec is None or not spec.data_parts:
+        return DATA_ROOT
+    return DATA_ROOT.joinpath(*spec.data_parts)
+
+
+def _resolve_test_dir(paths) -> Path | None:
+    try:
+        return paths.resolve("test")
+    except FileNotFoundError:
+        return None
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Train the leaf disease classifier.")
-    parser.add_argument("--data-root", default=str(DATA_ROOT))
-    parser.add_argument("--run-name", default="run")
+    parser = argparse.ArgumentParser(
+        description="Train one classifier in the AgriSense hierarchy "
+                    "(leaf condition by default, or --task for scene/soil/tree).",
+    )
+    parser.add_argument("--task", choices=sorted(TASKS), default=None,
+                        help="task to train; omit it for the legacy leaf model")
+    parser.add_argument("--classes", type=_parse_classes, default=None,
+                        help="comma-separated class names (default: the task's taxonomy)")
+    parser.add_argument("--data-root", default=None,
+                        help="root containing train/val/test (default: the task folder under data/)")
+    parser.add_argument("--run-name", default=None,
+                        help="output run name (default: the task name)")
     parser.add_argument("--arch", default="efficientnet_b0",
                         choices=["resnet34", "efficientnet_b0", "mobilenet_v2"])
     parser.add_argument("--unfreeze", default="last_stage", choices=["none", "last_stage", "all"])
@@ -397,10 +432,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-cache", action="store_true", help="read images from disk each time")
     parser.add_argument("--no-test", action="store_true", help="skip test evaluation")
     parser.add_argument("--promote", action="store_true",
-                        help="copy the best checkpoint to artifacts/best_model.pt for inference")
+                        help="copy the best checkpoint to the task's artifact filename")
+    parser.add_argument("--promote-to", default=None,
+                        help="copy the best checkpoint to this path instead")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
 
+    spec = task_spec(args.task) if args.task else None
+    classes = args.classes or (spec.classes if spec else CLASSES)
+    if spec and args.classes and tuple(args.classes) != spec.classes:
+        print(f"warning: --classes differs from the taxonomy for '{spec.name}'")
+        print(f"         taxonomy: {list(spec.classes)}")
+
+    run_name = args.run_name or (spec.name if spec else "run")
     cfg = TrainConfig(
         arch=args.arch,
         unfreeze=args.unfreeze,
@@ -415,14 +459,23 @@ def main(argv: list[str] | None = None) -> int:
         dropout=args.dropout,
         num_workers=args.num_workers,
         use_cache=not args.no_cache,
-        run_name=args.run_name,
+        class_names=list(classes),
+        run_name=run_name,
+        task=spec.name if spec else "leaf_condition",
+        subject=spec.subject if spec else "leaf",
     )
 
-    paths = default_paths(args.data_root)
+    data_root = Path(args.data_root) if args.data_root else _default_data_root(spec)
+    paths = default_paths(data_root)
     train_dir = paths.resolve("train")
     val_dir = paths.resolve("val")
-    test_dir = None if args.no_test else paths.resolve("test")
+    test_dir = None if args.no_test else _resolve_test_dir(paths)
 
+    if spec:
+        print(f"task      : {spec.name} ({spec.subject}) - {spec.title}")
+        print(f"classes   : {list(classes)}")
+    else:
+        print("task      : legacy leaf condition (Healthy / Powdery / Rust)")
     print(f"data root : {paths.root}")
     print(f"  train   : {train_dir}")
     print(f"  val     : {val_dir}")
@@ -439,9 +492,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"weighted F1 : {metrics['weighted_f1']:.4f}")
         print(f"kappa       : {metrics['cohen_kappa']:.4f}")
 
-    if args.promote:
-        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-        promote = ARTIFACTS_DIR / "best_model.pt"
+    if args.promote_to:
+        promote = Path(args.promote_to).resolve()
+    elif args.promote:
+        promote = ARTIFACTS_DIR / (spec.artifact if spec else "best_model.pt")
+    else:
+        promote = None
+
+    if promote is not None:
+        promote.parent.mkdir(parents=True, exist_ok=True)
         torch.save(torch.load(result.checkpoint, map_location="cpu", weights_only=False), promote)
         print(f"promoted   : {promote}")
 

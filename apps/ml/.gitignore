@@ -5,6 +5,12 @@
 # Training runs and evaluation figures
 /outputs/
 
+# Trained checkpoints (best_model.pt is intentionally committed)
+artifacts/*.pt
+!artifacts/best_model.pt
+*.pth
+*.ckpt
+
 # Python
 __pycache__/
 *.py[cod]

@@ -1,8 +1,16 @@
-﻿# AgriSense ML - Leaf Disease Classifier
+﻿# AgriSense ML - Leaf, Soil & Tree Classifier
 
-A small, reproducible **PyTorch** pipeline that classifies a leaf photo into one
-of three classes — **Healthy**, **Powdery mildew**, **Rust** — together with a
-one-file **Streamlit** web interface for live demos.
+A small, reproducible **PyTorch** pipeline that looks at a photo, decides whether
+it is a **leaf**, **soil** or **tree**, and then predicts the condition of that
+subject:
+
+- **leaf** → `Healthy`, `Powdery`, `Rust`
+- **soil** → moisture `Dry`, `Moderate`, `Wet` **and** type `Alluvial`, `Black`, `Clay`, `Red`
+- **tree** → health `Healthy`, `Damaged` **and** species `Mango`, `Kikar`, `Sufaida`
+
+The original 3-class leaf classifier is still fully supported: `predict()` and
+`artifacts/best_model.pt` keep working unchanged. The scene-aware API is
+`predict_hierarchical()`, described in [section 15](#15-scene-aware-hierarchy-leaf--soil--tree).
 
 The project is deliberately compact: no notebooks, no framework scaffolding, and
 only the files needed to download data, train, evaluate, predict and demo the
@@ -26,6 +34,7 @@ model. Every file has a single, clear responsibility.
 12. [Inference API contract](#12-inference-api-contract)
 13. [Design decisions and Q&A](#13-design-decisions-and-qa)
 14. [Troubleshooting](#14-troubleshooting)
+15. [Scene-aware hierarchy (leaf / soil / tree)](#15-scene-aware-hierarchy-leaf--soil--tree)
 
 ---
 
@@ -33,13 +42,13 @@ model. Every file has a single, clear responsibility.
 
 | | |
 |---|---|
-| **Task** | 3-class image classification (leaf disease) |
-| **Classes** | `Healthy` (0), `Powdery` (1), `Rust` (2) |
-| **Model** | EfficientNet-B0, ImageNet-pretrained, fine-tuned |
+| **Tasks** | Stage 1 subject: `leaf` / `soil` / `tree`. Stage 2: condition + attributes per subject. |
+| **Classes** | Leaf: `Healthy` (0), `Powdery` (1), `Rust` (2). Soil: `Dry/Moderate/Wet` + `Alluvial/Black/Clay/Red`. Tree: `Healthy/Damaged` + `Mango/Kikar/Sufaida`. |
+| **Model** | EfficientNet-B0, ImageNet-pretrained, fine-tuned; one checkpoint per task |
 | **Framework** | PyTorch + torchvision, scikit-learn for metrics |
-| **Input** | RGB leaf image (any size; resized internally to 128×128) |
-| **Output** | Class label + confidence + per-class scores + inference time |
-| **Interface** | Streamlit single-file app (`app.py`) |
+| **Input** | RGB photo (any size; resized internally to 128×128) |
+| **Output** | Subject + primary condition + attribute scores + inference time |
+| **Interface** | Python API (`predict`, `predict_hierarchical`), Streamlit demo (`app.py`) |
 | **Hardware** | CPU-only (no GPU required) |
 | **Reproducibility** | fixed seed (42), config saved per run |
 
@@ -51,7 +60,7 @@ unfreeze the last block so it adapts to leaves.
 
 ## 2. Results at a glance
 
-These numbers come from the current shipped checkpoint (`artifacts/best_model.pt`).
+These numbers come from the current shipped leaf checkpoint (`artifacts/best_model.pt`).
 
 | Metric | Value |
 |---|---|
@@ -93,21 +102,32 @@ Reproduce with:
 apps/ml/
 ├── src/                         # the ML pipeline (library code)
 │   ├── __init__.py              # shared config, helpers, public API re-exports
+│   ├── taxonomy.py              # task registry + class order for every branch
+│   ├── hierarchy.py             # scene -> leaf/soil/tree attribute routing
 │   ├── data.py                  # dataset, transforms, data loaders
 │   ├── models.py                # model factory + freeze/unfreeze logic
 │   ├── train.py                 # training loop, metrics, checkpoint load, CLI
 │   └── infer.py                 # single-image prediction API
 ├── scripts/                     # standalone command-line entry points
-│   ├── get_data.py              # download + normalise + verify the dataset
+│   ├── get_data.py              # download + normalise + verify the leaf dataset
+│   ├── get_extra_data.py        # soil/tree datasets + scene-ready folders
+│   ├── build_scene_data.py      # build data/scene from the task datasets
+│   ├── predict.py               # classify one photo from the terminal
 │   └── evaluate.py              # evaluate a checkpoint, write figures + metrics
-├── app.py                       # Streamlit demo interface (uses src.infer)
-├── predict_api.py               # tiny backend wrapper around src.infer
-├── tests/                       # automated tests (22 cases)
+├── docs/
+│   ├── DATASETS.md              # dataset links, layouts, licensing notes
+│   └── RESULTS.md               # reference run metrics + reproduction commands
+├── app.py                       # Streamlit demo interface (uses src.hierarchy)
+├── predict_api.py               # tiny backend wrapper around src.infer/hierarchy
+├── tests/                       # automated tests (38 cases)
 │   ├── conftest.py              # adds the project root to sys.path
 │   ├── test_data_and_models.py  # data + model correctness
-│   └── test_train_and_infer.py  # end-to-end train + inference contract
-├── artifacts/                   # trained model (best_model.pt)  [committed]
-├── data/                        # dataset: train/ val/ test/       [git-ignored]
+│   ├── test_train_and_infer.py  # end-to-end train + inference contract
+│   ├── test_hierarchy.py        # scene routing + scene dataset builder
+│   ├── test_extra_data.py       # dataset setup helpers
+│   └── test_task_training.py    # task-aware training CLI
+├── artifacts/                   # best_model.pt [committed]; hierarchy checkpoints [git-ignored]
+├── data/                        # datasets                       [git-ignored]
 ├── outputs/                     # training runs + evaluation figures [git-ignored]
 ├── requirements.txt             # direct dependencies (pinned)
 ├── requirements-lock.txt        # full `pip freeze` for exact reproduction
@@ -120,15 +140,20 @@ apps/ml/
 | File | Responsibility | Key contents |
 |---|---|---|
 | `src/__init__.py` | Single source of truth for configuration + small utilities. Makes `import src` the public API. | `CLASSES`, `LABEL_TO_IDX`, `IMAGENET_MEAN/STD`, `ROOT`/`DATA_ROOT`/`ARTIFACTS_DIR`/`OUTPUTS_DIR`, `TrainConfig`, `Paths`, `seed_everything`, `configure_runtime`, `resolve_device`, `count_parameters`, `write_json` |
+| `src/taxonomy.py` | The label registry for the hierarchy. | `SUBJECTS`, per-task class tuples, `TaskSpec`, `TASKS`, `task_spec`, `tasks_for_subject` |
+| `src/hierarchy.py` | Two-stage routing at inference time. | `predict_hierarchical`, `resolve_task_checkpoint`, `describe_pipeline` |
 | `src/data.py` | Turn image folders into tensors. | `build_transform`, `LeafDataset`, `collate_fn`, `make_loader`, `build_loaders` |
 | `src/models.py` | Build a classifier from a name; control which layers train. | `create_model`, `LeafClassifier`, `ARCHITECTURES`, `split_param_groups`, `describe` |
 | `src/train.py` | Train, evaluate and load checkpoints. | `train`, `train_from_directories`, `compute_metrics`, `evaluate_checkpoint`, `load_checkpoint`, CLI `main` |
 | `src/infer.py` | Predict on a single image; the contract the backend/demo depend on. | `predict`, `predict_ensemble`, `warmup`, `preprocess`, `to_pil`, `load_model` |
 | `scripts/get_data.py` | One-time dataset setup from Kaggle. | download → normalise folders → verify counts → duplicate/leakage scan |
+| `scripts/get_extra_data.py` | Download soil/tree datasets. | soil moisture, soil type, tree species, tree health (Zenodo or local) → normalised task folders |
+| `scripts/build_scene_data.py` | Build stage-1 data from the task folders. | hard-link/copy into `data/scene/{split}/{leaf,soil,tree}` + manifest |
+| `scripts/predict.py` | Classify one photo from the terminal. | auto scene routing, `--subject` override, `--json` output |
 | `scripts/evaluate.py` | Offline evaluation with plots. | classification report + confusion matrix (counts + normalised) + confidence histogram + misclassified grid + `metrics_*.json` |
-| `app.py` | Interactive demo for a supervisor. | upload → display → **Predict** → class, confidence, time, all scores |
-| `predict_api.py` | Keeps the web backend decoupled from ML internals. | `from src.infer import predict, warmup, predict_ensemble` |
-| `tests/*` | Guard behaviour against regressions. | 22 test cases (see below) |
+| `app.py` | Interactive demo for a supervisor. | upload → auto/forced subject → condition, attributes, scores, time |
+| `predict_api.py` | Keeps the web backend decoupled from ML internals. | `predict`, `predict_hierarchical`, `warmup`, `predict_ensemble` |
+| `tests/*` | Guard behaviour against regressions. | 38 test cases (see below) |
 
 ---
 
@@ -241,12 +266,16 @@ pip install -r requirements.txt
 
 ## 6. Demo interface (Streamlit)
 
-A small web app to demo the trained model. Upload a leaf image, click **Predict**,
-and see the predicted class, confidence, inference time and the scores for all
-three classes.
+A small web app to demo the trained models. Upload a photo, click **Predict**,
+and see the detected subject (leaf / soil / tree), its primary condition, the
+per-attribute labels, inference time and the class scores.
 
-- Uses the real `src.infer.predict` and the checkpoint `artifacts/best_model.pt`.
-- Nothing is simulated or hardcoded; invalid files and errors are handled gracefully.
+- Uses the real `src.hierarchy.predict_hierarchical` and the promoted
+  checkpoints in `artifacts/`.
+- **Auto-detect** routes through the scene model. Pick **Leaf**, **Soil** or
+  **Tree** in the sidebar to skip stage 1 and use that branch directly.
+- Nothing is simulated or hardcoded; missing checkpoints, invalid files and
+  errors are handled gracefully.
 - Lives in `app.py` and does **not** modify the ML pipeline.
 
 ```powershell
@@ -263,6 +292,27 @@ server with `Ctrl+C`. If `streamlit` is missing:
 
 Accepted formats: JPG, JPEG, PNG, BMP, WEBP (max 15 MB).
 
+### Classify one photo from the terminal
+
+No server needed:
+
+```powershell
+cd apps\ml
+.\venv\Scripts\python.exe scripts\predict.py C:\path\to\photo.jpg
+.\venv\Scripts\python.exe scripts\predict.py C:\path\to\photo.jpg --subject soil
+.\venv\Scripts\python.exe scripts\predict.py C:\path\to\photo.jpg --json
+```
+
+`--subject` skips the scene model; `--json` prints the full result contract.
+Equivalent Python:
+
+```python
+from predict_api import predict_hierarchical
+
+result = predict_hierarchical("C:/path/to/photo.jpg")
+print(result["subject"], result["condition"])
+```
+
 ---
 
 ## 7. Common tasks
@@ -273,7 +323,7 @@ Accepted formats: JPG, JPEG, PNG, BMP, WEBP (max 15 MB).
 .\venv\Scripts\python.exe -m pytest tests -q
 ```
 
-22 tests. They create tiny synthetic datasets in a temp folder, so they do **not**
+35 tests. They create tiny synthetic datasets in a temp folder, so they do **not**
 touch `data/` or `artifacts/`, and they run without a GPU.
 
 ### Get the data (only if `data/train` is missing)
@@ -287,6 +337,43 @@ Needs Kaggle credentials (the script prints exactly how to provide them).
 The script downloads the dataset, normalises the folder layout to
 `data/{train,val,test}/{Healthy,Powdery,Rust}`, prints the class counts and runs an
 **MD5 duplicate scan** to detect train/test leakage.
+
+### Get the soil/tree data and build the scene dataset
+
+```powershell
+# all three public Kaggle datasets (~7.8 GB compressed)
+.\venv\Scripts\python.exe scripts\get_extra_data.py --only soil-moisture,soil-type,tree-species
+
+# if the Kaggle soil-moisture upload 404s, use the SoilWet-5 fallback (~134 MB)
+.\venv\Scripts\python.exe scripts\get_extra_data.py --only soil-moisture --soil-moisture-zenodo
+
+# tree health: Zenodo (~2.37 GB) or a local folder
+.\venv\Scripts\python.exe scripts\get_extra_data.py --only tree-health --tree-health-zenodo
+.\venv\Scripts\python.exe scripts\get_extra_data.py --only tree-health --tree-health-src D:\data\tree_health
+
+# stage-1 data from whatever is available
+.\venv\Scripts\python.exe scripts\build_scene_data.py
+```
+
+See [`docs/DATASETS.md`](docs/DATASETS.md) for dataset links, layouts, sizes
+and licensing notes.
+
+### Train the hierarchy
+
+```powershell
+.\venv\Scripts\python.exe -m src.train --task scene --promote
+.\venv\Scripts\python.exe -m src.train --task soil_moisture --promote
+.\venv\Scripts\python.exe -m src.train --task soil_type --promote
+.\venv\Scripts\python.exe -m src.train --task tree_health --promote
+.\venv\Scripts\python.exe -m src.train --task tree_species --promote
+```
+
+The original leaf command is unchanged and still promotes to
+`artifacts/best_model.pt`.
+
+Reference metrics from the completed run (dataset sizes, accuracy/F1 per task,
+per-class notes and reproduction commands) are in
+[`docs/RESULTS.md`](docs/RESULTS.md).
 
 ### Train
 
@@ -346,13 +433,16 @@ All defaults live in `TrainConfig` (`src/__init__.py`).
 | `num_workers` | `0` | DataLoader workers |
 | `use_cache` | `True` | cache decoded images in RAM |
 | `channels_last` | `True` | channels-last memory format (CPU speed) |
+| `task` / `subject` | `""` | hierarchy task metadata stored in the checkpoint |
 
 ### CLI flags — `python -m src.train`
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--data-root` | `data` | dataset root |
-| `--run-name` | `run` | output folder under `outputs/runs/` |
+| `--task` | leaf | `scene`, `leaf_condition`, `soil_moisture`, `soil_type`, `tree_health`, `tree_species` |
+| `--classes` | task classes | comma-separated override, e.g. `Alluvial,Black,Clay,Red` |
+| `--data-root` | task folder | root containing `train/val/test` (default: `data/<task>`) |
+| `--run-name` | task name | output folder under `outputs/runs/` |
 | `--arch` | `efficientnet_b0` | |
 | `--unfreeze` | `last_stage` | |
 | `--image-size` | `128` | |
@@ -367,7 +457,8 @@ All defaults live in `TrainConfig` (`src/__init__.py`).
 | `--device` | `auto` | `auto` picks CUDA if available |
 | `--no-cache` | off | decode from disk each epoch |
 | `--no-test` | off | skip test evaluation |
-| `--promote` | off | copy best checkpoint to `artifacts/best_model.pt` |
+| `--promote` | off | copy best checkpoint to the task's artifact filename |
+| `--promote-to` | off | copy best checkpoint to an explicit path |
 | `--quiet` | off | less logging |
 
 ---
@@ -380,7 +471,8 @@ All defaults live in `TrainConfig` (`src/__init__.py`).
 | `outputs/runs/<run>/history.json` | training | per-epoch loss/accuracy/lr/time |
 | `outputs/runs/<run>/config.json` | training | the full `TrainConfig` used |
 | `outputs/runs/<run>/result.json` | training | summary incl. test metrics |
-| `artifacts/best_model.pt` | `--promote` | the model used by `predict()` / the demo |
+| `artifacts/best_model.pt` | `--promote` | leaf model used by `predict()` / the demo |
+| `artifacts/<task>_best.pt` | `--promote --task <task>` | scene/soil/tree checkpoints used by `predict_hierarchical()` |
 | `outputs/eval_<split>/metrics_<split>.json` | evaluation | accuracy, F1, kappa, confusion, per-class |
 | `outputs/eval_<split>/confusion_matrix_<split>.png` | evaluation | counts |
 | `outputs/eval_<split>/confusion_matrix_<split>_normalised.png` | evaluation | row-normalised |
@@ -388,9 +480,10 @@ All defaults live in `TrainConfig` (`src/__init__.py`).
 | `outputs/eval_<split>/misclassified_<split>.png` | evaluation | grid of wrong predictions |
 
 **The checkpoint** contains everything needed to rebuild the model with no extra
-files: `state_dict`, `arch`, `unfreeze`, `image_size`, `class_names`, `epoch`,
-`val_accuracy`. Current shipped checkpoint: `efficientnet_b0`, `image_size=128`,
-best `epoch=9`, `val_accuracy=0.9833`, ~15.6 MB.
+files: `state_dict`, `arch`, `unfreeze`, `image_size`, `class_names`, `task`,
+`subject`, `epoch`, `val_accuracy`. Current shipped leaf checkpoint:
+`efficientnet_b0`, `image_size=128`, best `epoch=9`, `val_accuracy=0.9833`,
+~15.6 MB.
 
 `data/` and `outputs/` are git-ignored. The one exception to "no binaries in git" is
 `artifacts/best_model.pt` (~15.6 MB): it is committed because the backend, the worker and
@@ -415,6 +508,10 @@ After `scripts/get_data.py`:
 - Classes are checked against the expected set; an unexpected folder raises an error.
 - The MD5 scan flags any exact duplicate that appears in more than one split (a
   leakage canary).
+
+The soil and tree datasets live in `data/soil/...` and `data/tree/...`; the
+scene dataset is derived from all of them. Links, sizes, class mappings and
+licensing notes are in [`docs/DATASETS.md`](docs/DATASETS.md).
 
 ---
 
@@ -457,12 +554,15 @@ Also available:
 
 - `predict_ensemble(images, checkpoints)` — averages scores across several models.
 - `warmup(checkpoint)` — loads the model and reports average inference time.
+- `predict_hierarchical(image, ...)` — scene-aware prediction (see
+  [section 15](#15-scene-aware-hierarchy-leaf--soil--tree)).
 
 The web backend imports it through a stable facade so ML internals can change
 without touching the API:
 
 ```python
-from predict_api import predict      # -> from src.infer import predict
+from predict_api import predict              # -> from src.infer import predict
+from predict_api import predict_hierarchical # -> from src.hierarchy import ...
 ```
 
 ---
@@ -534,7 +634,9 @@ model the demo and backend depend on.
 |---|---|
 | `streamlit` not found | `.\venv\Scripts\python.exe -m pip install streamlit` |
 | `no checkpoint at ...best_model.pt` | train and promote: `python -m src.train --promote` |
+| `no scene checkpoint at ...scene_best.pt` | `python -m src.train --task scene --promote`, or pass `subject=` to skip routing |
 | `could not find split 'train'` | download data: `python scripts/get_data.py` |
+| soil/tree task folder missing | run `scripts/get_extra_data.py` then `scripts/build_scene_data.py` |
 | Kaggle 403/401 during download | refresh credentials (see `scripts/get_data.py` header) |
 | Model loads CUDA build / huge download | reinstall torch from the CPU wheel index (section 5) |
 | Streamlit port in use | `python -m streamlit run app.py --server.port 8502` |
@@ -542,8 +644,153 @@ model the demo and backend depend on.
 
 ---
 
+## 15. Scene-aware hierarchy (leaf / soil / tree)
+
+### 15.1 Architecture
+
+One photo is routed through two stages:
+
+```
+                      ┌──────────────────────────┐
+  photo ───────────►  │  scene model             │
+                      │  leaf / soil / tree      │
+                      └───────┬──────────────────┘
+                              │
+          ┌───────────────────┼───────────────────┐
+          ▼                   ▼                   ▼
+   leaf_condition      soil_moisture       tree_health
+   Healthy/Powdery/    Dry/Moderate/       Healthy/Damaged
+   Rust                Wet
+                       soil_type           tree_species
+                       Alluvial/Black/     Mango/Kikar/
+                       Clay/Red            Sufaida
+```
+
+Each box is an independent checkpoint. The leaf box is the original model, so
+`artifacts/best_model.pt` and `predict()` continue to work.
+
+The label order is fixed in [`src/taxonomy.py`](src/taxonomy.py):
+
+| Task | Classes (index = label id) | Primary? |
+|---|---|---|
+| `scene` | `leaf`, `soil`, `tree` | — |
+| `leaf_condition` | `Healthy`, `Powdery`, `Rust` | yes |
+| `soil_moisture` | `Dry`, `Moderate`, `Wet` | yes |
+| `soil_type` | `Alluvial`, `Black`, `Clay`, `Red` | no |
+| `tree_health` | `Healthy`, `Damaged` | yes |
+| `tree_species` | `Mango`, `Kikar`, `Sufaida` | no |
+
+### 15.2 Data
+
+The leaf dataset uses `data/{split}/{class}`. The new tasks use nested folders:
+
+```
+data/soil/moisture/{train,val,test}/{Dry,Moderate,Wet}
+data/soil/type/{train,val,test}/{Alluvial,Black,Clay,Red}
+data/tree/health/{train,val,test}/{Healthy,Damaged}
+data/tree/species/{train,val,test}/{Mango,Kikar,Sufaida}
+```
+
+The scene dataset is built automatically from those folders:
+
+```powershell
+.\venv\Scripts\python.exe scripts\build_scene_data.py
+```
+
+It creates `data/scene/{train,val,test}/{leaf,soil,tree}` using hard links, so it
+costs almost no extra disk space. Dataset links, sizes and class mappings are in
+[`docs/DATASETS.md`](docs/DATASETS.md).
+
+### 15.3 Training
+
+```powershell
+# stage 1
+.\venv\Scripts\python.exe -m src.train --task scene --promote
+
+# stage 2
+.\venv\Scripts\python.exe -m src.train --task leaf_condition --promote
+.\venv\Scripts\python.exe -m src.train --task soil_moisture --promote
+.\venv\Scripts\python.exe -m src.train --task soil_type --promote
+.\venv\Scripts\python.exe -m src.train --task tree_health --promote
+.\venv\Scripts\python.exe -m src.train --task tree_species --promote
+```
+
+The default data root is the task folder (`data/soil/moisture`, and so on). Use
+`--data-root`, `--classes`, `--promote-to` for custom datasets or output paths.
+Every checkpoint stores its `task`, `subject`, `class_names` and `image_size`.
+
+### 15.4 Inference
+
+```python
+from predict_api import predict_hierarchical
+
+result = predict_hierarchical("field.jpg")
+```
+
+Example output for a soil photo:
+
+```python
+{
+    "subject": "soil",
+    "subject_display": "Soil",
+    "subject_confidence": 0.9821,
+    "subject_scores": {"leaf": 0.004, "soil": 0.982, "tree": 0.014},
+    "condition": "Wet",
+    "condition_confidence": 0.9143,
+    "condition_task": "soil_moisture",
+    "attributes": {
+        "soil_moisture": {
+            "task": "soil_moisture",
+            "title": "Soil moisture",
+            "primary": True,
+            "label": "Wet",
+            "confidence": 0.9143,
+            "class_id": 2,
+            "scores": {"Dry": 0.02, "Moderate": 0.07, "Wet": 0.91},
+            # model_version, arch, inference_ms also included
+        },
+        "soil_type": {
+            "task": "soil_type",
+            "title": "Soil type",
+            "primary": False,
+            "label": "Black",
+            "confidence": 0.7712,
+            # ...
+        },
+    },
+    "missing_tasks": [],
+    "model_version": "scene_best-...-... + soil_moisture_best-...-...",
+    "inference_ms": 212.4,
+    "scene": { ... raw predict() output for the scene model ... },
+}
+```
+
+Useful options:
+
+- `subject="leaf"` / `"soil"` / `"tree"` skips the scene model (useful when the
+  caller already knows the subject, or when only some checkpoints exist).
+- `checkpoints={"soil_moisture": "path/to/model.pt"}` points a task at a custom
+  checkpoint without promoting it.
+- Missing attribute checkpoints are listed in `missing_tasks` instead of
+  crashing; the primary condition comes from the first available primary task.
+
+### 15.5 Backward compatibility and limitations
+
+- `predict()` keeps its exact contract and still defaults to
+  `artifacts/best_model.pt`.
+- The leaf checkpoint can be trained with the old command
+  (`python -m src.train --promote`); it is recorded as `leaf_condition`.
+- The hierarchy is only as good as its weakest checkpoint. The scene model
+  should be trained on the scene split, and each attribute model needs its own
+  images. If a soil checkpoint is missing, soil photos still route correctly but
+  `attributes` will be empty and `condition` will be `None`.
+- This is a research/demo tool, not a substitute for agronomist advice.
+
+---
+
 ## License / attribution
 
 Dataset: Kaggle `rashikrahmanpritom/plant-disease-recognition-dataset`.
+Additional soil/tree datasets are listed in [`docs/DATASETS.md`](docs/DATASETS.md).
 Model weights derived from torchvision ImageNet checkpoints
 (`EfficientNet_B0_Weights.IMAGENET1K_V1`).
