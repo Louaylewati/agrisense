@@ -1,0 +1,20 @@
+# AgriSense on Kubernetes: the environment-independent part. Overlays add the secrets, image tags
+# and host name (see ../overlays/local). Render with: kubectl kustomize deploy/k8s/overlays/local
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agrisense
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: agrisense
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - storage.yaml
+  - postgres.yaml
+  - migrate-job.yaml
+  - backend.yaml
+  - worker.yaml
+  - dashboard.yaml
+  - ingress.yaml
+  - networkpolicy.yaml

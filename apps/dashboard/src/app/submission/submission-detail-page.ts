@@ -2,9 +2,18 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
-import { ApiService, Disease, STATUS_LABELS, Submission, SubmissionStatus, awaitingModel } from '../api.service';
+import {
+  ApiService,
+  Crop,
+  Disease,
+  Region,
+  STATUS_LABELS,
+  Submission,
+  SubmissionStatus,
+  awaitingModel,
+} from '../api.service';
 import { AuthService, authErrorMessage } from '../auth.service';
 import { DiagnosisSummary } from '../shared/diagnosis-summary';
 import { StatusBadge } from '../shared/status-badge';
@@ -26,12 +35,29 @@ export class SubmissionDetailPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   protected readonly awaitingModel = awaitingModel;
   protected readonly submission = signal<Submission | null>(null);
   protected readonly diseases = signal<Disease[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly isBusy = signal(false);
   protected readonly isReviewer = computed(() => this.auth.user()?.role !== 'farmer');
+  protected readonly isAdmin = computed(() => this.auth.user()?.role === 'admin');
+  /** Business rule 8: the farmer who sent it can edit or delete it until the model diagnoses it. */
+  protected readonly canChange = computed(() => {
+    const submission = this.submission();
+    return !!submission && submission.farmer === this.auth.user()?.id && submission.status === 'submitted';
+  });
+  protected readonly canDelete = computed(() => this.canChange() || (this.isAdmin() && !!this.submission()));
+  protected readonly isEditing = signal(false);
+  protected readonly confirmingDelete = signal(false);
+  protected readonly crops = signal<Crop[]>([]);
+  protected readonly regions = signal<Region[]>([]);
+  protected readonly details = inject(FormBuilder).group({
+    crop: [null as number | null, Validators.required],
+    region: [null as number | null],
+    description: ['', Validators.maxLength(5000)],
+  });
   protected readonly steps = STEPS.map((status) => ({ status, label: STATUS_LABELS[status] }));
   protected readonly stepIndex = computed(() => STEPS.indexOf(this.submission()?.status ?? 'submitted'));
   protected readonly review = inject(FormBuilder).group({
@@ -63,6 +89,51 @@ export class SubmissionDetailPage implements OnInit {
     }
   }
 
+  protected startEditing(submission: Submission): void {
+    if (!this.crops().length) {
+      this.api.crops().subscribe({ next: (crops) => this.crops.set(crops) });
+      this.api.regions().subscribe({ next: (regions) => this.regions.set(regions) });
+    }
+    this.details.setValue({
+      crop: submission.crop,
+      region: submission.region,
+      description: submission.description,
+    });
+    this.confirmingDelete.set(false);
+    this.isEditing.set(true);
+  }
+
+  protected saveDetails(submission: Submission): void {
+    const { crop, region, description } = this.details.getRawValue();
+    if (crop === null) {
+      return;
+    }
+    this.run(
+      this.api.updateSubmission(submission.id, { crop, region, description: (description ?? '').trim() }),
+      () => this.isEditing.set(false),
+    );
+  }
+
+  protected deleteSubmission(submission: Submission): void {
+    if (this.isBusy()) {
+      return;
+    }
+    this.isBusy.set(true);
+    this.error.set(null);
+    this.api
+      .deleteSubmission(submission.id)
+      .pipe(finalize(() => this.isBusy.set(false)))
+      .subscribe({
+        next: () => void this.router.navigateByUrl(this.isReviewer() ? '/review' : '/history'),
+        error: (error: unknown) => {
+          this.confirmingDelete.set(false);
+          this.error.set(authErrorMessage(error));
+          // The model may have diagnosed it in the meantime: show its current state.
+          this.api.submission(submission.id).subscribe({ next: (latest) => this.show(latest) });
+        },
+      });
+  }
+
   protected confirmsPrediction(submission: Submission): boolean {
     const selected = this.diseases().find((d) => d.id === this.review.controls.corrected_class.value);
     return selected?.name === submission.diagnosis?.predicted_class;
@@ -88,20 +159,26 @@ export class SubmissionDetailPage implements OnInit {
     return `https://www.openstreetmap.org/?mlat=${submission.latitude}&mlon=${submission.longitude}#map=15/${submission.latitude}/${submission.longitude}`;
   }
 
-  private run(request: Observable<Submission>): void {
+  private run(request: Observable<Submission>, done?: () => void): void {
     if (this.isBusy()) {
       return;
     }
     this.isBusy.set(true);
     this.error.set(null);
     request.pipe(finalize(() => this.isBusy.set(false))).subscribe({
-      next: (updated) => this.show(updated),
+      next: (updated) => {
+        this.show(updated);
+        done?.();
+      },
       error: (error: unknown) => this.error.set(authErrorMessage(error)),
     });
   }
 
   private show(submission: Submission): void {
     this.submission.set(submission);
+    if (!this.canChange()) {
+      this.isEditing.set(false);
+    }
     this.presetCorrection(submission);
   }
 

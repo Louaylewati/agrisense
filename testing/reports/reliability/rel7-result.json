@@ -1,0 +1,51 @@
+{
+  "passed": 9,
+  "total": 9,
+  "checks": [
+    {
+      "check": "both accounts sign in after the restart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "case A: status kept",
+      "ok": true,
+      "detail": "reviewed"
+    },
+    {
+      "check": "case A: diagnosis kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "case A: verified label kept",
+      "ok": true,
+      "detail": "Healthy"
+    },
+    {
+      "check": "case A: correction notes kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "case A: chat message kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "case A: photo identical (SHA-256)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "case B: photo identical (SHA-256)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "case B: diagnosis queued before the restart is done after it",
+      "ok": true,
+      "detail": "diagnosed"
+    }
+  ]
+}

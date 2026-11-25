@@ -48,4 +48,36 @@ describe('ApiService', () => {
     expect(post.request.body).toEqual({ body: 'Hello' });
     backend.verify();
   });
+
+  it('creates reference data with POST and updates it with PUT on its own URL', () => {
+    const api = TestBed.inject(ApiService);
+    const backend = TestBed.inject(HttpTestingController);
+
+    api.saveReference('crops', { name: 'Olive', category: 'Tree' }).subscribe();
+    api.saveReference('diseases', { name: 'Rust', advice: 'Remove leaves', crops: [1, 2] }, 5).subscribe();
+    api.deleteReference('regions', 9).subscribe();
+
+    const create = backend.expectOne('/api/crops/');
+    expect(create.request.method).toBe('POST');
+    expect(create.request.body).toEqual({ name: 'Olive', category: 'Tree' });
+    const update = backend.expectOne('/api/diseases/5/');
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.body.crops).toEqual([1, 2]);
+    expect(backend.expectOne('/api/regions/9/').request.method).toBe('DELETE');
+    backend.verify();
+  });
+
+  it('edits a submission with PATCH and deletes it with DELETE', () => {
+    const api = TestBed.inject(ApiService);
+    const backend = TestBed.inject(HttpTestingController);
+
+    api.updateSubmission(12, { crop: 3, region: null, description: 'spots' }).subscribe();
+    api.deleteSubmission(12).subscribe();
+
+    const [patch, remove] = backend.match('/api/submissions/12/');
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.body).toEqual({ crop: 3, region: null, description: 'spots' });
+    expect(remove.request.method).toBe('DELETE');
+    backend.verify();
+  });
 });

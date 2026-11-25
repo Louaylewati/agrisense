@@ -1,0 +1,55 @@
+Run of 'perf' on 2026-11-11 09:56:48 +0100 at commit f5773ad
+Load: 20 users for 3m through nginx (http://localhost:8090)
+ Container agrisense-perf-dashboard-1 Waiting 
+ Container agrisense-perf-dashboard-1 Healthy 
+ Container agrisense-perf-worker-1 Healthy 
+ Container agrisense-perf-db-1 Healthy 
+ Container agrisense-perf-backend-1 Healthy 
+26 objects imported automatically (use -v 2 for details).
+
+Seeded 5000 submissions, 4741 diagnoses, 3243 corrections.
+[2026-11-11 09:57:20,523] Lewyyy/INFO/locust.main: Starting Locust 2.46.7
+[2026-11-11 09:57:20,524] Lewyyy/INFO/locust.main: Run time limit set to 180 seconds
+[2026-11-11 09:57:20,525] Lewyyy/INFO/locust.runners: Ramping to 20 users at a rate of 5.00 per second
+[2026-11-11 09:57:23,530] Lewyyy/INFO/locust.runners: All users spawned: {"Agronomist": 5, "Farmer": 15} (20 total users)
+[2026-11-11 10:00:20,380] Lewyyy/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-11 10:00:20,444] Lewyyy/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/crops/                                                                   15     0(0.00%) |     41       5     131     20 |    0.08        0.00
+GET      GET /api/map/                                                                     37     0(0.00%) |     54      33     166     44 |    0.21        0.00
+GET      GET /api/model-performance/                                                       39     0(0.00%) |     60      40     109     59 |    0.22        0.00
+GET      GET /api/stats/                                                                   70     0(0.00%) |     39      27     106     36 |    0.39        0.00
+GET      GET /api/stats/ (filtered)                                                        34     0(0.00%) |     39      25      87     36 |    0.19        0.00
+GET      GET /api/submissions/ (farmer history)                                           620     0(0.00%) |     41      25     167     36 |    3.45        0.00
+GET      GET /api/submissions/ (queue, filtered + ordered)                                115     0(0.00%) |     45      29      93     43 |    0.64        0.00
+GET      GET /api/submissions/?search=                                                     68     0(0.00%) |     58      32     209     53 |    0.38        0.00
+GET      GET /api/submissions/[id]/                                                       431     0(0.00%) |     12       8      35     12 |    2.40        0.00
+GET      GET /api/submissions/[id]/messages/                                              237     0(0.00%) |     12       8      33     12 |    1.32        0.00
+POST     POST /api/auth/token/ (sign-in)                                                   20     0(0.00%) |    342     162     729    300 |    0.11        0.00
+POST     POST /api/submissions/ (upload)                                                  104     0(0.00%) |     43      28      95     40 |    0.58        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      1790     0(0.00%) |     35       5     729     31 |    9.96        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /api/crops/                                                                        20     35     51    100    130    130    130    130    130    130    130     15
+GET      GET /api/map/                                                                          44     51     55     59     90    120    170    170    170    170    170     37
+GET      GET /api/model-performance/                                                            59     65     70     73     81     97    110    110    110    110    110     39
+GET      GET /api/stats/                                                                        36     42     44     45     49     53     92    110    110    110    110     70
+GET      GET /api/stats/ (filtered)                                                             36     42     44     45     56     68     87     87     87     87     87     34
+GET      GET /api/submissions/ (farmer history)                                                 36     40     44     47     59     76    100    120    170    170    170    620
+GET      GET /api/submissions/ (queue, filtered + ordered)                                      43     48     53     55     61     78     88     93     93     93     93    115
+GET      GET /api/submissions/?search=                                                          53     59     62     66     74    100    140    210    210    210    210     68
+GET      GET /api/submissions/[id]/                                                             12     13     14     15     17     20     24     26     36     36     36    431
+GET      GET /api/submissions/[id]/messages/                                                    12     13     14     15     17     19     23     32     33     33     33    237
+POST     POST /api/auth/token/ (sign-in)                                                       300    310    590    590    730    730    730    730    730    730    730     20
+POST     POST /api/submissions/ (upload)                                                        40     43     47     49     58     75     92     94     96     96     96    104
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             31     38     42     46     57     74    120    170    730    730    730   1790
+
+REQUIREMENT MET: every read endpoint p95 < 500 ms, 0 failures.
+104/104 load-test uploads diagnosed by the worker
+ Volume agrisense-perf_postgres Removed 
+ Network agrisense-perf_default Removed 

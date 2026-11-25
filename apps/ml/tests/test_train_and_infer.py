@@ -141,3 +141,37 @@ def test_predict_ensemble_rejects_length_mismatch(trained):
     checkpoint = str(trained["checkpoint"])
     with pytest.raises(ValueError, match="same length"):
         predict_ensemble([Image.new("RGB", (16, 16))], [checkpoint, checkpoint])
+
+def test_rel10_loading_a_checkpoint_needs_no_network(trained, monkeypatch):
+    """REL-10: the worker starts offline. Loading a trained checkpoint must not fetch the
+    ImageNet weights (the checkpoint replaces every weight) nor open any connection."""
+    import socket
+
+    import torchvision.models._api as weights_api
+
+    import src.infer as infer
+
+    # Predictions with the normal environment first, as the reference.
+    rng = np.random.default_rng(3)
+    image = Image.fromarray(rng.integers(0, 255, (64, 64, 3), dtype=np.uint8))
+    infer.load_model.cache_clear()
+    reference = predict(image, checkpoint=str(trained["checkpoint"]))
+
+    def no_download(*args, **kwargs):
+        raise AssertionError(f"inference tried to fetch weights: {args[:1]}")
+
+    def no_connection(*args, **kwargs):
+        raise AssertionError("inference tried to open a network connection")
+
+    # torchvision fetches (or reads from its cache) pretrained weights through this function;
+    # blocking it catches the fetch even when the weights are already cached on this machine.
+    monkeypatch.setattr(weights_api, "load_state_dict_from_url", no_download)
+    monkeypatch.setattr(socket.socket, "connect", no_connection)
+    infer.load_model.cache_clear()
+
+    offline = predict(image, checkpoint=str(trained["checkpoint"]))
+
+    assert offline["predicted_class"] == reference["predicted_class"]
+    for label, score in reference["scores"].items():
+        assert offline["scores"][label] == pytest.approx(score, abs=1e-6)
+    infer.load_model.cache_clear()

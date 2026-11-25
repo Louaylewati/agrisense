@@ -50,7 +50,7 @@ Prepare the backend venv if it does not already exist:
 ```bash
 cd apps/backend
 python3 -m venv venv
-./venv/bin/pip install -r requirements.txt
+./venv/bin/pip install -r requirements-dev.txt   # runtime + test/lint/audit tools
 ```
 
 Create `apps/backend/.env` with the local Django settings:

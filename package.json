@@ -5,14 +5,26 @@
   "private": true,
   "packageManager": "npm@12.2.0",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "testing/e2e",
+    "testing/api"
   ],
   "main": "index.js",
   "scripts": {
     "dev": "turbo run dev worker --filter=!@agrisense/mobile",
     "build": "turbo run build",
     "test": "turbo run test",
-    "dev:all": "turbo run dev worker"
+    "dev:all": "turbo run dev worker",
+    "test:unit": "testing/run.sh unit-backend unit-dashboard unit-mobile unit-ml",
+    "test:security": "testing/run.sh sast sca",
+    "test:layers": "testing/run.sh all",
+    "test:e2e": "testing/run.sh e2e",
+    "test:api": "testing/run.sh api",
+    "test:perf": "testing/run.sh perf",
+    "test:reliability": "testing/run.sh reliability",
+    "test:k8s": "testing/run.sh k8s",
+    "test:quality": "testing/run.sh quality",
+    "test:portability": "testing/run.sh portability"
   },
   "repository": {
     "type": "git",

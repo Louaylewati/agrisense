@@ -1,5 +1,6 @@
 from datetime import timedelta
 from io import BytesIO, StringIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -7,8 +8,8 @@ from auditlog.models import LogEntry
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.db import IntegrityError
-from django.test import TestCase, override_settings
+from django.db import DatabaseError, IntegrityError
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from django_tasks_db.models import DBTaskResult
 from PIL import Image
@@ -509,9 +510,7 @@ class TrainingSetAndAuditTests(WorkflowTestCase):
     def test_changes_are_audited_and_only_admins_can_read_the_log(self):
         pk = self.diagnosed_submission()["id"]
         self.assertTrue(
-            LogEntry.objects.filter(
-                content_type__model="submission", object_pk=str(pk)
-            ).exists()
+            LogEntry.objects.filter(content_type__model="submission", object_pk=str(pk)).exists()
         )
 
         self.client.force_authenticate(self.agronomist)
@@ -619,3 +618,323 @@ class MessageTests(WorkflowTestCase):
         self.assertEqual(self.post_message(self.agronomist, pk, "After closing").status_code, 400)
         self.client.force_authenticate(self.farmer)
         self.assertEqual(len(self.client.get(self.messages_url(pk)).data), 1)
+
+
+class ReferenceDataCrudTests(WorkflowTestCase):
+    """Full CRUD on the reference entities (Crop, Region, Disease) through the API."""
+
+    def test_admin_can_create_read_update_and_delete_a_crop(self):
+        self.client.force_authenticate(self.admin)
+        created = self.client.post("/api/crops/", {"name": "Olive", "category": "Tree"})
+        self.assertEqual(created.status_code, 201)
+        url = f"/api/crops/{created.data['id']}/"
+
+        self.assertEqual(self.client.get(url).data["name"], "Olive")
+        updated = self.client.patch(url, {"category": "Fruit tree"}, format="json")
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.data["category"], "Fruit tree")
+        replaced = self.client.put(url, {"name": "Olive tree", "category": "Tree"}, format="json")
+        self.assertEqual(replaced.data["name"], "Olive tree")
+
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_admin_can_update_and_delete_regions(self):
+        self.client.force_authenticate(self.admin)
+        region = Region.objects.create(name="Sfax", country="Tunisia")
+        url = f"/api/regions/{region.pk}/"
+        response = self.client.patch(url, {"name": "Sfax Sud"}, format="json")
+        self.assertEqual(response.data["name"], "Sfax Sud")
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertFalse(Region.objects.filter(pk=region.pk).exists())
+
+    def test_admin_can_relink_a_disease_to_its_crops(self):
+        """The many-to-many link Disease ↔ Crop is editable through the API."""
+        self.client.force_authenticate(self.admin)
+        olive = Crop.objects.create(name="Olive")
+        url = f"/api/diseases/{self.rust.pk}/"
+        response = self.client.patch(url, {"crops": [self.bean.pk, olive.pk]}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(sorted(response.data["crops"]), sorted([self.bean.pk, olive.pk]))
+        self.assertEqual(set(olive.diseases.all()), {self.rust})
+
+    def test_only_admins_can_change_or_delete_reference_data(self):
+        url = f"/api/crops/{self.bean.pk}/"
+        for user in (self.farmer, self.agronomist):
+            self.client.force_authenticate(user)
+            self.assertEqual(self.client.get(url).status_code, 200)
+            self.assertEqual(self.client.patch(url, {"name": "X"}, format="json").status_code, 403)
+            self.assertEqual(self.client.delete(url).status_code, 403)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertTrue(Crop.objects.filter(pk=self.bean.pk, name="Bean").exists())
+
+    def test_rule_7_reference_data_in_use_cannot_be_deleted(self):
+        pk = self.diagnosed_submission()["id"]
+        self.client.force_authenticate(self.agronomist)
+        self.client.post(
+            f"/api/submissions/{pk}/review/", {"corrected_class": self.powdery.pk}, format="json"
+        )
+
+        self.client.force_authenticate(self.admin)
+        for url in (
+            f"/api/crops/{self.bean.pk}/",
+            f"/api/regions/{self.region.pk}/",
+            f"/api/diseases/{self.powdery.pk}/",
+        ):
+            response = self.client.delete(url)
+            self.assertEqual(response.status_code, 409, url)
+            self.assertEqual(response.data["detail"].code, "in_use")
+        self.assertTrue(Crop.objects.filter(pk=self.bean.pk).exists())
+        self.assertTrue(Disease.objects.filter(pk=self.powdery.pk).exists())
+
+
+@override_settings(TASKS=DATABASE_TASKS)
+class SubmissionCrudTests(WorkflowTestCase):
+    """Submissions stay "submitted" here: the worker never runs, as before it picks them up."""
+
+    def pending_submission(self):
+        response = self.submit()
+        self.assertEqual(response.data["status"], Submission.Status.SUBMITTED)
+        return response.data
+
+    def test_rule_8_farmer_can_edit_their_submission_while_it_waits(self):
+        olive = Crop.objects.create(name="Olive")
+        pk = self.pending_submission()["id"]
+        self.client.force_authenticate(self.farmer)
+
+        response = self.client.patch(
+            f"/api/submissions/{pk}/",
+            {"crop": olive.pk, "description": "Spots on the lower leaves."},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["crop_name"], "Olive")
+        self.assertEqual(response.data["description"], "Spots on the lower leaves.")
+        self.assertEqual(response.data["status"], Submission.Status.SUBMITTED)
+        self.assertTrue(response.data["image"].endswith(f"/api/submissions/{pk}/image/"))
+
+    def test_edits_cannot_touch_status_owner_or_half_a_location(self):
+        pk = self.pending_submission()["id"]
+        self.client.force_authenticate(self.farmer)
+        url = f"/api/submissions/{pk}/"
+
+        ignored = self.client.patch(
+            url, {"status": "closed", "farmer": self.other_farmer.pk}, format="json"
+        )
+        self.assertEqual(ignored.data["status"], Submission.Status.SUBMITTED)
+        self.assertEqual(ignored.data["farmer"], self.farmer.pk)
+
+        half = self.client.patch(url, {"latitude": None}, format="json")
+        self.assertEqual(half.status_code, 400)
+        cleared = self.client.patch(url, {"latitude": None, "longitude": None}, format="json")
+        self.assertEqual(cleared.status_code, 200)
+        self.assertIsNone(cleared.data["latitude"])
+
+    def test_rule_8_farmer_can_delete_their_submission_and_its_photo(self):
+        pk = self.pending_submission()["id"]
+        image_path = Submission.objects.get(pk=pk).image.path
+        self.client.force_authenticate(self.farmer)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.delete(f"/api/submissions/{pk}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Submission.objects.filter(pk=pk).exists())
+        self.assertFalse(Path(image_path).exists())
+        # The queued diagnosis finds nothing to do and does not fail.
+        predict_submission.call(pk)
+
+    def test_rule_8_diagnosed_submissions_can_no_longer_be_changed(self):
+        pk = self.pending_submission()["id"]
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            predict_submission.call(pk)
+
+        self.client.force_authenticate(self.farmer)
+        url = f"/api/submissions/{pk}/"
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 400
+        )
+        self.assertEqual(self.client.delete(url).status_code, 400)
+        self.assertTrue(Submission.objects.filter(pk=pk).exists())
+
+    def test_only_the_owner_can_change_a_submission(self):
+        pk = self.pending_submission()["id"]
+        url = f"/api/submissions/{pk}/"
+
+        self.client.force_authenticate(self.other_farmer)  # rule 1: it does not exist for them
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 404
+        )
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.force_authenticate(self.agronomist)
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 403
+        )
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(
+            self.client.patch(url, {"description": "x"}, format="json").status_code, 403
+        )
+        self.assertEqual(Submission.objects.get(pk=pk).description, "Leaves have brown spots.")
+
+    def test_admin_can_delete_any_submission(self):
+        pk = self.pending_submission()["id"]
+        with patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION):
+            predict_submission.call(pk)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.delete(f"/api/submissions/{pk}/").status_code, 204)
+        self.assertFalse(Diagnosis.objects.filter(submission_id=pk).exists())
+
+    def test_edits_and_deletes_are_audited_with_the_mobile_actor(self):
+        """EF-06.3: a farmer signed in with a Bearer token (the mobile app) is the audit actor."""
+        pk = self.pending_submission()["id"]
+        self.client.force_authenticate(None)
+        tokens = self.client.post(
+            "/api/auth/token/",
+            {"identifier": "farmer", "password": "FarmPassword!2026"},
+            format="json",
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens.data['access']}")
+        self.client.patch(f"/api/submissions/{pk}/", {"description": "Edited"}, format="json")
+        self.client.delete(f"/api/submissions/{pk}/")
+
+        entries = LogEntry.objects.filter(object_pk=str(pk)).order_by("timestamp")
+        self.assertEqual(
+            [entry.action for entry in entries],
+            [LogEntry.Action.CREATE, LogEntry.Action.UPDATE, LogEntry.Action.DELETE],
+        )
+        self.assertTrue(all(entry.actor == self.farmer for entry in entries[1:]))
+
+
+def fail_on_call(exception_class=DatabaseError):
+    def fail(*args, **kwargs):
+        raise exception_class("simulated database failure")
+
+    return fail
+
+
+@override_settings(TASKS=DATABASE_TASKS)
+class RefusedUploadTests(TransactionTestCase):
+    """REL-5: a refused or failed upload leaves no row, no photo file and no queued task.
+
+    TransactionTestCase: the requests run in autocommit, as in production, so what a failed
+    request leaves in the database is really there (TestCase would roll it all back).
+    """
+
+    serialized_rollback = True  # keep the crops and diseases loaded by the migrations
+    setUp_shared = WorkflowTestCase.setUp
+    submit = WorkflowTestCase.submit
+
+    def setUp(self):
+        self.setUp_shared()
+        self.client.raise_request_exception = False
+
+    def stored_files(self):
+        return [path for path in Path(self.media_directory.name).rglob("*") if path.is_file()]
+
+    def assert_nothing_left(self):
+        self.assertEqual(Submission.objects.count(), 0)
+        self.assertEqual(self.stored_files(), [])
+        self.assertEqual(DBTaskResult.objects.count(), 0)
+
+    def test_rel5_refused_uploads_leave_nothing_behind(self):
+        too_large = SimpleUploadedFile("big.png", b"\x89PNG" + b"0" * (5 * 1024 * 1024 + 1))
+        refused = {
+            "not an image": {"image": SimpleUploadedFile("leaf.png", b"plain text, not a photo")},
+            "over 5 MB": {"image": too_large},
+            "half a location": {"longitude": ""},
+            "unknown crop": {"crop": 999999},
+        }
+        for label, overrides in refused.items():
+            with self.subTest(label):
+                self.assertEqual(self.submit(**overrides).status_code, 400)
+                self.assert_nothing_left()
+
+    def test_rel5_database_failure_while_saving_leaves_no_orphan_photo(self):
+        # Django writes the photo to storage before inserting the row.
+        with patch.object(Submission, "_do_insert", fail_on_call()):
+            self.assertEqual(self.submit().status_code, 500)
+        self.assert_nothing_left()
+
+    def test_rel5_failure_to_queue_the_diagnosis_keeps_nothing(self):
+        # A row without a queued task would wait for the model forever.
+        failing_task = patch("core.views.predict_submission")
+        with failing_task as task:
+            task.enqueue.side_effect = fail_on_call()
+            self.assertEqual(self.submit().status_code, 500)
+        self.assert_nothing_left()
+
+
+class RollbackOnErrorTests(WorkflowTestCase):
+    """REL-6: a database error in the middle of a change rolls back the whole change."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.raise_request_exception = False
+
+    def test_rel6_review_is_all_or_nothing(self):
+        pk = self.diagnosed_submission()["id"]
+        self.client.force_authenticate(self.agronomist)
+        # The correction is inserted, then saving the new status fails.
+        with patch.object(Submission, "save", fail_on_call()):
+            response = self.client.post(
+                f"/api/submissions/{pk}/review/", {"corrected_class": self.powdery.pk}, format="json"
+            )
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(Submission.objects.get(pk=pk).status, Submission.Status.DIAGNOSED)
+        self.assertFalse(Correction.objects.filter(diagnosis__submission_id=pk).exists())
+        # And the case can still be reviewed normally afterwards.
+        retry = self.client.post(
+            f"/api/submissions/{pk}/review/", {"corrected_class": self.powdery.pk}, format="json"
+        )
+        self.assertEqual(retry.status_code, 200)
+
+    @patch("core.tasks.predict_leaf_image", return_value=RUST_PREDICTION)
+    def test_rel6_diagnosis_is_all_or_nothing(self, _predict):
+        with self.settings(TASKS=DATABASE_TASKS):
+            pk = self.submit().data["id"]
+        # The diagnosis is inserted, then saving the new status fails.
+        with patch.object(Submission, "save", fail_on_call()), self.assertRaises(DatabaseError):
+            predict_submission.call(pk)
+        self.assertEqual(Submission.objects.get(pk=pk).status, Submission.Status.SUBMITTED)
+        self.assertFalse(Diagnosis.objects.filter(submission_id=pk).exists())
+        predict_submission.call(pk)
+        self.assertEqual(Submission.objects.get(pk=pk).status, Submission.Status.DIAGNOSED)
+
+    def test_rel6_failed_delete_keeps_the_row_and_the_photo(self):
+        with self.settings(TASKS=DATABASE_TASKS):
+            pk = self.submit().data["id"]
+        photo = Path(Submission.objects.get(pk=pk).image.path)
+        with patch.object(Submission, "delete", fail_on_call()), self.captureOnCommitCallbacks(
+            execute=True
+        ):
+            self.assertEqual(self.client.delete(f"/api/submissions/{pk}/").status_code, 500)
+        self.assertTrue(Submission.objects.filter(pk=pk).exists())
+        self.assertTrue(photo.exists())
+
+
+class HealthEndpointTests(TestCase):
+    """Kubernetes probes: no sign-in, liveness never needs the database, readiness does."""
+
+    def test_liveness_answers_without_sign_in_or_database(self):
+        with self.assertNumQueries(0):
+            response = self.client.get("/api/health/live/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_readiness_checks_the_database(self):
+        response = self.client.get("/api/health/ready/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["database"], "ok")
+
+    def test_readiness_fails_when_the_database_is_down(self):
+        with patch("config.health.connection.cursor", fail_on_call()):
+            response = self.client.get("/api/health/ready/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["database"], "unreachable")
+        # Liveness stays up, so Kubernetes does not restart the pod for a database outage.
+        with patch("config.health.connection.cursor", fail_on_call()):
+            self.assertEqual(self.client.get("/api/health/live/").status_code, 200)
+
+    def test_health_endpoints_are_read_only(self):
+        self.assertEqual(self.client.post("/api/health/live/").status_code, 405)

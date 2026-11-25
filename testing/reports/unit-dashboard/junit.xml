@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="15" failures="0" errors="0" time="0.895947768">
+    <testsuite name="src/app/api.service.spec.ts" timestamp="2026-11-11T08:10:05.068Z" hostname="Lewyyy" tests="5" failures="0" errors="0" skipped="0" time="0.085607066">
+        <testcase classname="src/app/api.service.spec.ts" name="ApiService &gt; drops empty filters from query strings" time="0.004793154">
+        </testcase>
+        <testcase classname="src/app/api.service.spec.ts" name="ApiService &gt; uploads a submission as multipart with six-decimal coordinates" time="0.038383496">
+        </testcase>
+        <testcase classname="src/app/api.service.spec.ts" name="ApiService &gt; reads a whole chat thread, then only messages after the last one" time="0.009990301">
+        </testcase>
+        <testcase classname="src/app/api.service.spec.ts" name="ApiService &gt; creates reference data with POST and updates it with PUT on its own URL" time="0.012913806">
+        </testcase>
+        <testcase classname="src/app/api.service.spec.ts" name="ApiService &gt; edits a submission with PATCH and deletes it with DELETE" time="0.014779889">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/app.spec.ts" timestamp="2026-11-11T08:10:05.072Z" hostname="Lewyyy" tests="6" failures="0" errors="0" skipped="0" time="0.678440277">
+        <testcase classname="src/app/app.spec.ts" name="App routing &gt; sends signed-out visitors from the root URL to sign in" time="0.137439394">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App routing &gt; renders signup on the signup route" time="0.040905907">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App routing &gt; lands each role on its own home page" time="0.001006153">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App routing &gt; keeps farmers out of the review queue" time="0.224671393">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App routing &gt; keeps agronomists out of user management" time="0.198029056">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App routing &gt; keeps agronomists and farmers out of reference-data management" time="0.074118809">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app/auth.interceptor.spec.ts" timestamp="2026-11-11T08:10:05.075Z" hostname="Lewyyy" tests="4" failures="0" errors="0" skipped="0" time="0.131900425">
+        <testcase classname="src/app/auth.interceptor.spec.ts" name="authInterceptor &gt; refreshes an expired session once and replays the request" time="0.097942115">
+        </testcase>
+        <testcase classname="src/app/auth.interceptor.spec.ts" name="authInterceptor &gt; shares one refresh between concurrent requests" time="0.010939672">
+        </testcase>
+        <testcase classname="src/app/auth.interceptor.spec.ts" name="authInterceptor &gt; sends the user to sign in when the refresh token is also expired" time="0.013138183">
+        </testcase>
+        <testcase classname="src/app/auth.interceptor.spec.ts" name="authInterceptor &gt; leaves auth endpoints alone" time="0.006142745">
+        </testcase>
+    </testsuite>
+</testsuites>

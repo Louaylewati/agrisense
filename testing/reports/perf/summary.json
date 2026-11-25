@@ -1,0 +1,130 @@
+{
+  "users": 20,
+  "requests": 1790,
+  "failures": 0,
+  "requests_per_second": 10.0,
+  "p95_all_ms": 74,
+  "breaches": [],
+  "endpoints": [
+    {
+      "name": "GET /api/crops/",
+      "requests": 15,
+      "failures": 0,
+      "median_ms": 20,
+      "p95_ms": 130,
+      "max_ms": 132,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/map/",
+      "requests": 37,
+      "failures": 0,
+      "median_ms": 44,
+      "p95_ms": 120,
+      "max_ms": 167,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/model-performance/",
+      "requests": 39,
+      "failures": 0,
+      "median_ms": 59,
+      "p95_ms": 97,
+      "max_ms": 109,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/stats/",
+      "requests": 70,
+      "failures": 0,
+      "median_ms": 36,
+      "p95_ms": 53,
+      "max_ms": 107,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/stats/ (filtered)",
+      "requests": 34,
+      "failures": 0,
+      "median_ms": 36,
+      "p95_ms": 68,
+      "max_ms": 87,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/submissions/ (farmer history)",
+      "requests": 620,
+      "failures": 0,
+      "median_ms": 36,
+      "p95_ms": 76,
+      "max_ms": 168,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/submissions/ (queue, filtered + ordered)",
+      "requests": 115,
+      "failures": 0,
+      "median_ms": 43,
+      "p95_ms": 78,
+      "max_ms": 93,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/submissions/?search=",
+      "requests": 68,
+      "failures": 0,
+      "median_ms": 53,
+      "p95_ms": 100,
+      "max_ms": 209,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/submissions/[id]/",
+      "requests": 431,
+      "failures": 0,
+      "median_ms": 12,
+      "p95_ms": 20,
+      "max_ms": 36,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "GET /api/submissions/[id]/messages/",
+      "requests": 237,
+      "failures": 0,
+      "median_ms": 12,
+      "p95_ms": 19,
+      "max_ms": 33,
+      "target": "p95 < 500 ms",
+      "met": true
+    },
+    {
+      "name": "POST /api/auth/token/ (sign-in)",
+      "requests": 20,
+      "failures": 0,
+      "median_ms": 300,
+      "p95_ms": 730,
+      "max_ms": 730,
+      "target": "measured",
+      "met": null
+    },
+    {
+      "name": "POST /api/submissions/ (upload)",
+      "requests": 104,
+      "failures": 0,
+      "median_ms": 40,
+      "p95_ms": 75,
+      "max_ms": 96,
+      "target": "measured",
+      "met": null
+    }
+  ]
+}

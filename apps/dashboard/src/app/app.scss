@@ -3,7 +3,7 @@
   --leaf: #347556;
   --lime: #c2d8a5;
   --ink: #1b2922;
-  --muted: #78827c;
+  --muted: #5f6a63;
   --line: #e5e9e4;
   // IBM Plex Sans and Plex Sans Arabic are designed as a pair, so mixed English and Arabic
   // text matches. The script of the page goes first so its punctuation and digits match too.
@@ -121,7 +121,7 @@ app-root {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #6d9c7c;
+  color: #3f7356;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 1.65px;
@@ -420,7 +420,7 @@ form {
   justify-content: center;
   gap: 7px;
   margin: 20px 0 0;
-  color: #929b94;
+  color: #5f6a63;
   font-size: 10px;
 }
 
@@ -490,7 +490,7 @@ form {
   width: min(100%, 425px);
   padding-top: 18px;
   border-top: 1px solid #eff1ed;
-  color: #9ba39d;
+  color: #646e67;
   font-size: 10px;
   text-align: center;
 }
@@ -886,8 +886,13 @@ form {
 
 .prediction-result > span:not(.eyebrow),
 .prediction-result small {
-  color: #718076;
+  color: #5f6a63;
   font-size: 11px;
+}
+
+// More specific than the rule above, which used to hide the warning colour.
+.prediction-result > span.low-confidence {
+  color: #8a4f12;
 }
 
 .prediction-result p {
@@ -923,7 +928,7 @@ form {
   padding: 28px;
   border: 1px dashed #dce5da;
   border-radius: 8px;
-  color: #758078;
+  color: #5f6a63;
   font-size: 13px;
   text-align: center;
 }
@@ -944,7 +949,7 @@ form {
 }
 
 .metric-card span {
-  color: #748077;
+  color: #5f6a63;
   font-size: 11px;
 }
 
@@ -978,7 +983,7 @@ form {
 }
 
 .table-scroll th {
-  color: #7a867d;
+  color: #5f6a63;
   font-size: 10px;
   font-weight: 650;
   // Explicit: header cells centre unless their alignment is set (inheriting `start` is not enough).
@@ -1153,12 +1158,12 @@ form {
 }
 
 .low-confidence {
-  color: #a6611a;
+  color: #8a4f12;
   font-weight: 650;
 }
 
 .inactive-row td {
-  color: #a0a8a2;
+  color: #646e67;
 }
 
 .toggle {
@@ -1200,7 +1205,7 @@ form {
 .status-steps li {
   padding: 9px 10px;
   border-top: 3px solid #e2e7e0;
-  color: #9aa39c;
+  color: #646e67;
   font-size: 11px;
   font-weight: 600;
 }
@@ -1772,4 +1777,111 @@ form {
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+// Reference data (admin CRUD) and submission edits
+.tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-list button {
+  margin-bottom: -1px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.tab-list button.active {
+  border-color: var(--line);
+  border-bottom-color: #f6f8f4;
+  background: #f6f8f4;
+  color: var(--forest);
+}
+
+.tab-list button:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+
+.form-notice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid #cfe2c6;
+  border-radius: 6px;
+  background: #f1f8ec;
+  color: var(--forest);
+  font-size: 13px;
+}
+
+.reference-form {
+  margin-bottom: 16px;
+}
+
+.reference-form h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.reference-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reference-fields .field {
+  min-width: 200px;
+  flex: 1 1 200px;
+}
+
+.reference-fields .field.grow {
+  flex: 2 1 320px;
+}
+
+.crop-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+}
+
+.crop-choices legend {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.editing-row {
+  background: #f5f8f2;
+}
+
+.advice-cell {
+  max-width: 360px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
 }

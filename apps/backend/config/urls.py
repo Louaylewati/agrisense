@@ -22,9 +22,12 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 
 from accounts.views import UserDetailView, UserListView
+from config import health
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("api/health/live/", health.live, name="health-live"),
+    path("api/health/ready/", health.ready, name="health-ready"),
     path("api/auth/", include("accounts.urls")),
     path("api/users/", UserListView.as_view(), name="user-list"),
     path("api/users/<int:pk>/", UserDetailView.as_view(), name="user-detail"),

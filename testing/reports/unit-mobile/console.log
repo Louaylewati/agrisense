@@ -1,0 +1,56 @@
+Run of 'unit-mobile' on 2026-11-11 08:30:13 +0100 at commit 5f0130a
+Resolving dependencies...
+Downloading packages...
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  objective_c 9.5.0 (9.6.3 available)
+  record_use 0.6.0 (1.1.1 available)
+  test_api 0.7.12 (0.7.15 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart
+00:00 +0: /home/louay/projects/agrisense/apps/mobile/test/models_test.dart: Submission parses the API payload with its diagnosis and review
+00:00 +1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient signs requests with the stored access token
+00:00 +2: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient signs requests with the stored access token
+00:00 +3: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient signs requests with the stored access token
+00:00 +4: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient signs requests with the stored access token
+00:00 +5: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient signs requests with the stored access token
+00:00 +5: /home/louay/projects/agrisense/apps/mobile/test/live_api_test.dart: farmer signs up, submits, gets diagnosed and reviewed, and chats with an agronomist
+  Skip: Set --dart-define=LIVE_API_URL to run against a server
+00:00 +5 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient signs requests with the stored access token
+00:00 +6 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient does not send a token to sign-in endpoints
+00:00 +7 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient refreshes an expired access token once and replays the request
+00:00 +8 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient ends the session when the refresh token is rejected too
+00:00 +9 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient turns DRF validation errors into a message and per-field errors
+00:00 +10 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient uses the detail message of other errors
+00:00 +11 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient reports an unreachable server as a network error
+00:00 +12 ~1: /home/louay/projects/agrisense/apps/mobile/test/api_client_test.dart: ApiClient uploads files as multipart with an image content type
+00:00 +13 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController login stores the tokens and the signed-in user
+00:00 +14 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController a failed login shows the server message and stores nothing
+00:00 +15 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController signup sends the account fields and keeps field errors
+00:00 +16 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController agronomists and admins are refused, and their session is revoked
+00:00 +17 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController a stored agronomist session is not restored
+00:00 +18 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController restores a stored session from /me
+00:00 +19 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController without stored tokens, restoring signs nobody in and calls nothing
+00:00 +20 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController logout revokes the refresh token and forgets the session
+00:00 +21 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: AuthController an expired session signs the user out with a message
+00:00 +22 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: SubmissionController loads every page of submissions and counts them by status
+00:00 +23 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: SubmissionController a failed load keeps the error for the screens
+00:00 +24 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: SubmissionController creating a submission uploads the photo and fields, then lists it first
+00:00 +25 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: SubmissionController refresh replaces the stored copy of a submission
+00:00 +26 ~1: /home/louay/projects/agrisense/apps/mobile/test/controllers_test.dart: SubmissionController reads chat threads incrementally and sends messages
+00:02 +27 ~1: loading /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart
+00:03 +27 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: signing in with wrong credentials shows the server message, then succeeds
+00:06 +28 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: sign-up shows server validation errors under their field
+00:07 +29 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: the detail screen waits for the model, then shows the diagnosis
+00:07 +30 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: the detail screen shows the agronomist verdict and notes
+00:07 +31 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: chat shows the thread, sends a message and picks up replies
+00:07 +32 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: closed cases show a read-only chat
+00:08 +33 ~1: /home/louay/projects/agrisense/apps/mobile/test/widget_test.dart: history filters submissions by status
+00:08 +34 ~1: All tests passed!

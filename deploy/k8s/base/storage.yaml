@@ -1,0 +1,25 @@
+# Farmers' photos, written by the web pods and read by the worker.
+# ReadWriteOnce works on a single-node cluster (kind, minikube, k3d): every pod using it runs on
+# that node. On a multi-node cluster, use a ReadWriteMany storage class (NFS, CephFS, EFS...) or
+# move photos to object storage (S3-compatible) with django-storages.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+# The trained model (best_model.pt, ~20 MB). Filled once by deploy.sh (kubectl cp), then mounted
+# read-only by the web and worker pods. Replaces the ./apps/ml/artifacts bind mount of Compose.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-artifacts
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,20 @@
+# Only the application pods may talk to PostgreSQL. Enforced by CNIs that support
+# NetworkPolicy (Calico, Cilium; k3s's default does; kind's default kindnet does not).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-only-from-app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [backend, worker, migrate]
+      ports:
+        - port: 5432

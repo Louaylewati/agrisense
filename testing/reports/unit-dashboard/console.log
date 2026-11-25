@@ -1,0 +1,29 @@
+Run of 'unit-dashboard' on 2026-11-11 09:09:54 +0100 at commit 343623f
+npm notice run agrisense@1.0.0 npx
+npm notice run 'ng' test --watch=false --reporters=junit --output-file=/home/louay/projects/agrisense/testing/reports/unit-dashboard/junit.xml --reporters=default --coverage --coverage-reporters=html --coverage-reporters=text-summary --coverage-reporters=cobertura
+❯ Building...
+✔ Building...
+Application bundle generation complete. [4.326 seconds] - 2026-11-11T08:10:01.228Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.4 [39m[90m/home/louay/projects/agrisense/apps/dashboard[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m [30m[43m dashboard [49m[39m src/app/api.service.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m [30m[43m dashboard [49m[39m src/app/auth.interceptor.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 132[2mms[22m[39m
+ [32m✓[39m [30m[43m dashboard [49m[39m src/app/app.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 678[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 09:10:01
+[2m   Duration [22m 3.42s[2m (environment 51%, setup 16%, tests 12%, transform 11%, import 7%, worker 4%)[22m
+
+JUNIT report written to /home/louay/projects/agrisense/testing/reports/unit-dashboard/junit.xml
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+
+=============================== Coverage summary ===============================
+Statements   : 59.33% ( 731/1232 )
+Branches     : 54.56% ( 215/394 )
+Functions    : 32.65% ( 64/196 )
+Lines        : 58.29% ( 425/729 )
+================================================================================

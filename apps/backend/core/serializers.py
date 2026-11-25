@@ -146,6 +146,18 @@ class SubmissionSerializer(serializers.ModelSerializer):
             data["image"] = submission_image_url(self.context.get("request"), submission)
         return data
 
+    def create(self, validated_data):
+        submission = Submission(**validated_data)
+        try:
+            submission.save()
+        except Exception:
+            # REL-5: the photo is written to storage before the row is inserted. If the insert
+            # fails, remove it: a private photo with no row is unreachable and never deleted.
+            if submission.image.name:
+                submission.image.delete(save=False)
+            raise
+        return submission
+
     def validate_image(self, image):
         # Business rule 5: images only, at most 5 MB. The type is checked from the file's
         # contents, and the stored copy is re-encoded without EXIF (GPS) metadata.
@@ -160,6 +172,23 @@ class SubmissionSerializer(serializers.ModelSerializer):
         has_latitude = attrs.get("latitude") is not None
         has_longitude = attrs.get("longitude") is not None
         if has_latitude != has_longitude:
+            raise serializers.ValidationError(
+                {"latitude": "Provide both latitude and longitude, or neither."}
+            )
+        return attrs
+
+
+class SubmissionUpdateSerializer(serializers.ModelSerializer):
+    """The fields a farmer may change while the submission waits for the model."""
+
+    class Meta:
+        model = Submission
+        fields = ("crop", "region", "description", "latitude", "longitude")
+
+    def validate(self, attrs):
+        latitude = attrs.get("latitude", getattr(self.instance, "latitude", None))
+        longitude = attrs.get("longitude", getattr(self.instance, "longitude", None))
+        if (latitude is None) != (longitude is None):
             raise serializers.ValidationError(
                 {"latitude": "Provide both latitude and longitude, or neither."}
             )
@@ -186,7 +215,14 @@ class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message
         fields = ("id", "submission", "sender", "sender_name", "sender_role", "body", "created_at")
-        read_only_fields = ("id", "submission", "sender", "sender_name", "sender_role", "created_at")
+        read_only_fields = (
+            "id",
+            "submission",
+            "sender",
+            "sender_name",
+            "sender_role",
+            "created_at",
+        )
 
     def get_sender_name(self, message):
         return message.sender.get_full_name() or message.sender.username

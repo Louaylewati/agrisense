@@ -82,7 +82,8 @@ else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            # SQLITE_PATH lets the E2E and load tests run on their own throwaway database.
+            "NAME": config("SQLITE_PATH", default=str(BASE_DIR / "db.sqlite3")),
             # The task worker and the web server write at the same time.
             "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"},
         }
@@ -137,8 +138,9 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.ScopedRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "30/min",
-        "user": "120/min",
+        # Configurable so the E2E and load tests can lift them on their throwaway servers only.
+        "anon": config("THROTTLE_ANON", default="30/min"),
+        "user": config("THROTTLE_USER", default="120/min"),
         "login": config("THROTTLE_LOGIN", default="10/min"),
         "register": config("THROTTLE_REGISTER", default="5/hour"),
     },
@@ -207,7 +209,7 @@ if USE_HTTPS:
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = config("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
 # ---- i18n / static ----
 LANGUAGE_CODE = "en-us"

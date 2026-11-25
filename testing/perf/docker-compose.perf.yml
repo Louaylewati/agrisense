@@ -1,0 +1,75 @@
+# A separate, throwaway copy of the production stack for the load test (ISO 25010 6.2):
+# PostgreSQL, gunicorn (3 workers, as in production), the prediction worker and nginx.
+#
+# Its own project name, images, volumes, port (8090) and secrets, so the normal `agrisense` stack
+# and its data are never touched. testing/run.sh perf starts it, seeds it, runs Locust and
+# stops it (`down -v` removes its volumes).
+name: agrisense-perf
+
+x-backend: &backend
+  build:
+    context: ../../apps
+    dockerfile: backend/Dockerfile
+  env_file: perf.env
+  environment:
+    POSTGRES_HOST: db
+  volumes:
+    - media:/app/backend/media
+    - ../../apps/ml/artifacts:/app/ml/artifacts:ro
+
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: perf.env
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    <<: *backend
+    image: agrisense-perf-backend
+    command: ["web"]
+    volumes:
+      - media:/app/backend/media
+      - static:/app/backend/staticfiles
+      - ../../apps/ml/artifacts:/app/ml/artifacts:ro
+      - .:/app/perf:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/ready/')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    image: agrisense-perf-backend
+    command: ["worker"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: apps/dashboard/Dockerfile
+    image: agrisense-perf-dashboard
+    ports:
+      - "8090:80"
+    volumes:
+      - static:/srv/static:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  media:
+  static:

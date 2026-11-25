@@ -37,6 +37,52 @@
         <h3>{{ 'detail.farmerNotes' | t }}</h3>
         <p class="diagnosis-description">{{ item.description }}</p>
       }
+
+      @if (isEditing() && canChange()) {
+        <form class="review-controls" [formGroup]="details" (ngSubmit)="saveDetails(item)" [attr.aria-label]="'detail.edit' | t">
+          <label class="field">
+            <span>{{ 'common.crop' | t }}</span>
+            <select formControlName="crop">
+              @for (crop of crops(); track crop.id) { <option [ngValue]="crop.id">{{ crop.name | name }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ 'request.region' | t }}</span>
+            <select formControlName="region">
+              <option [ngValue]="null">{{ 'request.notSpecified' | t }}</option>
+              @for (region of regions(); track region.id) { <option [ngValue]="region.id">{{ region.name }}, {{ region.country }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ 'request.noticed' | t }}</span>
+            <textarea formControlName="description" rows="3" maxlength="5000"></textarea>
+          </label>
+          <div class="review-actions">
+            <button class="primary-button" type="submit" [disabled]="isBusy() || details.invalid">
+              {{ (isBusy() ? 'common.saving' : 'detail.saveChanges') | t }}
+            </button>
+            <button class="secondary-button" type="button" (click)="isEditing.set(false)">{{ 'common.cancel' | t }}</button>
+          </div>
+        </form>
+      }
+
+      @if (canDelete() && !isEditing()) {
+        @if (canChange()) { <p class="pending-note">{{ 'detail.editNote' | t }}</p> }
+        <div class="owner-actions">
+          @if (confirmingDelete()) {
+            <span role="alert">{{ (canChange() ? 'detail.confirmDelete' : 'detail.adminConfirmDelete') | t }}</span>
+            <button class="reject-button" type="button" [disabled]="isBusy()" (click)="deleteSubmission(item)">{{ 'common.yesDelete' | t }}</button>
+            <button class="secondary-button" type="button" (click)="confirmingDelete.set(false)">{{ 'common.cancel' | t }}</button>
+          } @else {
+            @if (canChange()) {
+              <button class="secondary-button" type="button" (click)="startEditing(item)">{{ 'detail.edit' | t }}</button>
+            }
+            <button class="reject-button" type="button" (click)="confirmingDelete.set(true)">
+              {{ (canChange() ? 'detail.delete' : 'detail.adminDelete') | t }}
+            </button>
+          }
+        </div>
+      }
     </section>
 
     <section class="panel">

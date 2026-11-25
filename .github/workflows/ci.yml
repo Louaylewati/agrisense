@@ -46,11 +46,14 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-          cache-dependency-path: apps/backend/requirements.txt
+          cache-dependency-path: |
+            apps/backend/requirements.txt
+            apps/backend/requirements-dev.txt
       # The tests mock the model, so skip the PyTorch download.
       - name: Install dependencies
         run: |
           grep -vE '^(torch|torchvision)==' requirements.txt > /tmp/requirements-ci.txt
+          grep -vE '^-r ' requirements-dev.txt >> /tmp/requirements-ci.txt
           pip install -r /tmp/requirements-ci.txt
       - name: Ruff
         run: ruff check .
@@ -63,7 +66,7 @@ jobs:
           coverage run manage.py test
           coverage report
       - name: pip-audit
-        run: pip-audit -r requirements.txt --no-deps --disable-pip --progress-spinner off
+        run: pip-audit -r requirements.txt -r requirements-dev.txt --no-deps --disable-pip --progress-spinner off
 
   dashboard:
     name: Dashboard (build, tests, audit)

@@ -1,0 +1,94 @@
+{
+  "backend": {
+    "functions": 94,
+    "average": 2.0,
+    "max": 10,
+    "grades": {
+      "A": 93,
+      "B": 1,
+      "C": 0,
+      "D": 0,
+      "E": 0,
+      "F": 0
+    },
+    "most_complex": [
+      {
+        "file": "apps/backend/core/views.py",
+        "line": 485,
+        "name": "get",
+        "cc": 10
+      },
+      {
+        "file": "apps/backend/accounts/views.py",
+        "line": 112,
+        "name": "get",
+        "cc": 5
+      },
+      {
+        "file": "apps/backend/accounts/views.py",
+        "line": 167,
+        "name": "sign_in",
+        "cc": 5
+      },
+      {
+        "file": "apps/backend/core/images.py",
+        "line": 25,
+        "name": "sanitize_image",
+        "cc": 5
+      },
+      {
+        "file": "apps/backend/core/management/commands/strip_image_metadata.py",
+        "line": 18,
+        "name": "handle",
+        "cc": 5
+      }
+    ]
+  },
+  "ml": {
+    "functions": 54,
+    "average": 2.13,
+    "max": 10,
+    "grades": {
+      "A": 51,
+      "B": 3,
+      "C": 0,
+      "D": 0,
+      "E": 0,
+      "F": 0
+    },
+    "most_complex": [
+      {
+        "file": "apps/ml/src/train.py",
+        "line": 137,
+        "name": "train",
+        "cc": 10
+      },
+      {
+        "file": "apps/ml/src/data.py",
+        "line": 85,
+        "name": "_scan",
+        "cc": 7
+      },
+      {
+        "file": "apps/ml/src/models.py",
+        "line": 78,
+        "name": "create_model",
+        "cc": 7
+      },
+      {
+        "file": "apps/ml/src/infer.py",
+        "line": 36,
+        "name": "to_pil",
+        "cc": 5
+      },
+      {
+        "file": "apps/ml/src/train.py",
+        "line": 87,
+        "name": "train_one_epoch",
+        "cc": 5
+      }
+    ]
+  },
+  "limit": 10,
+  "above_limit": []
+}

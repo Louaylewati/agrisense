@@ -1,0 +1,20 @@
+# A laptop cluster (kind, minikube or k3d) with the images built locally by Docker Compose.
+#   cp secrets.env.example secrets.env   # then set real values (git-ignored)
+#   ../../deploy.sh                       # builds, loads the images, applies, waits
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  # Tagged :local by deploy.sh from the Compose builds; never pulled from a registry
+  # (a non-latest tag defaults to imagePullPolicy IfNotPresent).
+  - name: agrisense-backend
+    newTag: local
+  - name: agrisense-dashboard
+    newTag: local
+secretGenerator:
+  # The name gets a content hash, so changing a secret rolls the pods that use it.
+  - name: agrisense-secrets
+    namespace: agrisense
+    envs:
+      - secrets.env

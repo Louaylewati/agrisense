@@ -1,0 +1,38 @@
+# Runs the database migrations and creates the first admin account, once per deployment.
+# Kubernetes Jobs are immutable: deploy.sh deletes the previous one before applying.
+# The web and worker pods wait for it (init container `wait-for-migrations`).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 10  # retries while PostgreSQL is still starting
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: migrate
+        app.kubernetes.io/component: migrations
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: migrate
+          image: agrisense-backend
+          args: ["migrate"]
+          envFrom:
+            - configMapRef: {name: agrisense-config}
+            - secretRef: {name: agrisense-secrets}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}

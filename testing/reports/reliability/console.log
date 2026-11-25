@@ -1,0 +1,31 @@
+Run of 'reliability' on 2026-11-11 10:24:58 +0100 at commit efc665c
+--- start the stack
+ Container agrisense-perf-db-1 Healthy 
+ Container agrisense-perf-worker-1 Healthy 
+ Container agrisense-perf-backend-1 Healthy 
+26 objects imported automatically (use -v 2 for details).
+
+--- case A: upload, diagnosis, review, message
+before (case-a): {"crop_id": 1, "case_a": {"id": 1, "status": "reviewed", "verified_label": "Healthy", "photo_sha256": "91110b5795cf68c36abf1be0060fdcf6c5a76e2bdffe038e897686eed5401fac"}}
+--- stop the worker, then case B: upload left queued
+ Container agrisense-perf-worker-1 Stopped 
+before (case-b): {"crop_id": 1, "case_a": {"id": 1, "status": "reviewed", "verified_label": "Healthy", "photo_sha256": "91110b5795cf68c36abf1be0060fdcf6c5a76e2bdffe038e897686eed5401fac"}, "case_b": {"id": 2, "photo_sha256": "91110b5795cf68c36abf1be0060fdcf6c5a76e2bdffe038e897686eed5401fac"}}
+--- docker compose down (volumes kept) and up again: every container is recreated
+ Network agrisense-perf_default Removing 
+ Network agrisense-perf_default Removed 
+ Container agrisense-perf-backend-1 Healthy 
+ Container agrisense-perf-dashboard-1 Healthy 
+ Container agrisense-perf-db-1 Healthy 
+--- after the restart
+  [PASS] both accounts sign in after the restart
+  [PASS] case A: status kept: reviewed
+  [PASS] case A: diagnosis kept
+  [PASS] case A: verified label kept: Healthy
+  [PASS] case A: correction notes kept
+  [PASS] case A: chat message kept
+  [PASS] case A: photo identical (SHA-256)
+  [PASS] case B: photo identical (SHA-256)
+  [PASS] case B: diagnosis queued before the restart is done after it: diagnosed
+REL-7: 9/9 checks passed
+ Volume agrisense-perf_postgres Removed 
+ Network agrisense-perf_default Removed 
