@@ -16,6 +16,17 @@ still open, so work can be picked up later. Update it after each work session.
 - [ ] Kubernetes downloads, when ready: `kubectl`, a local cluster (kind, minikube or k3d) and
       ingress-nginx; then `deploy/k8s/deploy.sh` (see `deploy/k8s/README.md`).
 
+- [ ] **Firebase, remaining steps.** Project `agrisense-262ea` is set up for Android: app
+      registered, debug SHA-1/SHA-256 added, Email/Password and Google enabled, Firestore created
+      and rules deployed, `FIREBASE_PROJECT_ID` set; Firebase sign-in → backend checked end to end
+      on 2026-11-11 with a throwaway account (deleted). Push key in `secrets/` (mounted via the
+      git-ignored `docker-compose.override.yml`); FCM accepted it (dry run). Still to do, on a phone: email and Google sign-in, a push for each
+      event (received, diagnosis ready, reviewed, new message) in foreground, background and
+      closed, and that tapping one opens the right screen. A release build needs its own
+      signing key's SHA-1 added in Firebase.
+- [ ] iOS: add the Google `REVERSED_CLIENT_ID` URL scheme and the push capability (APNs key in
+      Firebase) if the app is ever built for iPhone.
+
 ## Started, not finished
 
 - [ ] **Fresh-clone portability script** (`testing/portability/fresh_clone.sh`,
