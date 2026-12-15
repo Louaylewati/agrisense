@@ -52,6 +52,10 @@ Workflow: `.github/workflows/ci.yml`
 - Optional: `ADMIN_USERNAME`, `ADMIN_EMAIL` (default to `admin` / `admin@example.com`)
 - Repository/packages permissions allow GHCR push (`GITHUB_TOKEN` with `packages: write`)
 
+## Observed remote run
+
+Commit `e5b0cc3` triggered [run #1](https://github.com/Louaylewati/agrisense/actions/runs/49493157681) on `main`. The workflow parsed and all six jobs were created, but GitHub did not start any runner: the check-run annotation is "The job was not started because your account is locked due to a billing issue." This must be resolved in the GitHub account/billing settings; no workflow change can work around it. Older runs in the repository show the same startup failure.
+
 ## Local-safe behavior
 
 - PRs do not publish or deploy.

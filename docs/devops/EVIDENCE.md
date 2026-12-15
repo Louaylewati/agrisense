@@ -204,4 +204,8 @@ This is why `deploy/scripts/check-monitoring-links.ps1` retries transient failur
 
 The deploy job is manual-only (`workflow_dispatch` with `deploy=true`), uses a dedicated `deploy/k8s/overlays/ci` overlay, writes git-ignored `secrets.env` from GitHub Secrets, creates a GHCR pull secret, pins images to `sha-<commit>`, loads the model into the PVC, and runs a readiness smoke check.
 
-Remote GitHub Actions execution was not run from this local session: committing/pushing and repository secrets (`KUBECONFIG_B64`, `SECRET_KEY`, `POSTGRES_PASSWORD`, `ADMIN_PASSWORD`) are required first. No production deployment is performed automatically.
+The commit `e5b0cc3` was pushed to `origin/main`, and GitHub Actions started run [#1](https://github.com/Louaylewati/agrisense/actions/runs/49493157681). The workflow file itself parsed and all six jobs were created, but every job failed in ~2 seconds with no steps. GitHub's annotation says:
+
+> The job was not started because your account is locked due to a billing issue.
+
+This is a repository-account/billing block, not a workflow/YAML error; the same startup failure is visible on older runs in the repo. Once billing is restored, re-run the workflow. Deploy remains manual (`workflow_dispatch` with `deploy=true`) and requires `KUBECONFIG_B64`, `SECRET_KEY`, `POSTGRES_PASSWORD`, and `ADMIN_PASSWORD`. No production deployment is performed automatically.
