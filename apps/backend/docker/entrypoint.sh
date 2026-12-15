@@ -28,7 +28,21 @@ case "$1" in
     python manage.py collectstatic --noinput -v0
     ;;
   worker)
-    exec python manage.py db_worker --no-reload
+    # Expose Prometheus metrics from the same process as the worker.
+    export WORKER_METRICS_PORT="${WORKER_METRICS_PORT:-9100}"
+    exec python - <<'PY'
+import os
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+import django
+django.setup()
+# Import metrics modules so custom metrics are registered in the default registry.
+import core.metrics  # noqa: F401
+import core.tasks    # noqa: F401
+from prometheus_client import start_http_server
+start_http_server(int(os.environ.get("WORKER_METRICS_PORT", "9100")))
+from django.core.management import call_command
+call_command("db_worker", "--no-reload")
+PY
     ;;
   *)
     exec "$@"

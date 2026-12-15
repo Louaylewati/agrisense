@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: agrisense-worker-metrics
+  namespace: agrisense
+  labels:
+    app.kubernetes.io/name: worker
+    app.kubernetes.io/component: worker
+    monitoring: prometheus
+spec:
+  selector:
+    app.kubernetes.io/name: worker
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: agrisense-backend
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: ["agrisense"]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+      monitoring: prometheus
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: agrisense-worker
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: ["agrisense"]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worker
+      monitoring: prometheus
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s

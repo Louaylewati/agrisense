@@ -1,0 +1,95 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: agrisense-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: agrisense.availability
+      rules:
+        - alert: AgriSenseBackendDown
+          # `or vector(0)` keeps the rule firing after the final target disappears:
+          # sum(up{...}) alone becomes an empty vector when there are no targets.
+          expr: sum(up{namespace="agrisense", job=~".*backend.*"} or vector(0)) < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: AgriSense backend is down
+            description: No backend metrics target is up in namespace agrisense for 2 minutes.
+        - alert: AgriSenseWorkerDown
+          # Fires both when the worker target is down and when its target vanishes (scaled to 0).
+          expr: sum(up{namespace="agrisense", job=~".*worker.*"} or vector(0)) < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: AgriSense prediction worker is down
+            description: No worker metrics target is up in namespace agrisense for 2 minutes.
+        - alert: AgriSensePostgresDown
+          expr: kube_statefulset_status_replicas_ready{namespace="agrisense", statefulset="postgres"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: PostgreSQL is unavailable
+            description: The postgres StatefulSet has no ready replicas.
+        - alert: AgriSensePodRestartingFrequently
+          expr: increase(kube_pod_container_status_restarts_total{namespace="agrisense"}[10m]) > 3
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pod restarting frequently
+            description: A container in namespace agrisense restarted more than 3 times in 10 minutes.
+
+    - name: agrisense.resources
+      rules:
+        - alert: AgriSensePodHighCPU
+          expr: sum(rate(container_cpu_usage_seconds_total{namespace="agrisense", container!="", image!=""}[5m])) by (pod) > 0.8
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: High CPU usage in AgriSense pod
+            description: Pod {{ $labels.pod }} CPU usage is above 0.8 cores for 10 minutes.
+        - alert: AgriSensePodHighMemory
+          expr: sum(container_memory_working_set_bytes{namespace="agrisense", container!="", image!=""}) by (pod) > 900 * 1024 * 1024
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: High memory usage in AgriSense pod
+            description: Pod {{ $labels.pod }} memory working set is above 900Mi for 10 minutes.
+
+    - name: agrisense.application
+      rules:
+        - alert: AgriSenseHighApiErrorRate
+          expr: |
+            (sum(rate(agrisense_http_requests_total{namespace="agrisense",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(agrisense_http_requests_total{namespace="agrisense"}[5m])), 0.001)) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: High API 5xx error rate
+            description: More than 5% of API requests returned 5xx responses for 10 minutes.
+        - alert: AgriSenseHighPredictionLatency
+          expr: histogram_quantile(0.95, sum(rate(agrisense_prediction_duration_seconds_bucket[10m])) by (le)) > 30
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: High prediction processing latency
+            description: p95 prediction processing time is above 30 seconds for 10 minutes.
+        - alert: AgriSensePredictionFailures
+          expr: increase(agrisense_predictions_total{status="error"}[10m]) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Prediction failures detected
+            description: One or more prediction failures occurred in the last 10 minutes.

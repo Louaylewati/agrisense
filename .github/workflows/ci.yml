@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy to Kubernetes (requires KUBECONFIG_B64 + app secrets)"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -11,6 +18,12 @@ concurrency:
 
 permissions:
   contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BACKEND: ghcr.io/${{ github.repository_owner }}/agrisense-backend
+  IMAGE_DASHBOARD: ghcr.io/${{ github.repository_owner }}/agrisense-dashboard
 
 jobs:
   backend:
@@ -88,7 +101,176 @@ jobs:
   docker:
     name: Docker images build
     runs-on: ubuntu-latest
+    needs: [backend, dashboard]
     steps:
       - uses: actions/checkout@v5
-      - run: cp .env.example .env
-      - run: docker compose build
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./apps
+          file: ./apps/backend/Dockerfile
+          push: false
+          tags: agrisense-backend:ci
+          load: true
+      - name: Build dashboard image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/dashboard/Dockerfile
+          push: false
+          tags: agrisense-dashboard:ci
+          load: true
+
+  k8s-validate:
+    name: Kubernetes manifests validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml
+      - name: Validate kustomize manifests (offline)
+        run: python deploy/k8s/validate.py
+
+  publish:
+    name: Publish images to GHCR
+    runs-on: ubuntu-latest
+    needs: [docker, k8s-validate]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && (inputs.deploy == true || inputs.deploy == 'true'))
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Docker metadata (backend)
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_BACKEND }}
+          tags: |
+            type=sha
+            type=ref,event=branch
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Docker metadata (dashboard)
+        id: meta-dashboard
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_DASHBOARD }}
+          tags: |
+            type=sha
+            type=ref,event=branch
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./apps
+          file: ./apps/backend/Dockerfile
+          push: true
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+      - name: Build and push dashboard
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/dashboard/Dockerfile
+          push: true
+          tags: ${{ steps.meta-dashboard.outputs.tags }}
+          labels: ${{ steps.meta-dashboard.outputs.labels }}
+
+  deploy:
+    name: Deploy to Kubernetes (manual/controlled)
+    runs-on: ubuntu-latest
+    needs: [publish]
+    if: github.event_name == 'workflow_dispatch' && (inputs.deploy == true || inputs.deploy == 'true')
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-kubectl@v4
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${KUBECONFIG_B64}" | base64 -d > $HOME/.kube/config
+          kubectl cluster-info
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+      - name: Create app secrets and GHCR pull secret
+        run: |
+          for name in SECRET_KEY POSTGRES_PASSWORD ADMIN_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "Missing GitHub secret: $name"; exit 1; fi
+          done
+          kubectl create namespace agrisense --dry-run=client -o yaml | kubectl apply -f -
+          cat > deploy/k8s/overlays/ci/secrets.env <<EOF
+          SECRET_KEY=${SECRET_KEY}
+          POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+          ADMIN_USERNAME=${ADMIN_USERNAME}
+          ADMIN_EMAIL=${ADMIN_EMAIL}
+          ADMIN_PASSWORD=${ADMIN_PASSWORD}
+          EOF
+          kubectl -n agrisense create secret docker-registry ghcr-creds \
+            --docker-server=ghcr.io \
+            --docker-username="${GITHUB_ACTOR}" \
+            --docker-password="${GITHUB_TOKEN}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n agrisense patch serviceaccount default \
+            -p '{"imagePullSecrets":[{"name":"ghcr-creds"}]}'
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME || 'admin' }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL || 'admin@example.com' }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set image tags to pushed SHA
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          sed -i "s|ghcr.io/OWNER/agrisense-backend|${IMAGE_BACKEND}|g" deploy/k8s/overlays/ci/kustomization.yaml
+          sed -i "s|ghcr.io/OWNER/agrisense-dashboard|${IMAGE_DASHBOARD}|g" deploy/k8s/overlays/ci/kustomization.yaml
+          sed -i "s|sha-REPLACE_ME|sha-${SHORT_SHA}|g" deploy/k8s/overlays/ci/kustomization.yaml
+          kubectl kustomize deploy/k8s/overlays/ci > /tmp/rendered.yaml
+          echo "Rendered images:"
+          grep "image:" /tmp/rendered.yaml | head -n 20
+      - name: Apply manifests
+        run: |
+          kubectl apply -k deploy/k8s/overlays/ci
+          kubectl -n agrisense wait --for=condition=complete job/migrate --timeout=300s
+          kubectl -n agrisense rollout status deploy/backend --timeout=300s
+          kubectl -n agrisense rollout status deploy/worker --timeout=300s
+          kubectl -n agrisense rollout status deploy/dashboard --timeout=300s
+      - name: Load trained model into the model PVC
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          kubectl -n agrisense delete pod model-loader --ignore-not-found --wait=false || true
+          cat <<EOF | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: model-loader
+            namespace: agrisense
+          spec:
+            restartPolicy: Never
+            securityContext: {runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000}
+            containers:
+              - name: loader
+                image: ${IMAGE_BACKEND}:sha-${SHORT_SHA}
+                command: ["sleep", "600"]
+                volumeMounts:
+                  - {name: model, mountPath: /model}
+            volumes:
+              - name: model
+                persistentVolumeClaim: {claimName: model-artifacts}
+          EOF
+          kubectl -n agrisense wait --for=condition=Ready pod/model-loader --timeout=180s
+          kubectl -n agrisense cp apps/ml/artifacts/best_model.pt model-loader:/model/best_model.pt
+          kubectl -n agrisense delete pod model-loader --ignore-not-found
+          kubectl -n agrisense rollout restart deploy/worker
+          kubectl -n agrisense rollout status deploy/worker --timeout=300s
+      - name: Smoke check
+        run: |
+          kubectl -n agrisense get pods
+          kubectl -n agrisense get svc
+          kubectl -n agrisense exec deploy/backend -c backend -- python -c "import urllib.request; req=urllib.request.Request('http://127.0.0.1:8000/api/health/ready/', headers={'Host':'backend'}); print(urllib.request.urlopen(req).read().decode())"

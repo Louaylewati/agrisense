@@ -1,8 +1,9 @@
 # AgriSense on Kubernetes
 
-Manifests for running the same stack as `docker-compose.yml` on Kubernetes, prepared for the
-DevOps project. Written and checked **without a cluster**: nothing here has been applied yet
-(see "Not done yet" below).
+Manifests for running the same stack as `docker-compose.yml` on Kubernetes. This directory contains
+the application manifests (base + local overlay). Monitoring (Prometheus/Grafana/alerts) is provided
+under `deploy/monitoring/` and documented in `docs/devops/`. Validate manifests offline with
+`python deploy/k8s/validate.py`; cluster deployment requires kubectl + a local cluster (kind/minikube) + Docker.
 
 ```
 deploy/k8s/
@@ -32,7 +33,7 @@ deploy/k8s/
 | `web` runs `migrate` at start | Job `migrate`; web and worker pods wait for it (`migrate --check` init container) | Several replicas must not migrate at once |
 | `static` volume shared by backend and nginx | init container `collect-django-static` in each dashboard pod (emptyDir) | Pods cannot easily share a volume |
 | `./apps/ml/artifacts` bind mount | PVC `model-artifacts`, filled once by `deploy.sh` | No host folder in a cluster |
-| healthcheck on `/api/auth/csrf/` | `/api/health/live/` (liveness, no DB) and `/api/health/ready/` (readiness, DB) | A database outage takes pods out of the Service instead of restarting them in a loop |
+| healthcheck on `/api/health/ready/` | `/api/health/live/` (liveness, no DB) and `/api/health/ready/` (readiness, DB) | A database outage takes pods out of the Service instead of restarting them in a loop |
 | `restart: unless-stopped` | Deployments, probes, `rollingUpdate` with `maxUnavailable: 0` | Self-healing, zero-downtime updates |
 | port 8080 on the host | Ingress `agrisense.localhost` | One entry point |
 
@@ -50,7 +51,7 @@ deploy/k8s/deploy.sh
 # open http://agrisense.localhost
 ```
 
-Without an ingress controller: `kubectl -n agrisense port-forward svc/dashboard 8080:80`.
+Without an ingress controller: `kubectl -n agrisense port-forward svc/dashboard 8080:8080`.
 
 ## Checks that run today (no cluster)
 
@@ -68,7 +69,7 @@ npm run test:k8s      # = testing/run.sh k8s: validate.py + container-check.sh
   gunicorn and the worker all run read-only and non-root; readiness 503 / liveness 200 with the
   database down; clean exit on SIGTERM; no download at start.
 
-## Not done yet
+## Notes / follow-ups
 
 - **Apply to a real cluster** (needs downloads: kubectl, kind/minikube/k3d, ingress-nginx).
   Then: schema validation (`kubectl apply --dry-run=server` or kubeconform), run `deploy.sh`,

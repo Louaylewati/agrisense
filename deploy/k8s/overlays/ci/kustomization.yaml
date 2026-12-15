@@ -1,0 +1,23 @@
+# GitHub Actions deploy overlay.
+#
+# The workflow writes the git-ignored secrets.env from GitHub Secrets, replaces
+# the image tags with the SHA pushed to GHCR, then applies this overlay.
+# It is intentionally separate from the local overlay so CI never depends on a
+# developer's local demo secrets.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agrisense
+resources:
+  - ../../base
+images:
+  - name: agrisense-backend
+    newName: ghcr.io/OWNER/agrisense-backend
+    newTag: sha-REPLACE_ME
+  - name: agrisense-dashboard
+    newName: ghcr.io/OWNER/agrisense-dashboard
+    newTag: sha-REPLACE_ME
+secretGenerator:
+  - name: agrisense-secrets
+    namespace: agrisense
+    envs:
+      - secrets.env

@@ -52,22 +52,30 @@ spec:
           image: agrisense-dashboard
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
           livenessProbe:
-            httpGet: {path: /, port: http}
+            httpGet: {path: /healthz, port: http}
             periodSeconds: 15
           readinessProbe:
-            httpGet: {path: /, port: http}
+            httpGet: {path: /healthz, port: http}
             periodSeconds: 5
           resources:
             requests: {cpu: 50m, memory: 32Mi}
             limits: {memory: 128Mi}
-          # The official nginx image starts as root to bind port 80, then drops to the nginx user.
-          # Follow-up: switch to nginx-unprivileged (port 8080) to run fully non-root.
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
           volumeMounts:
             - {name: static, mountPath: /srv/static, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: nginx-cache, mountPath: /var/cache/nginx}
+            - {name: nginx-run, mountPath: /var/run}
       volumes:
         - {name: static, emptyDir: {}}
         - {name: tmp, emptyDir: {}}
+        - {name: nginx-cache, emptyDir: {}}
+        - {name: nginx-run, emptyDir: {}}

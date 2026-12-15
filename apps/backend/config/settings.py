@@ -1,6 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 
+import socket
 from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,8 +9,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost", cast=Csv())
+# Allow Kubernetes pod IP/hostname scraping (Prometheus) and health probes without opening wildcard hosts.
+try:
+    _hosts = [config("POD_IP", default=""), "127.0.0.1", socket.gethostname(), socket.gethostbyname(socket.gethostname())]
+except Exception:
+    _hosts = [config("POD_IP", default=""), "127.0.0.1"]
+for _host in _hosts:
+    if _host and _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
 
 INSTALLED_APPS = [
+    "django_prometheus",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -32,6 +42,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "csp.middleware.CSPMiddleware",
@@ -43,6 +54,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "auditlog.middleware.AuditlogMiddleware",
     "axes.middleware.AxesMiddleware",
+    "core.metrics.AgriSenseMetricsMiddleware",
+    "django_prometheus.middleware.PrometheusAfterMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -68,7 +81,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 if config("POSTGRES_DB", default=""):
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql",
+            "ENGINE": "django_prometheus.db.backends.postgresql",
             "NAME": config("POSTGRES_DB"),
             "USER": config("POSTGRES_USER", default="agrisense"),
             "PASSWORD": config("POSTGRES_PASSWORD", default=""),

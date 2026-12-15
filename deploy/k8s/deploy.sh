@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # Deploys AgriSense to the current kubectl context (a local kind, minikube or k3d cluster).
 #
 #   deploy/k8s/deploy.sh            # build images, load them, apply, load the model, wait
@@ -38,7 +38,7 @@ for image in "agrisense-backend:$TAG" "agrisense-dashboard:$TAG"; do
     kind-*)     kind load docker-image "$image" --name "${context#kind-}" ;;
     minikube)   minikube image load "$image" ;;
     k3d-*)      k3d image import "$image" -c "${context#k3d-}" ;;
-    *)          echo "Context '$context': assuming the cluster shares Docker's images (Docker Desktop)." ;;
+    *)          echo "Context '$context': assuming the cluster shares Docker's images (Docker Desktop/k3s)." ;;
   esac
 done
 
@@ -46,6 +46,11 @@ say "Apply the manifests (overlay: $OVERLAY)"
 # Jobs are immutable: remove the previous migration run so this deployment runs its own.
 kc delete job migrate --ignore-not-found
 kubectl apply -k "$K8S/overlays/$OVERLAY"
+# Give the API a moment to register the newly created Job before waiting.
+sleep 2
+# Give the API a moment to register the newly created Job before waiting.
+sleep 2
+sleep 2
 
 say "Load the trained model into its volume (once)"
 if [[ -f "$MODEL" ]]; then
@@ -87,5 +92,6 @@ say "Ready"
 kc get pods
 echo
 echo "Open http://agrisense.localhost (needs an ingress controller), or without one:"
-echo "  kubectl -n $NS port-forward svc/dashboard 8080:80   # then http://localhost:8080"
+echo "  kubectl -n $NS port-forward svc/dashboard 8080:8080   # then http://localhost:8080"
 echo "  (with port-forward, set FRONTEND_ORIGIN=http://localhost:8080 in the ConfigMap)"
+echo "Monitoring (after install): Prometheus http://127.0.0.1:30090 Grafana http://127.0.0.1:30300"

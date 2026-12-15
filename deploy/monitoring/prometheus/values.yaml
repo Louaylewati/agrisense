@@ -1,0 +1,84 @@
+# Helm values for kube-prometheus-stack (local kind/minikube demo).
+# Installs Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics.
+# Usage:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm repo update
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f deploy/monitoring/prometheus/values.yaml
+
+grafana:
+  adminPassword: admin
+  service:
+    type: NodePort
+    nodePort: 30300
+  defaultDashboardsEnabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      folder: /var/lib/grafana/dashboards/agrisense
+      searchNamespace: ALL
+
+# The operator's health endpoint is served over TLS on port 10250. On a busy
+# laptop/kind node a 1s probe can time out and cause needless restarts, so give
+# it a realistic budget and pin small resource requests for reproducible demos.
+prometheusOperator:
+  livenessProbe:
+    failureThreshold: 10
+    initialDelaySeconds: 30
+    periodSeconds: 20
+    timeoutSeconds: 10
+  readinessProbe:
+    failureThreshold: 10
+    initialDelaySeconds: 10
+    periodSeconds: 20
+    timeoutSeconds: 10
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 512Mi}
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 2d
+
+alertmanager:
+  enabled: true
+  service:
+    type: NodePort
+    nodePort: 30093
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: ["alertname", "namespace", "service"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 2h
+      routes:
+        - matchers:
+            - severity =~ "critical|warning"
+          receiver: "null"
+    receivers:
+      - name: "null"
+    # To deliver alerts externally, replace receiver "null" with email/slack/webhook config.
+    # Example (Slack webhook): see docs/devops/PROMETHEUS.md.
+
+# Local clusters often lack some control-plane components; disable noisy targets.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

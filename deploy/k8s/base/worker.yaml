@@ -1,5 +1,6 @@
 # Prediction worker: takes queued diagnoses from the database and runs the model.
-# No HTTP port, so no HTTP probe: if it crashes, the container exits and Kubernetes restarts it.
+# Port 9100 is Prometheus-only (not an app HTTP API), so no HTTP probe: a crash
+# exits the container and Kubernetes restarts it.
 # Queued tasks live in PostgreSQL, so nothing is lost while it restarts (REL-7).
 apiVersion: apps/v1
 kind: Deployment
@@ -15,6 +16,10 @@ spec:
       labels:
         app.kubernetes.io/name: worker
         app.kubernetes.io/component: worker
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+        prometheus.io/path: "/metrics"
     spec:
       # Lets a diagnosis in progress finish after SIGTERM.
       terminationGracePeriodSeconds: 60
@@ -27,6 +32,11 @@ spec:
         - name: wait-for-migrations
           image: agrisense-backend
           command: ["sh", "-c", "until python manage.py migrate --check >/dev/null 2>&1; do echo 'waiting for migrations'; sleep 3; done"]
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
           envFrom:
             - configMapRef: {name: agrisense-config}
             - secretRef: {name: agrisense-secrets}
@@ -43,6 +53,14 @@ spec:
         - name: worker
           image: agrisense-backend
           args: ["worker"]
+          ports:
+            - name: metrics
+              containerPort: 9100
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
           envFrom:
             - configMapRef: {name: agrisense-config}
             - secretRef: {name: agrisense-secrets}

@@ -14,8 +14,12 @@ data:
   POSTGRES_PORT: "5432"
   POSTGRES_DB: "agrisense"
   POSTGRES_USER: "agrisense"
-  GUNICORN_WORKERS: "3"
+  GUNICORN_WORKERS: "2"
+  # Gunicorn 26 writes its control socket under $HOME; /home is read-only in the pods.
+  HOME: "/tmp"
   # Migrations run once in the migrate Job, never in the web pods (several replicas).
   RUN_MIGRATIONS: "0"
   # Static files are collected by the dashboard pod's init container and served by its nginx.
   RUN_COLLECTSTATIC: "0"
+  WORKER_METRICS_PORT: "9100"
+  METRICS_ENABLED: "true"

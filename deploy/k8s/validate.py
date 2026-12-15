@@ -26,14 +26,12 @@ K8S = ROOT / "deploy" / "k8s"
 WORKLOADS = {"Deployment", "StatefulSet", "Job"}
 # Containers allowed without HTTP probes, with the reason (printed in the report).
 NO_PROBE = {
-    "worker": "no HTTP port; a crash exits the container and Kubernetes restarts it",
+    "worker": "Prometheus metrics port only; a crash exits the container and Kubernetes restarts it",
     "migrate": "a Job, not a long-running service",
 }
 # Pods allowed to start as root, with the reason.
 ROOT_ALLOWED = {
     "postgres": "the official image starts as root, then runs as the postgres user",
-    "dashboard": "the official nginx image binds port 80 as root, then drops to nginx "
-    "(follow-up: nginx-unprivileged)",
 }
 
 errors: list[str] = []
@@ -213,7 +211,8 @@ def check(overlay: str) -> None:
                     error(f"{where}: needs both a liveness and a readiness probe")
             for probe in filter(None, [*probes.values(), container.get("startupProbe")]):
                 path = probe.get("httpGet", {}).get("path")
-                if path and path != "/" and path.lstrip("/") not in urls:
+                # Only Django containers must expose Django URL paths; nginx/static containers may use /healthz etc.
+                if image.startswith("agrisense-backend") and path and path != "/" and path.lstrip("/") not in urls:
                     error(f"{where}: probe path {path} is not a Django URL")
 
     for name in ROOT_ALLOWED:

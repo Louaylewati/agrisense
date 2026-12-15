@@ -8,7 +8,7 @@ RUN npm ci --workspace dashboard --include-workspace-root=false
 COPY apps/dashboard apps/dashboard
 RUN npm run build --workspace dashboard
 
-FROM nginx:1.29-alpine
-COPY apps/dashboard/docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /repo/apps/dashboard/dist/dashboard/browser /usr/share/nginx/html
-EXPOSE 80
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+COPY --chown=101:101 apps/dashboard/docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build --chown=101:101 /repo/apps/dashboard/dist/dashboard/browser /usr/share/nginx/html
+EXPOSE 8080

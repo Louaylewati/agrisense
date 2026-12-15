@@ -22,6 +22,11 @@ spec:
         - name: migrate
           image: agrisense-backend
           args: ["migrate"]
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
           envFrom:
             - configMapRef: {name: agrisense-config}
             - secretRef: {name: agrisense-secrets}
