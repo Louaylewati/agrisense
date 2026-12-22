@@ -4,7 +4,7 @@ from datetime import timedelta
 from auditlog.models import LogEntry
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Avg, Count, F, ProtectedError
+from django.db.models import Avg, Count, F, OuterRef, ProtectedError, Subquery
 from django.db.models.functions import Coalesce, TruncDate
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -20,6 +20,7 @@ from accounts.permissions import IsAdmin, IsAgronomist, IsFarmer
 from .filters import SubmissionFilter
 from .inference import InferenceUnavailable
 from .models import Correction, Crop, Diagnosis, Disease, Message, Region, Submission
+from .notifications import NEW_MESSAGE, REVIEW_DONE, SUBMISSION_RECEIVED, notify_farmer_on_commit
 from .serializers import (
     CropSerializer,
     DiseaseSerializer,
@@ -63,6 +64,23 @@ def visible_submissions(user):
     if user.role == "farmer":
         return submissions.filter(farmer=user)
     return submissions
+
+
+def with_chat_summary(submissions):
+    """Adds each case's message count and latest message id (the conversation list needs them).
+
+    Kept apart from visible_submissions so row-locking queries stay free of subqueries.
+    """
+    thread = Message.objects.filter(submission=OuterRef("pk"))
+    return submissions.annotate(
+        message_count=Coalesce(
+            Subquery(
+                thread.order_by().values("submission").annotate(total=Count("id")).values("total")[:1]
+            ),
+            0,
+        ),
+        last_message_id=Subquery(thread.order_by("-created_at", "-id").values("id")[:1]),
+    )
 
 
 class ReferenceListView(generics.ListCreateAPIView):
@@ -145,7 +163,7 @@ class SubmissionListCreateView(generics.ListCreateAPIView):
         return (IsAuthenticated(),)
 
     def get_queryset(self):
-        return visible_submissions(self.request.user)
+        return with_chat_summary(visible_submissions(self.request.user))
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -157,13 +175,15 @@ class SubmissionListCreateView(generics.ListCreateAPIView):
                 submission = serializer.save(farmer=request.user)
                 # The worker diagnoses it; the farmer polls the submission until it is diagnosed.
                 # With the database backend the task row commits with this transaction.
+                # Confirms the request on the farmer's phone (push notification).
+                notify_farmer_on_commit(submission, SUBMISSION_RECEIVED)
                 predict_submission.enqueue(submission.pk)
         except Exception:
             if serializer.instance is not None:
                 serializer.instance.image.delete(save=False)
             raise
 
-        submission = visible_submissions(request.user).get(pk=submission.pk)
+        submission = with_chat_summary(visible_submissions(request.user)).get(pk=submission.pk)
         return Response(self.get_serializer(submission).data, status=status.HTTP_201_CREATED)
 
 
@@ -178,7 +198,7 @@ class SubmissionDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = SubmissionSerializer
 
     def get_queryset(self):
-        return visible_submissions(self.request.user)
+        return with_chat_summary(visible_submissions(self.request.user))
 
     def check_change_allowed(self, submission):
         user = self.request.user
@@ -196,7 +216,7 @@ class SubmissionDetailView(generics.RetrieveUpdateDestroyAPIView):
         with transaction.atomic():
             # Lock the row so the worker cannot diagnose it half-way through the edit.
             submission = get_object_or_404(
-                self.get_queryset().select_for_update(of=("self",)), pk=kwargs["pk"]
+                visible_submissions(request.user).select_for_update(of=("self",)), pk=kwargs["pk"]
             )
             self.check_change_allowed(submission)
             serializer = SubmissionUpdateSerializer(submission, data=request.data, partial=partial)
@@ -208,7 +228,7 @@ class SubmissionDetailView(generics.RetrieveUpdateDestroyAPIView):
     def destroy(self, request, *args, **kwargs):
         with transaction.atomic():
             submission = get_object_or_404(
-                self.get_queryset().select_for_update(of=("self",)), pk=kwargs["pk"]
+                visible_submissions(request.user).select_for_update(of=("self",)), pk=kwargs["pk"]
             )
             self.check_change_allowed(submission)
             image = submission.image
@@ -256,7 +276,7 @@ class SubmissionPredictionView(APIView):
             record_prediction_error(submission, error)
             raise ModelUnavailableResponse(str(error)) from error
 
-        submission = visible_submissions(request.user).get(pk=pk)
+        submission = with_chat_summary(visible_submissions(request.user)).get(pk=pk)
         return Response(SubmissionSerializer(submission, context={"request": request}).data)
 
 
@@ -287,8 +307,9 @@ class SubmissionReviewView(APIView):
                 notes=review.validated_data["notes"].strip(),
             )
             submission.save(update_fields=("status", "updated_at"))
+            notify_farmer_on_commit(submission, REVIEW_DONE)
 
-        submission = visible_submissions(request.user).get(pk=pk)
+        submission = with_chat_summary(visible_submissions(request.user)).get(pk=pk)
         return Response(SubmissionSerializer(submission, context={"request": request}).data)
 
 
@@ -302,7 +323,7 @@ class SubmissionCloseView(APIView):
             submission.closed_at = timezone.now()
             submission.save(update_fields=("status", "closed_at", "updated_at"))
 
-        submission = visible_submissions(request.user).get(pk=pk)
+        submission = with_chat_summary(visible_submissions(request.user)).get(pk=pk)
         return Response(SubmissionSerializer(submission, context={"request": request}).data)
 
 
@@ -342,7 +363,10 @@ class SubmissionMessagesView(generics.ListCreateAPIView):
             raise serializers.ValidationError(
                 {"detail": "This case is closed, so its chat is read-only."}
             )
-        serializer.save(submission=submission, sender=self.request.user)
+        message = serializer.save(submission=submission, sender=self.request.user)
+        # The farmer hears about answers from the agronomists, not about their own messages.
+        if message.sender_id != submission.farmer_id:
+            notify_farmer_on_commit(submission, NEW_MESSAGE, message_id=message.pk)
 
 
 class StatsView(APIView):

@@ -1,0 +1,15 @@
+\begin{tikzpicture}
+\node[circle, draw=umlborder, fill=ucfill, very thick, minimum size=3.4cm, align=center, font=\small\bfseries] (SYS) at (0,0) {AgriSense\\platform};
+\pic (F)  at (-7,2.2)  {actor=Farmer};
+\pic (AG) at (7,2.2)   {actor=Agronomist};
+\pic (AD) at (7,-2.6)  {actor=Admin};
+\node[device, text width=3.6cm, minimum height=1.2cm] (FB) at (-7,-2.6) {\stereo{external system}\textbf{Firebase}\\Authentication, Cloud Messaging};
+\draw[flow] (-6.4,2.6) -- node[above, sloped, font=\scriptsize, align=center]{leaf photos, crop and region,\\chat messages} (SYS.150);
+\draw[flow] (SYS.170) -- node[below, sloped, font=\scriptsize, align=center]{diagnosis, advice,\\agronomist verdict, replies} (-6.4,1.9);
+\draw[flow] (SYS.30) -- node[above, sloped, font=\scriptsize, align=center]{review queue, photos,\\trends, map, model performance} (6.4,2.6);
+\draw[flow] (6.4,1.9) -- node[below, sloped, font=\scriptsize, align=center]{verified label, notes,\\chat replies} (SYS.10);
+\draw[flow] (6.4,-2.2) -- node[above, sloped, font=\scriptsize, align=center]{roles, account status,\\crops, regions, diseases} (SYS.-20);
+\draw[flow] (SYS.-40) -- node[below, sloped, font=\scriptsize]{audit log} (6.4,-2.9);
+\draw[flow] (FB.north east) -- node[above, sloped, font=\scriptsize, align=center]{verified identity\\(ID token)} (SYS.200);
+\draw[flow] (SYS.230) -- node[below, sloped, font=\scriptsize]{push notifications} (FB.east);
+\end{tikzpicture}

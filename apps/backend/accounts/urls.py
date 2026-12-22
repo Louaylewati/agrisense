@@ -4,6 +4,9 @@ from .views import (
     CsrfCookieView,
     CurrentUserView,
     DevCredentialsView,
+    DeviceRegistrationView,
+    DeviceUnregistrationView,
+    FirebaseTokenView,
     LoginView,
     LogoutView,
     RefreshView,
@@ -27,4 +30,9 @@ urlpatterns = [
     path("token/register/", TokenRegistrationView.as_view(), name="auth-token-register"),
     path("token/refresh/", TokenRefreshView.as_view(), name="auth-token-refresh"),
     path("token/logout/", TokenLogoutView.as_view(), name="auth-token-logout"),
+    # Mobile app: Firebase Authentication proves the identity, AgriSense issues the tokens.
+    path("token/firebase/", FirebaseTokenView.as_view(), name="auth-token-firebase"),
+    # Mobile app: push notification devices.
+    path("devices/", DeviceRegistrationView.as_view(), name="auth-devices"),
+    path("devices/unregister/", DeviceUnregistrationView.as_view(), name="auth-devices-unregister"),
 ]

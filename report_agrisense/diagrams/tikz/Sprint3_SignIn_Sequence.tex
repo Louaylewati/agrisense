@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\seqpart[actor]{F}{0}{Farmer}
+\seqpart{LS}{2.6}{LoginScreen}
+\seqpart{AC}{5.4}{AuthController}
+\seqpart{FB}{8.4}{Firebase\\Authentication}
+\seqpart{API}{11.6}{AgriSense API}
+\seqpart[db]{DB}{14.6}{PostgreSQL}
+\seqstart
+\msg{F}{LS}{e-mail and password (or Google)}
+\msg{LS}{AC}{signInWithEmail()}
+\msg{AC}{FB}{sign in}
+\ret{FB}{AC}{Firebase ID token}
+\msg{AC}{API}{POST /api/auth/token/firebase/}
+\selfmsg{API}{verify the token with\\Google's public keys}
+\msg{API}{DB}{find or create the farmer}
+\ret{DB}{API}{user}
+\fragopen{a}
+\ret{API}{AC}{401: sign-in could not be verified}
+\fragelse{3.9}{15.6}{[account is not a farmer]}
+\selfmsg{AC}{refuse: use the web dashboard}
+\fragelse{3.9}{15.6}{[else]}
+\ret{API}{AC}{200: access + refresh tokens, user}
+\selfmsg{AC}{save tokens in the TokenStore}
+\fragclose{a}{3.9}{15.6}{alt}{[invalid token]}
+\ret{AC}{LS}{signed in}
+\ret{LS}{F}{home screen}
+\seqlifelines{F,LS,AC,FB,API,DB}
+\end{tikzpicture}

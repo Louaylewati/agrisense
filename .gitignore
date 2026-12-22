@@ -82,4 +82,8 @@ Thumbs.db
 deploy/k8s/overlays/*/secrets.env
 
 # Fresh clones made by testing/portability/fresh_clone.sh (deleted after each run)
-testing/portability/.work/
+#testing/portability/.work/
+
+# Firebase service-account key and other local secret files
+/secrets/
+/docker-compose.override.yml

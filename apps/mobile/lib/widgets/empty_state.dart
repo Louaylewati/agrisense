@@ -21,6 +21,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -31,36 +32,51 @@ class EmptyState extends StatelessWidget {
               width: 76,
               height: 76,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: p.brand.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: AppColors.primary),
+              child: Icon(icon, size: 36, color: p.brand),
             ),
             const SizedBox(height: 18),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: p.ink),
             ),
             const SizedBox(height: 6),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: AppColors.muted, height: 1.4),
+              style: TextStyle(fontSize: 14, color: p.muted, height: 1.4),
             ),
             if (actionLabel != null && onAction != null) ...<Widget>[
               const SizedBox(height: 20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A full-height [EmptyState] that still scrolls, so pull-to-refresh works on it.
+class ScrollableEmptyState extends StatelessWidget {
+  const ScrollableEmptyState({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: <Widget>[
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: child,
+          ),
+        ],
       ),
     );
   }

@@ -241,6 +241,19 @@ can replace the default `User` model with your own.
   class (`accounts/authentication.py → CookieJWTAuthentication`) reads the `access` cookie and
   **checks the CSRF token**.
 - **Refresh tokens** are rotated and blacklisted after use (the `token_blacklist` app).
+- **Mobile app: Bearer tokens.** The Flutter app gets the same JWTs in the JSON body and sends
+  `Authorization: Bearer <access>` (`/api/auth/token/…`); no cookies or CSRF are involved.
+- **Firebase sign-in for the mobile app** (`accounts/firebase.py`, `FirebaseTokenView`). The app
+  signs in with Firebase Authentication and posts the Firebase ID token to
+  `/api/auth/token/firebase/`. Django verifies it with `google-auth` against Google's public
+  keys (signature, expiry, audience and issuer = `FIREBASE_PROJECT_ID`, a user ID), so no
+  service-account key is needed for this. The user is found by `User.firebase_uid`, else linked
+  by verified email, else created as a farmer with no usable password; the view then returns
+  normal AgriSense tokens.
+- **Push devices:** `DeviceToken` stores each phone's Firebase installation ID and language
+  (`/api/auth/devices/`). `core/notifications.py` queues a background task after the database
+  commit, which sends the message with `firebase-admin` (needs `FIREBASE_CREDENTIALS`) and
+  deletes devices Firebase reports as gone.
 
 ---
 
@@ -363,6 +376,8 @@ admin site's) from **media** files (files uploaded by users).
 | `psycopg2-binary` | PostgreSQL driver |
 | `Pillow` | Image handling (`ImageField`) |
 | `gunicorn` | Production server (WSGI) |
+| `firebase-admin` | Sending push notifications through Firebase Cloud Messaging |
+| `google-auth` | Verifying Firebase ID tokens from the mobile app (installed with `firebase-admin`) |
 
 Features DRF provides through the settings: **pagination** (20 per page), **search**
 (`?search=`), **ordering** (`?ordering=`), and **throttling** (30 requests/min for anonymous

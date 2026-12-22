@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "578400528244",
+    "project_id": "agrisense-262ea",
+    "storage_bucket": "agrisense-262ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:578400528244:android:b2f1269413abffe03aae21",
+        "android_client_info": {
+          "package_name": "com.agrisense.agrisense"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "578400528244-ippvrgnd2rr40girqptht08r6qvafc4c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.agrisense.agrisense",
+            "certificate_hash": "59a3cf83fa587ca9a2567b2e921c17b601d16b58"
+          }
+        },
+        {
+          "client_id": "578400528244-9pkfv09uk64i8i4b3avkvem37i2qtdg9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAv5wmExO-grQpX7nqheBrV7IaOiy4wIsM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "578400528244-9pkfv09uk64i8i4b3avkvem37i2qtdg9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

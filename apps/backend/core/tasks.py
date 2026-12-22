@@ -8,6 +8,7 @@ from rest_framework import serializers
 
 from .inference import InferenceUnavailable, predict_leaf_image
 from .models import Diagnosis, Disease, Submission
+from .notifications import DIAGNOSIS_READY, notify_farmer_on_commit
 from .serializers import PredictionResultSerializer
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ def apply_prediction(submission):
         locked.advance_to(Submission.Status.DIAGNOSED)
         locked.prediction_error = ""
         locked.save(update_fields=("status", "prediction_error", "updated_at"))
+        notify_farmer_on_commit(locked, DIAGNOSIS_READY)
     return True
 
 

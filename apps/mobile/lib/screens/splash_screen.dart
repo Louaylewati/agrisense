@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_config.dart';
-import '../../core/theme.dart';
+import '../core/theme.dart';
+import '../l10n/app_localizations.dart';
+import '../widgets/leaf_animation.dart';
 
 /// Shown while the stored session is being restored.
 class SplashScreen extends StatelessWidget {
@@ -9,46 +10,28 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: <Color>[AppColors.primaryDark, AppColors.accent],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Icon(Icons.eco_rounded, color: Colors.white, size: 46),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              AppConfig.appName,
+            const LeafAnimation(size: 140),
+            const SizedBox(height: 12),
+            Text(
+              l.appName,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
-                color: AppColors.ink,
+                color: p.ink,
                 letterSpacing: 0.4,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              AppConfig.appTagline,
-              style: TextStyle(fontSize: 13, color: AppColors.muted),
-            ),
+            Text(l.appTagline, style: TextStyle(fontSize: 13, color: p.muted)),
             const SizedBox(height: 28),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.4),
-            ),
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
           ],
         ),
       ),

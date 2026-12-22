@@ -1,3 +1,4 @@
+import 'chat_message.dart';
 import 'diagnosis.dart';
 
 /// Where a submission is in the backend workflow. It only moves forward.
@@ -25,6 +26,8 @@ class Submission {
     this.diagnosis,
     this.verifiedLabel,
     this.closedAt,
+    this.messageCount = 0,
+    this.lastMessage,
   });
 
   final int id;
@@ -46,6 +49,31 @@ class Submission {
   final DateTime updatedAt;
   final DateTime? closedAt;
 
+  /// Size of the case's conversation, and its newest message (for the chat list).
+  final int messageCount;
+  final ChatMessage? lastMessage;
+
+  /// When the case last saw activity: its newest message, else its submission.
+  DateTime get lastActivity => lastMessage?.createdAt ?? submittedAt;
+
+  /// This case after new messages appeared in its conversation.
+  Submission withNewMessages(int added, ChatMessage newest) => Submission(
+        id: id,
+        cropName: cropName,
+        status: status,
+        submittedAt: submittedAt,
+        updatedAt: updatedAt,
+        regionName: regionName,
+        description: description,
+        imageUrl: imageUrl,
+        predictionError: predictionError,
+        diagnosis: diagnosis,
+        verifiedLabel: verifiedLabel,
+        closedAt: closedAt,
+        messageCount: messageCount + added,
+        lastMessage: newest,
+      );
+
   /// The server's worker is still running the model on this photo.
   bool get awaitingModel => status == SubmissionStatus.submitted && predictionError.isEmpty;
 
@@ -59,9 +87,13 @@ class Submission {
 
   String get title => regionName == null ? cropName : '$cropName · $regionName';
 
+  /// Hero tag shared by the photo in lists and on the detail screen.
+  String get heroTag => 'submission-photo-$id';
+
   factory Submission.fromJson(Map<String, dynamic> json) {
     final Object? diagnosis = json['diagnosis'];
     final Object? closedAt = json['closed_at'];
+    final Object? lastMessage = json['last_message'];
     return Submission(
       id: (json['id'] as num).toInt(),
       cropName: json['crop_name'] as String? ?? '',
@@ -75,6 +107,13 @@ class Submission {
       submittedAt: parseDate(json['submitted_at']),
       updatedAt: parseDate(json['updated_at']),
       closedAt: closedAt == null ? null : parseDate(closedAt),
+      messageCount: (json['message_count'] as num?)?.toInt() ?? 0,
+      lastMessage: lastMessage is Map
+          ? ChatMessage.fromJson(<String, dynamic>{
+              ...Map<String, dynamic>.from(lastMessage),
+              'submission': json['id'],
+            })
+          : null,
     );
   }
 }

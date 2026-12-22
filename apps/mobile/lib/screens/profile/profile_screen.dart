@@ -3,131 +3,155 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_config.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/app_user.dart';
 import '../../services/auth_controller.dart';
 import '../../services/submission_controller.dart';
+import '../../widgets/shell_app_bar.dart';
+import '../home/home_shell.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final AppUser? user = context.watch<AuthController>().user;
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
+    final AuthController auth = context.watch<AuthController>();
+    final AppUser? user = auth.user;
     final SubmissionController submissions = context.watch<SubmissionController>();
 
-    if (user == null) {
-      return const Center(child: Text('Not signed in'));
-    }
-
-    final String role = '${user.role[0].toUpperCase()}${user.role.substring(1)}';
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
-      children: <Widget>[
-        Center(
-          child: Column(
-            children: <Widget>[
-              CircleAvatar(
-                radius: 38,
-                backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                child: Text(
-                  user.initials,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                user.displayName,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                user.email,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$role account',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-            ],
+    return Scaffold(
+      appBar: ShellAppBar(
+        title: Text(l.navMyProfile),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l.navSettings,
+            onPressed: () => HomeShell.maybeOf(context)?.openSettings(),
+            icon: const Icon(Icons.settings_outlined),
           ),
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: <Widget>[
-            _MiniStat(label: 'Submitted', value: '${submissions.total}'),
-            const SizedBox(width: 10),
-            _MiniStat(label: 'Reviewed', value: '${submissions.reviewedCount}'),
-          ],
-        ),
-        const SizedBox(height: 24),
-        const _SectionTitle('Account details'),
-        const SizedBox(height: 10),
-        _Panel(
-          children: <Widget>[
-            _InfoRow(icon: Icons.badge_outlined, label: 'Full name', value: user.fullName.isEmpty ? '—' : user.fullName),
-            _InfoRow(icon: Icons.person_outline_rounded, label: 'Username', value: user.username),
-            _InfoRow(icon: Icons.mail_outline_rounded, label: 'Email', value: user.email),
-          ],
-        ),
-        const SizedBox(height: 26),
-        const _SectionTitle('App & connection'),
-        const SizedBox(height: 10),
-        const _Panel(
-          children: <Widget>[
-            _InfoRow(icon: Icons.dns_outlined, label: 'Server', value: AppConfig.apiBaseUrl),
-            _InfoRow(
-              icon: Icons.info_outline_rounded,
-              label: 'Version',
-              value: '${AppConfig.appName} ${AppConfig.appVersion}',
+        ],
+      ),
+      body: user == null
+          ? Center(child: Text(l.notSignedIn))
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+              children: <Widget>[
+                Center(
+                  child: Column(
+                    children: <Widget>[
+                      CircleAvatar(
+                        radius: 38,
+                        backgroundColor: p.brand.withValues(alpha: 0.14),
+                        child: Text(
+                          user.initials,
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: p.brand,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        user.displayName,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: p.ink),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        user.email,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12.5, color: p.muted),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: p.brand.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          l.farmerAccount,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: p.brand,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: <Widget>[
+                    _MiniStat(label: l.statSubmitted, value: '${submissions.total}'),
+                    const SizedBox(width: 10),
+                    _MiniStat(label: l.statReviewed, value: '${submissions.reviewedCount}'),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _SectionTitle(l.accountDetails),
+                const SizedBox(height: 10),
+                _Panel(
+                  children: <Widget>[
+                    _InfoRow(
+                      icon: Icons.badge_outlined,
+                      label: l.fullNameLabel,
+                      value: user.fullName.isEmpty ? '—' : user.fullName,
+                    ),
+                    _InfoRow(
+                      icon: Icons.person_outline_rounded,
+                      label: l.username,
+                      value: user.username,
+                    ),
+                    _InfoRow(icon: Icons.mail_outline_rounded, label: l.emailLabel, value: user.email),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                _SectionTitle(l.appAndConnection),
+                const SizedBox(height: 10),
+                _Panel(
+                  children: <Widget>[
+                    ListTile(
+                      leading: const Icon(Icons.settings_outlined, size: 20),
+                      title: Text(l.navSettings, style: const TextStyle(fontSize: 13.5)),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      dense: true,
+                      onTap: () => HomeShell.maybeOf(context)?.openSettings(),
+                    ),
+                    _InfoRow(icon: Icons.dns_outlined, label: l.server, value: AppConfig.apiBaseUrl),
+                    _InfoRow(
+                      icon: Icons.info_outline_rounded,
+                      label: l.version,
+                      value: '${l.appName} ${AppConfig.appVersion}',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () => context.read<AuthController>().logout(),
+                  icon: const Icon(Icons.logout_rounded, size: 20),
+                  label: Text(l.signOut),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: p.danger,
+                    side: BorderSide(color: p.danger),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l.profileFootnote,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 10.5, color: p.muted, height: 1.4),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        OutlinedButton.icon(
-          onPressed: () => context.read<AuthController>().logout(),
-          icon: const Icon(Icons.logout_rounded, size: 20),
-          label: const Text('Sign out'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.danger,
-            side: const BorderSide(color: AppColors.danger),
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'AgriSense — final-year capstone project. AI diagnoses are decision '
-          'support and do not replace an agronomist\'s assessment.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.4),
-        ),
-      ],
     );
   }
 }
 
-/// A white rounded box listing rows separated by thin dividers.
+/// A rounded box listing rows separated by thin dividers.
 class _Panel extends StatelessWidget {
   const _Panel({required this.children});
 
@@ -135,11 +159,14 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
+    final AppPalette p = context.palette;
+    // A Material (not a coloured Container) so the rows' ink splashes show.
+    return Material(
+      color: p.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        side: BorderSide(color: p.border),
       ),
       child: Column(
         children: <Widget>[
@@ -162,51 +189,38 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        color: AppColors.ink,
-      ),
+      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.palette.ink),
     );
   }
 }
 
 class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.label,
-    required this.value,
-  });
+  const _MiniStat({required this.label, required this.value});
 
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: p.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: p.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, color: AppColors.muted),
-            ),
+            Text(label, style: TextStyle(fontSize: 11, color: p.muted)),
             const SizedBox(height: 3),
             Text(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink),
             ),
           ],
         ),
@@ -216,11 +230,7 @@ class _MiniStat extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  const _InfoRow({required this.icon, required this.label, required this.value});
 
   final IconData icon;
   final String label;
@@ -228,23 +238,21 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: <Widget>[
-          Icon(icon, size: 18, color: AppColors.muted),
+          Icon(icon, size: 18, color: p.muted),
           const SizedBox(width: 10),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
-          ),
-          const Spacer(),
-          Flexible(
+          Text(label, style: TextStyle(fontSize: 12.5, color: p.ink)),
+          const SizedBox(width: 12),
+          Expanded(
             child: Text(
               value,
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+              style: TextStyle(fontSize: 11.5, color: p.muted),
             ),
           ),
         ],

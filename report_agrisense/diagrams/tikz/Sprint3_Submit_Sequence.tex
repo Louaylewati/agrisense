@@ -1,31 +1,30 @@
 \begin{tikzpicture}
 \seqpart[actor]{F}{0}{Farmer}
-\seqpart{CA}{2.7}{CaptureScreen}
-\seqpart{CS}{5.2}{CameraService}
-\seqpart{GS}{7.7}{LocationService}
-\seqpart{SR}{10.4}{Submission\\Repository}
-\seqpart{AC}{13.0}{ApiClient}
-\seqpart{API}{15.8}{AgriSense API}
+\seqpart{RS}{2.8}{RequestReview\\Screen}
+\seqpart{SC}{5.8}{Submission\\Controller}
+\seqpart{AC}{8.6}{ApiClient}
+\seqpart{API}{11.6}{AgriSense API}
+\seqpart{W}{14.6}{Prediction\\worker}
 \seqstart
-\msg{F}{CA}{take a photo}
-\msg{CA}{CS}{takePhoto()}
-\ret{CS}{CA}{File}
-\msg{CA}{GS}{currentPosition()}
-\ret{GS}{CA}{LatLng}
-\msg{F}{CA}{choose crop and region, Send}
-\msg{CA}{SR}{submit(photo, crop, region, lat, lon)}
-\msg{SR}{AC}{postMultipart(/api/submissions/)}
-\msg{AC}{API}{POST /api/submissions/}
+\msg{F}{RS}{photo, crop, region, symptoms}
+\msg{RS}{SC}{create(...)}
+\msg{SC}{AC}{postMultipart(/api/submissions/)}
+\msg{AC}{API}{POST /api/submissions/ (Bearer)}
 \fragopen{o}
 \ret{API}{AC}{401}
-\msg{AC}{API}{POST /api/auth/refresh/}
-\ret{API}{AC}{200 + new cookies}
+\msg{AC}{API}{POST /api/auth/token/refresh/}
+\ret{API}{AC}{new tokens}
 \msg{AC}{API}{POST /api/submissions/ again}
-\fragclose{o}{12.2}{16.8}{opt}{[access token expired]}
-\ret{API}{AC}{201 submission}
-\ret{AC}{SR}{JSON}
-\ret{SR}{CA}{Submission}
-\selfmsg{CA}{open ResultScreen}
-\ret{CA}{F}{status: Submitted, then the diagnosis}
-\seqlifelines{F,CA,CS,GS,SR,AC,API}
+\fragclose{o}{7.8}{12.6}{opt}{[access token expired]}
+\msg{API}{W}{enqueue diagnosis}
+\ret{API}{AC}{201 submission (Submitted)}
+\ret{AC}{SC}{JSON}
+\ret{SC}{RS}{Submission}
+\selfmsg{RS}{open RequestDetailScreen}
+\fragopen{p}
+\msg{SC}{API}{GET /api/submissions/\{id\}/}
+\ret{API}{SC}{submission}
+\fragclose{p}{5.0}{12.6}{loop}{[every 3 s until Diagnosed]}
+\ret{RS}{F}{diagnosis, confidence and advice}
+\seqlifelines{F,RS,SC,AC,API,W}
 \end{tikzpicture}

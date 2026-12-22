@@ -7,13 +7,42 @@ import 'package:http_parser/http_parser.dart';
 
 import 'token_store.dart';
 
-/// A failed API call, with a message that can be shown to the farmer as is.
+/// Why an API call failed, so screens can explain it in the app's language.
+enum ApiErrorKind {
+  network,
+  timeout,
+  sessionExpired,
+  permission,
+  notFound,
+  tooLarge,
+  throttled,
+  server,
+  unexpected,
+
+  /// The server explained the problem itself (validation or business rule);
+  /// [ApiException.message] holds its text.
+  detail,
+
+  /// Any other status, without an explanation from the server.
+  other,
+}
+
+/// A failed API call.
+///
+/// [message] is an English description (the server's own text when it sent
+/// one); screens translate [kind] instead unless it is [ApiErrorKind.detail].
 class ApiException implements Exception {
-  const ApiException(this.statusCode, this.message, {this.fieldErrors = const <String, String>{}});
+  const ApiException(
+    this.statusCode,
+    this.message, {
+    this.fieldErrors = const <String, String>{},
+    this.kind = ApiErrorKind.other,
+  });
 
   /// The HTTP status, or 0 when the server could not be reached at all.
   final int statusCode;
   final String message;
+  final ApiErrorKind kind;
 
   /// Validation errors by field name (`email`, `password`, …), first message each.
   final Map<String, String> fieldErrors;
@@ -149,7 +178,11 @@ class ApiClient {
     try {
       return jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException {
-      throw ApiException(response.statusCode, 'The server sent an unexpected response.');
+      throw ApiException(
+        response.statusCode,
+        'The server sent an unexpected response.',
+        kind: ApiErrorKind.unexpected,
+      );
     }
   }
 
@@ -167,7 +200,11 @@ class ApiClient {
       } else {
         await clearTokens();
         onSessionExpired?.call();
-        throw const ApiException(401, 'Your session has expired. Please sign in again.');
+        throw const ApiException(
+          401,
+          'Your session has expired. Please sign in again.',
+          kind: ApiErrorKind.sessionExpired,
+        );
       }
     }
 
@@ -192,10 +229,18 @@ class ApiClient {
       final http.StreamedResponse streamed = await _http.send(request).timeout(timeout);
       return await http.Response.fromStream(streamed).timeout(timeout);
     } on TimeoutException {
-      throw const ApiException(0, 'The AgriSense server is taking too long to answer. Try again.');
+      throw const ApiException(
+        0,
+        'The AgriSense server is taking too long to answer. Try again.',
+        kind: ApiErrorKind.timeout,
+      );
     } on http.ClientException {
       // Both the mobile (IOClient) and browser clients report connection failures this way.
-      throw const ApiException(0, 'Cannot reach the AgriSense server. Check your connection.');
+      throw const ApiException(
+        0,
+        'Cannot reach the AgriSense server. Check your connection.',
+        kind: ApiErrorKind.network,
+      );
     }
   }
 
@@ -247,15 +292,18 @@ class ApiClient {
       message ??= fields.values.isEmpty ? null : fields.values.first;
     }
 
-    message ??= switch (status) {
-      403 => 'You do not have permission to do that.',
-      404 => 'This item could not be found.',
-      413 => 'That photo is too large to upload.',
-      429 => 'Too many attempts. Please wait a moment and try again.',
-      >= 500 => 'The AgriSense server ran into a problem. Try again later.',
-      _ => 'Something went wrong (error $status).',
+    if (message != null && status < 500) {
+      return ApiException(status, message, fieldErrors: fields, kind: ApiErrorKind.detail);
+    }
+    final (ApiErrorKind kind, String text) = switch (status) {
+      403 => (ApiErrorKind.permission, 'You do not have permission to do that.'),
+      404 => (ApiErrorKind.notFound, 'This item could not be found.'),
+      413 => (ApiErrorKind.tooLarge, 'That photo is too large to upload.'),
+      429 => (ApiErrorKind.throttled, 'Too many attempts. Please wait a moment and try again.'),
+      >= 500 => (ApiErrorKind.server, 'The AgriSense server ran into a problem. Try again later.'),
+      _ => (ApiErrorKind.other, 'Something went wrong (error $status).'),
     };
-    return ApiException(status, message, fieldErrors: fields);
+    return ApiException(status, text, fieldErrors: fields, kind: kind);
   }
 
   static String? _firstMessage(Object? value) {

@@ -1,7 +1,9 @@
 // End-to-end check of the app's API layer against a running Django server.
 //
 // Skipped unless a server is given; it creates a farmer account and a
-// submission, so point it at a throwaway database, never production:
+// submission, so point it at a throwaway database, never production.
+// The app signs in through Firebase, which a test cannot drive, so this test
+// uses the server's username/password token endpoints to get the same tokens:
 //
 //   flutter test test/live_api_test.dart \
 //     --dart-define=LIVE_API_URL=http://127.0.0.1:8000 \
@@ -19,9 +21,18 @@ import 'package:agrisense/services/submission_controller.dart';
 import 'package:agrisense/services/token_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_identity.dart';
+
 const String liveUrl = String.fromEnvironment('LIVE_API_URL');
 const String agronomist = String.fromEnvironment('LIVE_AGRONOMIST');
 const String agronomistPassword = String.fromEnvironment('LIVE_AGRONOMIST_PASSWORD');
+
+/// Calls a token endpoint and keeps the tokens, as AuthController does after Firebase.
+Future<Map<String, dynamic>> signInWith(ApiClient api, String path, Map<String, dynamic> body) async {
+  final Map<String, dynamic> data = await api.post(path, body, authenticated: false) as Map<String, dynamic>;
+  await api.saveTokens(AuthTokens(access: data['access'] as String, refresh: data['refresh'] as String));
+  return data['user'] as Map<String, dynamic>;
+}
 
 /// A real 32x32 green PNG, so the server's image check and the model accept it.
 final Uint8List leafPng = base64Decode(
@@ -35,23 +46,20 @@ void main() {
     () async {
       final MemoryTokenStore farmerTokens = MemoryTokenStore();
       final ApiClient farmerApi = ApiClient(baseUrl: liveUrl, tokens: farmerTokens);
-      final AuthController farmer = AuthController(farmerApi);
       final SubmissionController farmerCases = SubmissionController(farmerApi);
       final String name = 'live${DateTime.now().millisecondsSinceEpoch}';
 
-      // Sign up and come back with the stored session.
-      expect(
-        await farmer.signup(
-          username: name,
-          fullName: 'Live Farmer',
-          email: '$name@example.com',
-          password: 'LiveFarm!2026x',
-        ),
-        isTrue,
-        reason: farmer.error,
-      );
-      expect(farmer.user?.role, 'farmer');
-      await AuthController(farmerApi).restoreSession();
+      // Sign up, then come back with the stored session.
+      final Map<String, dynamic> created = await signInWith(farmerApi, '/api/auth/token/register/', <String, dynamic>{
+        'username': name,
+        'first_name': 'Live Farmer',
+        'email': '$name@example.com',
+        'password': 'LiveFarm!2026x',
+      });
+      expect(created['role'], 'farmer');
+      final AuthController farmer = AuthController(farmerApi, FakeIdentityService());
+      await farmer.restoreSession();
+      expect(farmer.user?.username, name);
 
       // An expired access token is refreshed transparently.
       final AuthTokens? real = await farmerTokens.read();
@@ -88,8 +96,10 @@ void main() {
       final ChatMessage question = await farmerCases.sendMessage(submission.id, 'Is it serious?');
 
       final ApiClient agroApi = ApiClient(baseUrl: liveUrl, tokens: MemoryTokenStore());
-      final AuthController agro = AuthController(agroApi);
-      expect(await agro.login(agronomist, agronomistPassword), isTrue, reason: agro.error);
+      await signInWith(agroApi, '/api/auth/token/', <String, dynamic>{
+        'username': agronomist,
+        'password': agronomistPassword,
+      });
       await SubmissionController(agroApi).sendMessage(submission.id, 'Mild. Remove the spotted leaves.');
       if (submission.diagnosis != null) {
         final List<dynamic> diseases = await agroApi.get('/api/diseases/') as List<dynamic>;

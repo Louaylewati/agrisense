@@ -24,7 +24,7 @@ class SubmissionController extends ChangeNotifier {
   bool _loading = false;
   bool _loaded = false;
   bool _submitting = false;
-  String? _error;
+  ApiException? _failure;
 
   List<Submission> get submissions => List<Submission>.unmodifiable(_submissions);
   List<Crop> get crops => List<Crop>.unmodifiable(_crops);
@@ -32,7 +32,14 @@ class SubmissionController extends ChangeNotifier {
   bool get loading => _loading;
   bool get loaded => _loaded;
   bool get submitting => _submitting;
-  String? get error => _error;
+
+  /// Why the last [load] failed, if it did.
+  ApiException? get failure => _failure;
+  String? get error => _failure?.message;
+
+  /// Every case, by latest activity: the newest message, else the submission date.
+  List<Submission> get conversations => List<Submission>.of(_submissions)
+    ..sort((Submission a, Submission b) => b.lastActivity.compareTo(a.lastActivity));
 
   int get total => _submissions.length;
   int get awaitingCount =>
@@ -55,7 +62,7 @@ class SubmissionController extends ChangeNotifier {
   void clear() {
     _submissions = <Submission>[];
     _loaded = false;
-    _error = null;
+    _failure = null;
     notifyListeners();
   }
 
@@ -63,7 +70,7 @@ class SubmissionController extends ChangeNotifier {
   Future<void> load() async {
     if (_loading) return;
     _loading = true;
-    _error = null;
+    _failure = null;
     notifyListeners();
     try {
       final List<Submission> all = <Submission>[];
@@ -76,7 +83,7 @@ class SubmissionController extends ChangeNotifier {
       _submissions = all;
       _loaded = true;
     } on ApiException catch (error) {
-      _error = error.message;
+      _failure = error;
     } finally {
       _loading = false;
       notifyListeners();
@@ -146,7 +153,9 @@ class SubmissionController extends ChangeNotifier {
       '/api/submissions/$submissionId/messages/',
       query: after == null ? null : <String, String>{'after': '$after'},
     );
-    return _list(data).map(ChatMessage.fromJson).toList();
+    final List<ChatMessage> messages = _list(data).map(ChatMessage.fromJson).toList();
+    _noteMessages(submissionId, messages, fullThread: after == null);
+    return messages;
   }
 
   Future<ChatMessage> sendMessage(int submissionId, String body) async {
@@ -154,7 +163,27 @@ class SubmissionController extends ChangeNotifier {
       '/api/submissions/$submissionId/messages/',
       <String, dynamic>{'body': body.trim()},
     );
-    return ChatMessage.fromJson(data as Map<String, dynamic>);
+    final ChatMessage sent = ChatMessage.fromJson(data as Map<String, dynamic>);
+    _noteMessages(submissionId, <ChatMessage>[sent]);
+    return sent;
+  }
+
+  /// Keeps the conversation list's preview in step with what the chat screen sees.
+  void _noteMessages(int submissionId, List<ChatMessage> messages, {bool fullThread = false}) {
+    if (messages.isEmpty) return;
+    final int index = _submissions.indexWhere((Submission s) => s.id == submissionId);
+    if (index < 0) return;
+    final Submission current = _submissions[index];
+    final ChatMessage newest =
+        messages.reduce((ChatMessage a, ChatMessage b) => a.id >= b.id ? a : b);
+    final int? knownNewest = current.lastMessage?.id;
+    if (knownNewest != null && knownNewest >= newest.id) return;
+    final int added = fullThread
+        ? messages.length - current.messageCount
+        : messages.where((ChatMessage m) => knownNewest == null || m.id > knownNewest).length;
+    _submissions = <Submission>[..._submissions]
+      ..[index] = current.withNewMessages(added < 0 ? 0 : added, newest);
+    notifyListeners();
   }
 
   /// The photo's bytes, fetched with the farmer's credentials (photos are private).

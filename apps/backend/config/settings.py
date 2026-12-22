@@ -98,6 +98,12 @@ TASKS = {
 PREDICTION_MAX_ATTEMPTS = 5
 PREDICTION_RETRY_DELAY = timedelta(minutes=2)
 
+# ---- Firebase (mobile app sign-in and push notifications; see accounts/firebase.py) ----
+# The project ID alone lets the API verify Firebase sign-ins. The service-account key file is
+# also needed to send push notifications; without it they are skipped.
+FIREBASE_PROJECT_ID = config("FIREBASE_PROJECT_ID", default="")
+FIREBASE_CREDENTIALS = config("FIREBASE_CREDENTIALS", default="")
+
 # ---- Auth ----
 AUTH_USER_MODEL = "accounts.User"
 

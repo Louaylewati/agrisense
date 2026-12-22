@@ -1,27 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/error_text.dart';
 import '../../core/formatters.dart';
-import '../../core/theme.dart';
+import '../../core/routes.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/submission.dart';
 import '../../services/submission_controller.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/shell_app_bar.dart';
 import '../../widgets/submission_card.dart';
-import 'request_detail_screen.dart';
-import 'request_review_screen.dart';
+import '../home/home_shell.dart';
 
-class HistoryScreen extends StatefulWidget {
+/// Every submission, with one tab per status.
+class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
 
-  @override
-  State<HistoryScreen> createState() => _HistoryScreenState();
-}
-
-class _HistoryScreenState extends State<HistoryScreen> {
-  String? _filter; // null = all
-
-  static const List<String> _statuses = <String>[
+  /// Null is the "All" tab.
+  static const List<String?> _filters = <String?>[
+    null,
     SubmissionStatus.submitted,
     SubmissionStatus.diagnosed,
     SubmissionStatus.reviewed,
@@ -30,104 +28,100 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
     final SubmissionController controller = context.watch<SubmissionController>();
-    final List<Submission> visible = _filter == null
-        ? controller.submissions
-        : controller.submissions.where((Submission s) => s.status == _filter).toList();
 
-    return RefreshIndicator(
-      onRefresh: controller.load,
-      child: Column(
-        children: <Widget>[
-          SizedBox(
-            height: 54,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
+    int countFor(String? status) => status == null
+        ? controller.total
+        : controller.submissions.where((Submission s) => s.status == status).length;
+
+    return DefaultTabController(
+      length: _filters.length,
+      child: Scaffold(
+        appBar: ShellAppBar(
+          title: Text(l.navRequestHistory),
+          bottom: TabBar(
+            isScrollable: true,
+            tabs: <Widget>[
+              for (final String? status in _filters)
+                Tab(
+                  text: '${status == null ? l.historyAll : statusLabel(l, status)}'
+                      ' (${countFor(status)})',
+                ),
+            ],
+          ),
+        ),
+        body: Column(
+          children: <Widget>[
+            if (controller.failure != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: ErrorBanner(
+                  message: apiErrorText(l, controller.failure!),
+                  onRetry: controller.load,
+                ),
+              ),
+            Expanded(
+              child: TabBarView(
                 children: <Widget>[
-                  _chip(null, 'All (${controller.total})'),
-                  for (final String status in _statuses) _chip(status, statusLabel(status)),
+                  for (final String? status in _filters) _StatusList(status: status),
                 ],
               ),
             ),
-          ),
-          const Divider(height: 1),
-          if (controller.error != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: ErrorBanner(message: controller.error!),
-            ),
-          Expanded(
-            child: controller.loading && !controller.loaded
-                ? const Center(child: CircularProgressIndicator())
-                : visible.isEmpty
-                    ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: <Widget>[
-                          SizedBox(
-                            height: MediaQuery.sizeOf(context).height * 0.55,
-                            child: EmptyState(
-                              icon: Icons.assignment_outlined,
-                              title: _filter == null ? 'No submissions yet' : 'Nothing in this filter',
-                              message: _filter == null
-                                  ? 'Submit a leaf photo to get an AI-assisted '
-                                      'diagnosis and expert advice.'
-                                  : 'Try another status to see your other submissions.',
-                              actionLabel: _filter == null ? 'Check a crop' : null,
-                              onAction: _filter == null
-                                  ? () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => const RequestReviewScreen(),
-                                        ),
-                                      )
-                                  : null,
-                            ),
-                          ),
-                        ],
-                      )
-                    : ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                        itemCount: visible.length,
-                        separatorBuilder: (BuildContext context, int index) =>
-                            const SizedBox(height: 10),
-                        itemBuilder: (BuildContext context, int index) {
-                          final Submission submission = visible[index];
-                          return SubmissionCard(
-                            submission: submission,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => RequestDetailScreen(submissionId: submission.id),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
 
-  Widget _chip(String? status, String label) {
-    final bool selected = _filter == status;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        labelStyle: TextStyle(
-          fontSize: 12.5,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          color: selected ? Colors.white : AppColors.ink,
-        ),
-        selectedColor: AppColors.primary,
-        backgroundColor: Colors.white,
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
-        onSelected: (_) => setState(() => _filter = status),
-      ),
+class _StatusList extends StatelessWidget {
+  const _StatusList({required this.status});
+
+  final String? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final SubmissionController controller = context.watch<SubmissionController>();
+    final List<Submission> visible = status == null
+        ? controller.submissions
+        : controller.submissions.where((Submission s) => s.status == status).toList();
+
+    if (controller.loading && !controller.loaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return RefreshIndicator(
+      onRefresh: controller.load,
+      child: visible.isEmpty
+          ? ScrollableEmptyState(
+              child: EmptyState(
+                icon: Icons.assignment_outlined,
+                title: status == null ? l.noSubmissionsTitle : l.historyFilterEmptyTitle,
+                message: status == null ? l.historyEmptyMessage : l.historyFilterEmptyMessage,
+                actionLabel: status == null ? l.checkCropNow : null,
+                onAction: status == null ? () => HomeShell.maybeOf(context)?.openNewRequest() : null,
+              ),
+            )
+          : ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+              itemCount: visible.length,
+              itemBuilder: (BuildContext context, int index) {
+                final Submission submission = visible[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SubmissionCard(
+                    submission: submission,
+                    onTap: () => Navigator.of(context).pushNamed(
+                      Routes.requestDetail,
+                      arguments: RequestDetailArgs(submission.id),
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

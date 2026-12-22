@@ -19,3 +19,6 @@ data:
   RUN_MIGRATIONS: "0"
   # Static files are collected by the dashboard pod's init container and served by its nginx.
   RUN_COLLECTSTATIC: "0"
+  # Firebase project of the mobile app; empty turns mobile sign-in off. Push notifications
+  # also need FIREBASE_CREDENTIALS pointing at a mounted service-account key (see the README).
+  FIREBASE_PROJECT_ID: ""

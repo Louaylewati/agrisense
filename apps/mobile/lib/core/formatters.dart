@@ -1,40 +1,46 @@
-const List<String> _months = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
-String formatDate(DateTime date) =>
-    '${date.day} ${_months[date.month - 1]} ${date.year}';
+import '../l10n/app_localizations.dart';
 
-String formatTime(DateTime date) =>
-    '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+String _locale(BuildContext context) => Localizations.localeOf(context).toLanguageTag();
 
-String formatDateTime(DateTime date) => '${formatDate(date)} · ${formatTime(date)}';
+String formatDate(BuildContext context, DateTime date) =>
+    DateFormat.yMMMd(_locale(context)).format(date);
 
-String timeAgo(DateTime date) {
+String formatTime(BuildContext context, DateTime date) =>
+    DateFormat.Hm(_locale(context)).format(date);
+
+String formatDateTime(BuildContext context, DateTime date) =>
+    '${formatDate(context, date)} · ${formatTime(context, date)}';
+
+/// A percentage for a 0–1 value, e.g. 0.912 → "91.2".
+String formatPercent(BuildContext context, double value, {int decimals = 1}) =>
+    NumberFormat.decimalPatternDigits(locale: _locale(context), decimalDigits: decimals)
+        .format(value * 100);
+
+String timeAgo(BuildContext context, DateTime date) {
+  final AppLocalizations l = AppLocalizations.of(context);
   final Duration diff = DateTime.now().difference(date);
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays < 7) return '${diff.inDays}d ago';
-  return formatDate(date);
+  if (diff.inMinutes < 1) return l.timeJustNow;
+  if (diff.inMinutes < 60) return l.timeMinutesAgo(diff.inMinutes);
+  if (diff.inHours < 24) return l.timeHoursAgo(diff.inHours);
+  if (diff.inDays < 7) return l.timeDaysAgo(diff.inDays);
+  return formatDate(context, date);
 }
 
-String statusLabel(String status) => switch (status) {
-      'submitted' => 'Analysing',
-      'diagnosed' => 'Diagnosed',
-      'reviewed' => 'Reviewed',
-      'closed' => 'Closed',
+/// Shorter "time of day, or date" stamp used in the conversation list.
+String chatStamp(BuildContext context, DateTime date) {
+  final DateTime now = DateTime.now();
+  final bool today = date.year == now.year && date.month == now.month && date.day == now.day;
+  return today ? formatTime(context, date) : DateFormat.MMMd(_locale(context)).format(date);
+}
+
+String statusLabel(AppLocalizations l, String status) => switch (status) {
+      'submitted' => l.statusSubmitted,
+      'diagnosed' => l.statusDiagnosed,
+      'reviewed' => l.statusReviewed,
+      'closed' => l.statusClosed,
       _ => status,
     };
 

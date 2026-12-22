@@ -1,30 +1,43 @@
 \chapter{General Context of the Project}
 
-\section{Introduction}
+\unnumsection{Introduction}
 
-This first chapter places the project in its context. We start by presenting the framework of the project and the problem that AgriSense addresses, then we study the existing solutions and their limits. We then describe the proposed solution and, finally, the Scrum methodology that structured the whole project.
+This first chapter places the project in its context. We start by presenting the framework in which the project was carried out and the AgriSense solution, then we analyze the existing situation, state the problem that AgriSense addresses and describe the proposed solution. We finish with the Scrum methodology that structured the work.
 
-\section{Project Framework}
+\section{Presentation of the Host Organization}
 
-AgriSense is a final year project of the Computer Science Engineering program at TEK-UP Engineering School. It was carried out by a team of two students over ten weeks, on one shared Git repository, with a clear split of responsibilities:
-\begin{itemize}
-    \item \textbf{Louay Lewati} is in charge of the Django REST API, its security, the audit log and the Angular review dashboard.
-    \item \textbf{\teammate} is in charge of the deep learning model and the Flutter mobile application for farmers.
-\end{itemize}
-
-Because the two halves of the system are built in parallel, the API contract between them (Appendix~B) was the first artifact agreed by the team.
+AgriSense is a final year project of the Computer Science Engineering program at TEK-UP Engineering School. It was carried out by a team of two students over ten weeks, on one shared Git repository hosted on GitHub.
 
 The course brief sets several constraints that shaped the project: at least three user roles with different rights, explicit and testable business rules, at least one many-to-many relationship in the domain model, and a quality verification plan mapped to the ISO/IEC 25010 product quality model \cite{iso25010}.
 
-\section{Project Overview}
+\section{Presentation of the AgriSense Solution}
 
-\subsection{Problematic}
+\subsection{General Description}
 
-A farmer who notices spots on a leaf has few options. Asking a neighbor gives an uncertain answer. Calling an agronomist takes time, and the agronomist has to judge the case from a verbal description or a photo with no context. When a diagnosis is finally given, nothing is recorded: the agronomist cannot see that the same disease appeared in five farms of the same region during the same week, and the knowledge produced by the expert is lost instead of improving future diagnoses.
+AgriSense lets a farmer photograph a crop leaf and get a disease diagnosis from a deep learning model, while agronomists verify the results on a web dashboard. Every case follows the same loop, \textit{Submit $\rightarrow$ Diagnose $\rightarrow$ Review $\rightarrow$ Close}, and every closed case adds an agronomist-verified label to the dataset used to retrain the model.
 
-The central question of the project is therefore: \emph{how can a farmer obtain a fast and reliable diagnosis from a photo, while keeping a human expert in the loop and turning every verified case into better data?}
+Three roles share the platform with different rights:
+\begin{itemize}
+    \item \textbf{Farmer:} submits leaf photos from the mobile application, follows the diagnosis and talks with the agronomists about each case.
+    \item \textbf{Agronomist:} reviews the diagnosed cases on the web dashboard, confirms or corrects the model, answers the farmers and follows trends.
+    \item \textbf{Admin:} has every right of an agronomist, and also manages users, reference data and the audit log.
+\end{itemize}
 
-\subsection{Study of the Existing Situation}
+\subsection{Application Ecosystem and Project Scope}
+
+The platform is made of four parts built around one REST API:
+\begin{itemize}
+    \item \textbf{Farmer mobile application (Flutter):} sign-in with e-mail or Google through Firebase, photo submission with the crop and the region, the diagnosis and the agronomist's verdict, a chat per case and push notifications, in English, French and Arabic.
+    \item \textbf{Deep learning model (PyTorch):} a transfer-learning classifier based on EfficientNet-B0 that predicts the disease class with a confidence score and per-class scores.
+    \item \textbf{REST API (Django):} authenticates users, enforces the role-based rules and the status workflow, runs the model in a background worker, sends the notifications and records every change in an audit log.
+    \item \textbf{Review dashboard (Angular):} the working tool of agronomists and administrators: review queue, diagnosis correction, chat replies, trends, map, model performance, user and reference data management.
+\end{itemize}
+
+The scope of the project covers these four parts, their automated tests and their packaging in containers. Weather data, severity estimation and outbreak prediction are left out of scope and listed as perspectives in the general conclusion.
+
+\section{Context and Problem Statement}
+
+\subsection{Analysis of the Existing Situation}
 
 Today, the diagnosis of crop diseases is typically handled as follows:
 \begin{itemize}
@@ -36,18 +49,17 @@ Today, the diagnosis of crop diseases is typically handled as follows:
 
 These approaches share the same weaknesses: either the answer is fast but unverified, or it is verified but slow; regional trends are invisible; and expert corrections never reach the model.
 
+\subsection{Problem Statement}
+
+A farmer who notices spots on a leaf has few options. Asking a neighbor gives an uncertain answer. Calling an agronomist takes time, and the agronomist has to judge the case from a verbal description or a photo with no context. When a diagnosis is finally given, nothing is recorded: the agronomist cannot see that the same disease appeared in five farms of the same region during the same week, and the knowledge produced by the expert is lost instead of improving future diagnoses.
+
+The central question of the project is therefore: \emph{how can a farmer obtain a fast and reliable diagnosis from a photo, while keeping a human expert in the loop and turning every verified case into better data?}
+
 \subsection{Proposed Solution}
 
-To address these issues, we designed and developed AgriSense, a platform made of four parts that share one REST API:
+AgriSense answers this question by combining the speed of the model with the judgment of the expert. The farmer gets an automatic diagnosis within seconds, an agronomist confirms or corrects it, the farmer is notified at each step and can ask questions in the case's chat, and the verified label is kept for retraining. Agronomists also see every case on a dashboard with trends and a map, so regional outbreaks become visible.
 
-\begin{itemize}
-    \item \textbf{Farmer mobile application (Flutter):} the farmer photographs a leaf, tags the crop and the location, and sends the submission. Photos taken without network coverage are queued and synchronized on reconnection.
-    \item \textbf{Deep learning model (PyTorch):} a transfer-learning classifier based on EfficientNet-B0 predicts the disease class with a confidence score and per-class scores.
-    \item \textbf{REST API (Django):} it authenticates users, enforces the role-based rules and the status workflow, runs the model in a background worker, and records every change in an audit log.
-    \item \textbf{Review dashboard (Angular):} agronomists review the queue of diagnosed cases, confirm or correct each diagnosis, and follow trends, a map of cases and the measured performance of the model. Administrators also manage users and read the audit log.
-\end{itemize}
-
-Three roles share the platform with different rights: \textit{Farmer}, \textit{Agronomist} and \textit{Admin}. Every submission moves through four statuses, and closed cases are exported with their verified label to form the retraining set.
+Figure~\ref{fig:core_flow} follows one case through the platform, from the photo taken by the farmer to the verified label that joins the training set.
 
 \umlfig{Core_Flow_Activity}{Core flow of AgriSense: from photo to verified label (activity diagram)}{fig:core_flow}
 
@@ -59,34 +71,36 @@ The project combines two activities with very different rhythms: product develop
 
 \subsection{Scrum Roles}
 
+Scrum defines three accountabilities. Table~\ref{tab:scrum_roles} describes what each one is responsible for; the people who held them in this project are presented in Chapter~2.
+
 \begin{table}[H]
 \centering
+\caption{Scrum roles}
+\label{tab:scrum_roles}
 \renewcommand{\arraystretch}{1.4}
 \begin{tabular}{|p{3.5cm}|p{11cm}|}
 \hline
-\rowcolor[gray]{0.85}\textbf{Role} & \textbf{Responsibility in the project} \\
+\rowcolor[gray]{0.85}\textbf{Role} & \textbf{Responsibility} \\
 \hline
-\textbf{Product Owner} & Defines the product vision from the course brief, prioritizes the product backlog and validates each increment during the sprint review. \\
+\textbf{Product Owner} & Defines the product vision, writes and orders the product backlog, and accepts or rejects each increment during the sprint review. \\
 \hline
-\textbf{Scrum Master} & Ensures that Scrum events take place, removes impediments and protects the team from scope changes during a sprint. \\
+\textbf{Scrum Master} & Makes sure the Scrum events take place and stay useful, removes the impediments that block the team, and protects the team from scope changes during a sprint. \\
 \hline
-\textbf{Development Team} & Louay Lewati (backend, security, dashboard) and \teammate{} (model, mobile application). Both share design, testing and documentation. \\
+\textbf{Development Team} & Turns the selected backlog items into a working, tested increment at the end of every sprint. The team organizes its own work and shares design, testing and documentation. \\
 \hline
 \end{tabular}
-\caption{Scrum roles}
-\label{tab:scrum_roles}
 \end{table}
 
 \subsection{Scrum Artifacts and Events}
 
-The project relied on the three Scrum artifacts:
+Scrum relies on three artifacts:
 \begin{itemize}
-    \item \textbf{Product backlog:} the ordered list of user stories describing everything the product should do (Chapter 2).
-    \item \textbf{Sprint backlog:} the subset of user stories selected for a sprint, broken down into technical tasks (Chapters 3 to 7).
-    \item \textbf{Increment:} the working, tested version of the platform at the end of each sprint, merged into the main branch after the continuous integration checks pass.
+    \item \textbf{Product backlog:} the ordered list of user stories describing everything the product should do.
+    \item \textbf{Sprint backlog:} the subset of user stories selected for a sprint, broken down into technical tasks.
+    \item \textbf{Increment:} the working, tested version of the product at the end of each sprint.
 \end{itemize}
 
-And on the Scrum events: \textbf{sprint planning} at the start of each sprint, a short \textbf{daily follow-up} between the two developers, a \textbf{sprint review} with a demonstration of the increment, and a \textbf{retrospective} to improve the way of working.
+And on four events: \textbf{sprint planning} at the start of each sprint, a short \textbf{daily scrum}, a \textbf{sprint review} with a demonstration of the increment, and a \textbf{retrospective} to improve the way of working. Figure~\ref{fig:scrum_cycle} shows how these artifacts and events follow one another during a sprint.
 
 \begin{figure}[H]
 \centering
@@ -96,7 +110,7 @@ And on the Scrum events: \textbf{sprint planning} at the start of each sprint, a
 \node[box] (pb) {Product\\Backlog};
 \node[box, right=1.2cm of pb] (sp) {Sprint\\Planning};
 \node[box, right=1.2cm of sp] (sb) {Sprint\\Backlog};
-\node[circle, draw=orange!80!black, fill=orange!15, minimum size=2.6cm, align=center, font=\small, right=1.2cm of sb] (sprint) {Sprint\\2 weeks\\+ daily follow-up};
+\node[circle, draw=orange!80!black, fill=orange!15, minimum size=2.6cm, align=center, font=\small, right=1.2cm of sb] (sprint) {Sprint\\2 weeks\\+ daily scrum};
 \node[box, below=1.5cm of sprint] (inc) {Increment};
 \node[box, left=1.2cm of inc] (rev) {Sprint\\Review};
 \node[box, left=1.2cm of rev] (retro) {Retrospective};
@@ -108,38 +122,10 @@ And on the Scrum events: \textbf{sprint planning} at the start of each sprint, a
 \draw[arr] (rev) -- (retro);
 \draw[arr] (retro.west) -| (pb.south) node[pos=0.75, left, font=\scriptsize] {feedback};
 \end{tikzpicture}
-\caption{Scrum cycle applied to AgriSense}
+\caption{The Scrum cycle}
 \label{fig:scrum_cycle}
 \end{figure}
 
-\subsection{Release Planning}
+\unnumsection{Conclusion}
 
-The project lasted ten weeks, from 14 October to 22 December 2026. The product backlog was split into five sprints of two weeks, each sprint focusing on one functional cluster of the platform.
-
-\begin{figure}[H]
-\centering
-\begin{ganttchart}[
-    hgrid, vgrid={*{6}{draw=none}, dotted},
-    x unit=0.18cm, y unit chart=0.75cm,
-    time slot format=isodate,
-    bar/.append style={fill=green!40},
-    milestone/.append style={fill=orange},
-    title label font=\scriptsize,
-    bar label font=\footnotesize,
-    group label font=\footnotesize\bfseries]{2026-10-14}{2026-12-22}
-\gantttitlecalendar{month=name} \\
-\ganttgroup{AgriSense}{2026-10-14}{2026-12-22} \\
-\ganttbar{Sprint 1: Foundations}{2026-10-14}{2026-10-27} \\
-\ganttbar{Sprint 2: Dashboard}{2026-10-28}{2026-11-10} \\
-\ganttbar{Sprint 3: Mobile app}{2026-11-11}{2026-11-24} \\
-\ganttbar{Sprint 4: Offline \& quality}{2026-11-25}{2026-12-08} \\
-\ganttbar{Sprint 5: Validation}{2026-12-09}{2026-12-22} \\
-\ganttmilestone{Final demo}{2026-12-22}
-\end{ganttchart}
-\caption{Release planning (Gantt chart)}
-\label{fig:gantt}
-\end{figure}
-
-\section{Conclusion}
-
-In this chapter we presented the framework of the project, the problem addressed by AgriSense and the limits of the existing solutions, as well as the proposed solution. We also described the Scrum methodology and the release planning that guided the project. The next chapter details the functional and technical specification of the platform.
+In this chapter we presented the framework of the project, the AgriSense solution and its scope, the limits of the existing approaches and the problem they leave open, and the solution we propose. We also described the Scrum methodology that guided the work. The next chapter analyzes and specifies the requirements of the platform.

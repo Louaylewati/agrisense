@@ -251,11 +251,19 @@ with HTTP 400.
 
 ### Signing in
 
-1. `AuthController.login()` posts to `/api/auth/token/`.
-2. Django answers `{access, refresh, user}`.
-3. `ApiClient.saveTokens()` keeps both tokens in memory and in `SecureTokenStore` (Android
-   Keystore / iOS Keychain; the browser's storage on web). The password is never stored.
-4. The user's role is checked: only farmers get in.
+Since the Firebase update, the phone no longer sends a password to Django:
+
+1. `FirebaseIdentityService` signs the farmer in with Firebase Authentication (email/password or
+   Google) and saves a small profile in Cloud Firestore (`users/{uid}`).
+2. `AuthController` posts the Firebase ID token to `/api/auth/token/firebase/`.
+3. Django verifies the token, finds or creates the farmer in PostgreSQL and answers
+   `{access, refresh, user, created}`.
+4. `ApiClient.saveTokens()` keeps both tokens in memory and in `SecureTokenStore` (Android
+   Keystore / iOS Keychain; the browser's storage on web).
+5. The user's role is checked: only farmers get in.
+
+The Firebase project (`agrisense-262ea`), what is configured and the backend settings are in
+[`apps/mobile/README.md`](../apps/mobile/README.md#firebase).
 
 ### Every request after that
 
@@ -336,22 +344,24 @@ runApp(AgriSenseApp(auth: auth, submissions: submissions));
 
 ### `AuthController` (`lib/services/auth_controller.dart`)
 
-Owns **who is signed in**.
+Owns **who is signed in**. Firebase calls go through an `IdentityService`, so tests use a fake.
 
 | Member | Purpose |
 | --- | --- |
 | `user`, `isAuthenticated` | The signed-in `AppUser`, or null |
 | `loading` | True while the stored session is being checked at startup |
-| `busy` | True during sign-in or sign-up (disables the button, shows a spinner) |
-| `error`, `fieldErrors` | The message to show, and errors by field name for the forms |
-| `restoreSession()` | Called once at startup (section 3) |
-| `login(identifier, password)` | Username or email. Returns `true` on success |
-| `signup(username:, fullName:, email:, password:)` | Creates a farmer account and signs it in |
-| `logout()` | Revokes the refresh token on the server, clears the stored tokens |
+| `busy` | True during sign-in, sign-up or a reset email |
+| `failure` | An `AuthFailure` (reason + server error, if any) that the screens turn into text |
+| `signInAvailable` | False when Firebase is not configured in this build |
+| `restoreSession()` | At startup: stored tokens first, else a silent exchange of a live Firebase session |
+| `signInWithEmail(email, password)`, `signInWithGoogle()` | Firebase sign-in, then the token exchange |
+| `signUp(fullName:, email:, password:)` | Creates the Firebase account; the server creates the farmer |
+| `sendPasswordReset(email)` | Firebase's reset email |
+| `logout()` | Unregisters push, revokes the refresh token, signs out of Firebase |
 | `clearError()` | Called when the user edits a form |
 
-Login and sign-up share `_authenticate()`, which posts, saves the tokens and checks the role.
-`_endSession()` revokes and forgets the tokens; logout and the farmers-only refusal both use it.
+`_exchange()` posts the ID token, saves the tokens and checks the role. `_endSession()` revokes
+and forgets the tokens; logout and the farmers-only refusal both use it.
 
 ### `SubmissionController` (`lib/services/submission_controller.dart`)
 

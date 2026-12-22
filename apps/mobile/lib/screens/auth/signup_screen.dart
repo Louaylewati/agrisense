@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_config.dart';
+import '../../core/error_text.dart';
 import '../../core/validators.dart';
+import '../../l10n/app_localizations.dart';
 import '../../services/auth_controller.dart';
+import '../../widgets/auth_header_actions.dart';
 import '../../widgets/brand_header.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/primary_button.dart';
+import 'login_screen.dart';
 
+/// Creates the farmer's account: Firebase Authentication first, the profile
+/// in Cloud Firestore, then the AgriSense server's own account.
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
@@ -18,7 +24,6 @@ class SignupScreen extends StatefulWidget {
 class _SignupScreenState extends State<SignupScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _name = TextEditingController();
-  final TextEditingController _username = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final TextEditingController _confirm = TextEditingController();
@@ -27,7 +32,6 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void dispose() {
     _name.dispose();
-    _username.dispose();
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
@@ -38,30 +42,35 @@ class _SignupScreenState extends State<SignupScreen> {
     FocusScope.of(context).unfocus();
     final AuthController auth = context.read<AuthController>()..clearError();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-
-    final bool ok = await auth.signup(
-      username: _username.text,
+    _leaveWhen(await auth.signUp(
       fullName: _name.text,
       email: _email.text,
       password: _password.text,
-    );
-    if (ok && mounted) {
+    ));
+  }
+
+  Future<void> _google() async {
+    _leaveWhen(await context.read<AuthController>().signInWithGoogle());
+  }
+
+  /// Signed in: the gate underneath now shows the app.
+  void _leaveWhen(bool signedIn) {
+    if (signedIn && mounted) {
       Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final Validators validators = Validators(l);
     final AuthController auth = context.watch<AuthController>();
-    final Map<String, String> serverErrors = auth.fieldErrors;
-    // Field errors appear under their field; anything else goes in the banner.
-    final String? bannerError = auth.error != null && serverErrors.isEmpty ? auth.error : null;
 
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: <Widget>[
-            const BrandHeader(subtitle: 'Create your farmer account'),
+            BrandHeader(subtitle: l.signupSubtitle, trailing: const AuthHeaderActions()),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
               child: Form(
@@ -76,24 +85,10 @@ class _SignupScreenState extends State<SignupScreen> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const <String>[AutofillHints.name],
                         decoration: InputDecoration(
-                          labelText: 'Full name',
+                          labelText: l.fullNameLabel,
                           prefixIcon: const Icon(Icons.badge_outlined, size: 20),
-                          errorText: serverErrors['first_name'],
                         ),
-                        validator: validateName,
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _username,
-                        textInputAction: TextInputAction.next,
-                        autocorrect: false,
-                        autofillHints: const <String>[AutofillHints.newUsername],
-                        decoration: InputDecoration(
-                          labelText: 'Username',
-                          prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
-                          errorText: serverErrors['username'],
-                        ),
-                        validator: validateUsername,
+                        validator: validators.name,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -103,11 +98,10 @@ class _SignupScreenState extends State<SignupScreen> {
                         autocorrect: false,
                         autofillHints: const <String>[AutofillHints.email],
                         decoration: InputDecoration(
-                          labelText: 'Email',
+                          labelText: l.emailLabel,
                           prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
-                          errorText: serverErrors['email'],
                         ),
-                        validator: validateEmail,
+                        validator: validators.email,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -116,13 +110,11 @@ class _SignupScreenState extends State<SignupScreen> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const <String>[AutofillHints.newPassword],
                         decoration: InputDecoration(
-                          labelText: 'Password',
-                          helperText: 'At least ${AppConfig.minPasswordLength} characters, not only numbers',
-                          errorText: serverErrors['password'],
-                          errorMaxLines: 3,
+                          labelText: l.passwordLabel,
+                          helperText: l.passwordHelper(AppConfig.minPasswordLength),
                           prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
                           suffixIcon: IconButton(
-                            tooltip: _obscure ? 'Show password' : 'Hide password',
+                            tooltip: _obscure ? l.showPassword : l.hidePassword,
                             onPressed: () => setState(() => _obscure = !_obscure),
                             icon: Icon(
                               _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
@@ -130,7 +122,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                           ),
                         ),
-                        validator: validateNewPassword,
+                        validator: validators.newPassword,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -138,23 +130,31 @@ class _SignupScreenState extends State<SignupScreen> {
                         obscureText: _obscure,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _submit(),
-                        decoration: const InputDecoration(
-                          labelText: 'Confirm password',
-                          prefixIcon: Icon(Icons.lock_outline_rounded, size: 20),
+                        decoration: InputDecoration(
+                          labelText: l.confirmPasswordLabel,
+                          prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
                         ),
-                        validator: (String? value) =>
-                            value != _password.text ? 'Passwords do not match' : null,
+                        validator: validators.confirmPassword(() => _password.text),
                       ),
-                      if (bannerError != null) ...<Widget>[
-                        const SizedBox(height: 14),
-                        ErrorBanner(message: bannerError),
-                      ],
-                      const SizedBox(height: 22),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        child: auth.failure == null
+                            ? const SizedBox(width: double.infinity, height: 22)
+                            : Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                child: ErrorBanner(message: authErrorText(l, auth.failure!)),
+                              ),
+                      ),
                       PrimaryButton(
-                        label: 'Create account',
+                        label: l.createAccount,
                         icon: Icons.person_add_alt_1_rounded,
                         loading: auth.busy,
                         onPressed: _submit,
+                      ),
+                      const SizedBox(height: 12),
+                      GoogleButton(
+                        label: l.continueWithGoogle,
+                        onPressed: auth.busy ? null : _google,
                       ),
                       const SizedBox(height: 14),
                       Center(
@@ -165,7 +165,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                   auth.clearError();
                                   Navigator.of(context).pop();
                                 },
-                          child: const Text('I already have an account'),
+                          child: Text(l.haveAccount),
                         ),
                       ),
                     ],

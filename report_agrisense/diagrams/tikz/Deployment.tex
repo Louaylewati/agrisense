@@ -11,6 +11,10 @@
 \node[device, text width=3cm] (CK)  at (8.6,-4.4) {\stereo{read-only mount}best\_model.pt};
 \node[pkg, fit=(NG)(API)(WK)(DB)(MED)(CK), inner sep=0.45cm,
       label={[anchor=north west, font=\scriptsize\bfseries]north west:\guillemotleft execution environment\guillemotright{} Docker host (Docker Compose)}] {};
+\node[comp=4.2cm] (FB) at (10.6,6.2) {\stereo{cloud}\textbf{Firebase (Google)}\\Authentication, Cloud Messaging,\\Firestore};
+\draw[flow] (MOB) |- node[pos=0.75, above, font=\scriptsize]{sign-in, push, profile} (FB);
+\draw[dep] (API) -- node[right, font=\scriptsize]{verify ID tokens} (FB);
+\draw[dep] (WK.south east) -- ++(0,-0.35) -| node[pos=0.75, right, font=\scriptsize]{send push} (18.0,6.2) -- (FB.east);
 \draw[flow] (MOB) -- node[above, sloped, font=\scriptsize]{HTTPS / REST} (NG);
 \draw[flow] (BR) -- node[below, sloped, font=\scriptsize]{HTTPS} (NG);
 \draw[flow] (NG) -- node[below right, font=\scriptsize, align=left]{/api, /admin,\\/media, /static} (API);

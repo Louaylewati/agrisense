@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+% Functional layers, as a pyramid
+\node[comp=4.2cm, minimum height=1.1cm] (E2E) at (0,4.4) {\textbf{End-to-end + accessibility}\\Playwright, axe-core\\Chromium and Firefox};
+\node[comp=7.2cm, minimum height=1.1cm] (APIc) at (0,2.6) {\textbf{API contract}\\Postman + Newman: rights matrix, schemas, workflow};
+\node[comp=10.2cm, minimum height=1.1cm] (UNIT) at (0,0.8) {\textbf{Unit + integration}\\Django test runner + coverage.py, Vitest, flutter test, pytest};
+\node[font=\scriptsize\itshape, anchor=north] at (0,0) {functional suitability: each layer runs with one command and writes its report};
+% Non-functional checks
+\node[device, text width=4.4cm] (PERF) at (8.6,5.6) {\textbf{Performance}\\Locust, 20 users};
+\node[device, text width=4.4cm] (REL)  at (8.6,4.0) {\textbf{Reliability}\\scenarios REL-1 to REL-10};
+\node[device, text width=4.4cm] (SEC)  at (8.6,2.4) {\textbf{Security}\\Bandit, Ruff, pip-audit, npm audit,\\Django deployment check};
+\node[device, text width=4.4cm] (PORT) at (8.6,0.8) {\textbf{Portability}\\Docker Compose, Kubernetes checks};
+% Throwaway environment
+\node[seqdb, minimum width=3.4cm, minimum height=1.4cm, align=center] (ENV) at (14.0,3.2) {throwaway stack\\PostgreSQL, worker,\\real model};
+\foreach \n in {PERF,REL,PORT} \draw[dep] (\n.east) -- (ENV.west);
+\node[font=\scriptsize\itshape, align=center, anchor=north] at ([yshift=-0.15cm]ENV.south) {also used by the API\\contract and E2E layers};
+\end{tikzpicture}

@@ -50,6 +50,32 @@ the refresh is rejected, sign the user out. `/auth/me/` works with the Bearer he
 
 User object: `{id, username, email, first_name, role: "farmer"|"agronomist"|"admin"}`.
 
+### Mobile app: Firebase sign-in and devices
+
+The Flutter app signs farmers in with Firebase Authentication (email/password or Google), then
+trades the Firebase ID token for the AgriSense tokens above. The server checks the token's
+signature, audience (`FIREBASE_PROJECT_ID`) and expiry with the Firebase Admin SDK; it never
+reads Firestore.
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| POST | `/auth/token/firebase/` | `{id_token, full_name?}` | `200` `{access, refresh, user, created: false}`, or `201` with `created: true` for a new farmer |
+| POST | `/auth/devices/` | `{token, language: "en"\|"fr"\|"ar"}` | `204`; registers this phone for push notifications (Bearer auth); a token already registered moves to the caller |
+| POST | `/auth/devices/unregister/` | `{token}` | `204`; only removes the caller's own device |
+
+`/auth/token/firebase/` links the Firebase account to an AgriSense user: first by Firebase UID,
+then by email if Firebase has verified it and that user is not linked to another Firebase
+account. Otherwise it creates a farmer (username from the email, no usable password).
+Errors: `401` invalid or expired ID token, `403` inactive account, `409` the email belongs to an
+account already linked to another Firebase user (or not verified), `503` Firebase is not set up
+on the server (`FIREBASE_PROJECT_ID` empty). Throttled like `/auth/token/`.
+
+Push notifications (Firebase Cloud Messaging) need `FIREBASE_CREDENTIALS` too (a
+service-account key file). Each one carries `data: {type, submission_id, message_id?}`, with
+`type` one of `submission_received`, `diagnosis_ready`, `review_done`, `new_message`, and its
+text in the device's `language`. They are sent after the database commit by the background
+worker; devices Firebase reports as gone are deleted.
+
 ## Reference data (any signed-in user; admins can POST)
 
 Unpaginated arrays.
@@ -117,9 +143,17 @@ Submission object:
     }
   },
   "verified_label": "Powdery",
+  "message_count": 2,
+  "last_message": {
+    "id": 9, "sender": 3, "sender_name": "Dr Ben Ali", "sender_role": "agronomist",
+    "body": "Wait until the leaves are dry.", "created_at": "…"
+  },
   "submitted_at": "…", "updated_at": "…", "closed_at": null
 }
 ```
+
+`message_count` and `last_message` (`null` when the thread is empty) summarise the case's chat,
+so an inbox can be drawn from the list without one request per case.
 
 `diagnosis` is `null` until the model has run. `correction` and `verified_label` are `null`
 until an agronomist has reviewed it. Show the farmer `verified_label` when it is present, and

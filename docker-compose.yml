@@ -22,6 +22,8 @@ x-backend: &backend
     - media:/app/backend/media
     # Drop a trained best_model.pt here to enable predictions.
     - ./apps/ml/artifacts:/app/ml/artifacts:ro
+    # Firebase service-account key for push notifications: mounted from docker-compose.override.yml
+    # (git-ignored, see docker-compose.override.example.yml), so a clone without the key still starts.
   restart: unless-stopped
 
 services:

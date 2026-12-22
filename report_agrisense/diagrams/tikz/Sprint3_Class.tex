@@ -1,33 +1,28 @@
 \begin{tikzpicture}
-% Services used by the capture screen
-\umlclass{CS}{(1.95,3.4)}{CameraService}{}{takePhoto() : File\\pickFromGallery() : File}
-\umlclass{GS}{(5.85,3.4)}{LocationService}{}{currentPosition() : LatLng}
 % Screens
-\umlclass{LS}{(0,0)}{LoginScreen}{}{submit()}
-\umlclass{CA}{(3.9,0)}{CaptureScreen}{photo : File\\crop : Crop\\region : Region}{send()}
-\umlclass{RS}{(7.8,0)}{ResultScreen}{submissionId : int}{refreshUntilDiagnosed()}
-\umlclass{HS}{(12.0,0)}{HistoryScreen}{}{loadPage(n)}
-% Repositories
-\umlclass{AR}{(0,-3.8)}{AuthRepository}{}{login(id, password)\\logout()\\me() : User}
-\umlclass{RR}{(3.9,-3.8)}{ReferenceRepository}{}{crops() : List$<$Crop$>$\\regions() : List$<$Region$>$}
-\umlclass[3.9cm]{SR}{(8.0,-3.8)}{SubmissionRepository}{}{submit(photo, crop, region,\\\hspace*{1em}lat, lon) : Submission\\get(id) : Submission\\list(page) : List}
-% Data
-\umlclass{U}{(0,-8.2)}{User}{id : int\\username : string\\role : string}{}
-\umlclass[3.6cm]{AC}{(3.9,-8.2)}{ApiClient}{baseUrl : string\\cookieJar : CookieJar}{get(path)\\post(path, body)\\postMultipart(path, fields)\\refreshOnUnauthorized()}
-\umlclass{SM}{(12.4,-4.4)}{Submission}{id : int\\status : string\\imageUrl : string\\submittedAt : DateTime}{}
-\umlclass{DM}{(12.4,-8.6)}{Diagnosis}{predictedClass : string\\confidence : double\\advice : string}{}
+\umlclass{LS}{(0,0)}{LoginScreen}{}{submit()\\googleSignIn()}
+\umlclass{RS}{(4.2,0)}{RequestReviewScreen}{photo : XFile\\crop : Crop\\region : Region}{submit()}
+\umlclass{DS}{(8.4,0)}{RequestDetailScreen}{submissionId : int}{pollEvery3s()}
+\umlclass{HS}{(12.6,0)}{HistoryScreen}{}{tabsByStatus()}
+% Controllers
+\umlclass[3.9cm]{AC}{(0,-3.9)}{AuthController}{user : AppUser}{signInWithEmail()\\signInWithGoogle()\\signUp()\\sendPasswordReset()\\restoreSession()\\logout()}
+\umlclass[4.2cm]{SC}{(8.4,-3.9)}{SubmissionController}{submissions : List$<$Submission$>$\\crops, regions}{load()\\loadReferenceData()\\create(photo, crop, region,\\\hspace*{1em}symptoms) : Submission\\refresh(id) : Submission}
+% Services
+\umlclass[3.6cm]{IS}{(-0.2,-8.6)}{IdentityService}{}{signInWithEmail()\\signInWithGoogle()\\idToken() : string}
+\umlclass[3.9cm]{API}{(4.6,-8.6)}{ApiClient}{baseUrl : string}{get(path)\\post(path, body)\\postMultipart(path, fields)\\refreshOnUnauthorized()}
+\umlclass[3.4cm]{TS}{(9.2,-8.6)}{TokenStore}{access : string\\refresh : string}{save()\\clear()}
+% Models
+\umlclass{SM}{(13.6,-4.6)}{Submission}{id : int\\status : string\\cropName : string\\imageUrl : string}{}
+\umlclass{DM}{(13.6,-8.6)}{Diagnosis}{predictedClass : string\\confidence : double\\advice : string}{}
 
-\draw[dep] (CA) -- (CS);
-\draw[dep] (CA) -- (GS);
-\draw[dep] (LS) -- (AR);
-\draw[dep] (CA) -- (RR);
-\draw[dep] (CA) -- (SR);
-\draw[dep] (RS) -- (SR);
-\draw[dep] (HS) -- (SR);
-\draw[dep] (AR) -- (U);
-\draw[dep] (AR) -- (AC);
-\draw[dep] (RR) -- (AC);
-\draw[dep] (SR) -- (AC);
-\draw[dep] (SR) -- node[below, sloped]{returns} (SM);
+\draw[dep] (LS) -- (AC);
+\draw[dep] (RS) -- (SC);
+\draw[dep] (DS) -- (SC);
+\draw[dep] (HS) -- (SC);
+\draw[dep] (AC) -- (IS);
+\draw[dep] (AC) -- (API);
+\draw[dep] (SC) -- (API);
+\draw[dep] (API) -- (TS);
+\draw[dep] (SC) -- node[above, sloped]{holds} (SM);
 \draw[link] (SM) -- node[pos=0.15, right, mult]{1} node[pos=0.8, right, mult]{0..1} (DM);
 \end{tikzpicture}

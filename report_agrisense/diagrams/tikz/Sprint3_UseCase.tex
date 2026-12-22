@@ -1,19 +1,24 @@
 \begin{tikzpicture}
-\node[uc] (L) at (5,6.6) {Log in from the phone};
-\node[uc] (S) at (5,5.0) {Send a submission};
-\node[uc] (R) at (5,3.4) {See the diagnosis result};
-\node[uc] (H) at (5,1.8) {Browse my history};
-\node[uc] (C) at (10.7,6.0) {Capture or pick\\a photo};
-\node[uc] (T) at (10.7,4.4) {Tag crop and region};
-\node[uc] (G) at (10.7,2.8) {Read the GPS position};
-\node[uc] (A) at (10.7,1.2) {See the advice text};
-\coordinate (top) at (7.8,7.5);
-\node[sysbox, fit=(L)(H)(C)(A)(top),
+\node[uc] (U) at (5,8.2) {Create an account};
+\node[uc] (L) at (5,6.6) {Sign in};
+\node[uc] (P) at (5,5.0) {Reset my password};
+\node[uc] (S) at (5,3.4) {Check a crop};
+\node[uc] (R) at (5,1.8) {Follow a case};
+\node[uc] (H) at (5,0.2) {Browse my history};
+\node[uc] (G) at (10.7,7.4) {Use a Google\\account};
+\node[uc] (C) at (10.7,4.2) {Take or pick\\a photo};
+\node[uc] (T) at (10.7,2.6) {Choose crop and region};
+\node[uc] (V) at (10.7,0.6) {See the agronomist's\\verdict};
+\coordinate (top) at (7.8,9.1);
+\node[sysbox, fit=(U)(H)(G)(V)(top),
       label={[anchor=north, font=\small\bfseries, yshift=-3pt]north:Sprint 3: Farmer Mobile Application}] {};
-\pic (F) at (0.6,4.0) {actor=Farmer};
-\foreach \u in {L,S,R,H} \draw[assoc] (F-r) -- (\u.west);
+\pic (F) at (0.6,4.2) {actor=Farmer};
+\pic (FB) at (15.2,6.6) {actor={Firebase\\Authentication}};
+\foreach \u in {U,L,P,S,R,H} \draw[assoc] (F-r) -- (\u.west);
+\draw[assoc] (FB-l) -- (G.east);
+\draw[assoc] (FB-l) -- (L.north east);
+\draw[incl] (G) -- node[above, sloped]{\ext} (L);
 \draw[incl] (S) -- node[above, sloped]{\inc} (C);
-\draw[incl] (S) -- node[above, sloped]{\inc} (T);
-\draw[incl] (S.south east) -- node[below, sloped]{\inc} (G);
-\draw[incl] (A) -- node[below, sloped]{\ext} (R);
+\draw[incl] (S) -- node[below, sloped]{\inc} (T);
+\draw[incl] (V) -- node[below, sloped]{\ext} (R);
 \end{tikzpicture}

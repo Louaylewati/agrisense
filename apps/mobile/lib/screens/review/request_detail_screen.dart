@@ -3,22 +3,22 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../app.dart';
+import '../../core/error_text.dart';
 import '../../core/formatters.dart';
+import '../../core/routes.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/diagnosis.dart';
 import '../../models/submission.dart';
 import '../../services/api_client.dart';
 import '../../services/submission_controller.dart';
 import '../../widgets/authenticated_image.dart';
+import '../../widgets/leaf_animation.dart';
 import '../../widgets/status_chip.dart';
-import '../chat/chat_screen.dart';
 
 class RequestDetailScreen extends StatefulWidget {
-  const RequestDetailScreen({
-    super.key,
-    required this.submissionId,
-    this.isNew = false,
-  });
+  const RequestDetailScreen({super.key, required this.submissionId, this.isNew = false});
 
   final int submissionId;
   final bool isNew;
@@ -36,7 +36,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
 
   Timer? _poll;
   int _polls = 0;
-  String? _error;
+  ApiException? _error;
 
   @override
   void initState() {
@@ -59,7 +59,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
       _schedulePoll(latest);
     } on ApiException catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.message);
+      setState(() => _error = error);
     }
   }
 
@@ -72,26 +72,45 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     });
   }
 
+  /// The chat covers the whole screen, so it goes on the root navigator.
   void _openChat(Submission submission) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ChatScreen(submission: submission)),
-    );
+    AgriSenseApp.navigatorKey.currentState
+        ?.pushNamed(Routes.chat, arguments: ChatArgs(submission.id));
   }
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
     final Submission? submission =
         context.watch<SubmissionController>().findById(widget.submissionId);
 
     if (submission == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Submission')),
+        appBar: AppBar(title: Text(l.submissionFallbackTitle)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: _error == null
                 ? const CircularProgressIndicator()
-                : Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(Icons.cloud_off_rounded, size: 40, color: p.muted),
+                      const SizedBox(height: 12),
+                      Text(
+                        apiErrorText(l, _error!),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: p.muted),
+                      ),
+                      const SizedBox(height: 14),
+                      OutlinedButton(
+                        onPressed: _refresh,
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(140, 44)),
+                        child: Text(l.retry),
+                      ),
+                    ],
+                  ),
           ),
         ),
       );
@@ -102,10 +121,10 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Submission #${submission.id}'),
+        title: Text(l.submissionTitle(submission.id)),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Discuss with an agronomist',
+            tooltip: l.discussWithAgronomist,
             onPressed: () => _openChat(submission),
             icon: const Icon(Icons.chat_bubble_outline_rounded),
           ),
@@ -120,18 +139,19 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             if (widget.isNew)
               _Banner(
                 icon: Icons.check_circle_outline_rounded,
-                color: AppColors.success,
-                text: diagnosis != null
-                    ? 'Your photo was analysed. An agronomist will review the result.'
-                    : 'Your photo was received. The diagnosis appears here in a moment.',
+                color: p.success,
+                text: diagnosis != null ? l.bannerAnalysed : l.bannerReceived,
               ),
             if (_error != null)
-              _Banner(icon: Icons.cloud_off_rounded, color: AppColors.danger, text: _error!),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: AspectRatio(
-                aspectRatio: 16 / 10,
-                child: AuthenticatedImage(url: submission.imageUrl),
+              _Banner(icon: Icons.cloud_off_rounded, color: p.danger, text: apiErrorText(l, _error!)),
+            Hero(
+              tag: submission.heroTag,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: AuthenticatedImage(url: submission.imageUrl),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -140,11 +160,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                 Expanded(
                   child: Text(
                     submission.title,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                    ),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: p.ink),
                   ),
                 ),
                 StatusChip(status: submission.status),
@@ -152,17 +168,17 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Submitted ${formatDateTime(submission.submittedAt)}',
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              l.submittedAt(formatDateTime(context, submission.submittedAt)),
+              style: TextStyle(fontSize: 12, color: p.muted),
             ),
             if (submission.description.isNotEmpty) ...<Widget>[
               const SizedBox(height: 16),
               _InfoBlock(
                 icon: Icons.notes_rounded,
-                title: 'Reported symptoms',
+                title: l.reportedSymptoms,
                 child: Text(
                   submission.description,
-                  style: const TextStyle(fontSize: 13, color: AppColors.ink, height: 1.45),
+                  style: TextStyle(fontSize: 13, color: p.ink, height: 1.45),
                 ),
               ),
             ],
@@ -171,18 +187,21 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
               _VerdictCard(correction: correction),
             ],
             const SizedBox(height: 16),
-            if (diagnosis != null)
-              _DiagnosisCard(diagnosis: diagnosis)
-            else
-              _PendingCard(submission: submission),
+            // Cross-fades from the "analysing" card to the result when the model answers.
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              child: diagnosis != null
+                  ? _DiagnosisCard(key: const ValueKey<String>('diagnosis'), diagnosis: diagnosis)
+                  : _PendingCard(key: const ValueKey<String>('pending'), submission: submission),
+            ),
             if (submission.isClosed) ...<Widget>[
               const SizedBox(height: 16),
-              const _InfoBlock(
+              _InfoBlock(
                 icon: Icons.inventory_2_outlined,
-                title: 'Case closed',
+                title: l.caseClosedTitle,
                 child: Text(
-                  'This case is archived. Its conversation stays readable.',
-                  style: TextStyle(fontSize: 13, color: AppColors.ink, height: 1.45),
+                  l.caseClosedBody,
+                  style: TextStyle(fontSize: 13, color: p.ink, height: 1.45),
                 ),
               ),
             ],
@@ -190,7 +209,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             OutlinedButton.icon(
               onPressed: () => _openChat(submission),
               icon: const Icon(Icons.forum_outlined, size: 20),
-              label: const Text('Discuss with an agronomist'),
+              label: Text(l.discussWithAgronomist),
             ),
           ],
         ),
@@ -221,7 +240,7 @@ class _Banner extends StatelessWidget {
           Icon(icon, color: color, size: 18),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.ink)),
+            child: Text(text, style: TextStyle(fontSize: 12.5, color: context.palette.ink)),
           ),
         ],
       ),
@@ -229,95 +248,98 @@ class _Banner extends StatelessWidget {
   }
 }
 
+class _Panel extends StatelessWidget {
+  const _Panel({required this.child, this.color, this.borderColor});
+
+  final Widget child;
+  final Color? color;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color ?? p.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor ?? p.border),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _DiagnosisCard extends StatelessWidget {
-  const _DiagnosisCard({required this.diagnosis});
+  const _DiagnosisCard({super.key, required this.diagnosis});
 
   final Diagnosis diagnosis;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
     final double confidence = diagnosis.confidence.clamp(0, 1).toDouble();
     final Color confidenceColor = confidence >= 0.85
-        ? AppColors.success
+        ? p.success
         : confidence >= 0.6
-            ? AppColors.warning
-            : AppColors.danger;
+            ? p.warning
+            : p.danger;
 
     final List<MapEntry<String, double>> scores = diagnosis.scores.entries.toList()
-      ..sort((MapEntry<String, double> a, MapEntry<String, double> b) =>
-          b.value.compareTo(a.value));
+      ..sort((MapEntry<String, double> a, MapEntry<String, double> b) => b.value.compareTo(a.value));
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return _Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.primary),
+              Icon(Icons.auto_awesome_rounded, size: 18, color: p.brand),
               const SizedBox(width: 6),
-              const Text(
-                'AI diagnosis',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.ink,
-                ),
+              Text(
+                l.aiDiagnosis,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink),
               ),
               const Spacer(),
               if (diagnosis.inferenceMs != null)
                 Text(
                   '${diagnosis.inferenceMs!.toStringAsFixed(0)} ms',
-                  style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  style: TextStyle(fontSize: 11, color: p.muted),
                 ),
             ],
           ),
           const SizedBox(height: 14),
           Text(
             diagnosis.predictedClass,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: AppColors.ink,
-            ),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: p.ink),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: <Widget>[
-              Text(
-                '${(confidence * 100).toStringAsFixed(1)}% confidence',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: confidenceColor,
-                ),
-              ),
-            ],
+          Text(
+            l.confidenceValue(formatPercent(context, confidence)),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: confidenceColor),
           ),
           const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: confidence,
-              minHeight: 7,
-              backgroundColor: AppColors.border,
-              valueColor: AlwaysStoppedAnimation<Color>(confidenceColor),
+          // The bar grows from zero when the result first appears.
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: confidence),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeOutCubic,
+            builder: (BuildContext context, double value, _) => ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: value,
+                minHeight: 7,
+                backgroundColor: p.border,
+                valueColor: AlwaysStoppedAnimation<Color>(confidenceColor),
+              ),
             ),
           ),
           if (scores.length > 1) ...<Widget>[
             const SizedBox(height: 18),
-            const Text(
-              'Class probabilities',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.muted,
-              ),
+            Text(
+              l.classProbabilities,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.muted),
             ),
             const SizedBox(height: 8),
             ...scores.take(4).map(
@@ -330,10 +352,7 @@ class _DiagnosisCard extends StatelessWidget {
                           child: Text(
                             entry.key,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.ink,
-                            ),
+                            style: TextStyle(fontSize: 12, color: p.ink),
                           ),
                         ),
                         Expanded(
@@ -342,25 +361,22 @@ class _DiagnosisCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: entry.value.clamp(0, 1).toDouble(),
                               minHeight: 5,
-                              backgroundColor: AppColors.background,
+                              backgroundColor: p.background,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 entry.key == diagnosis.predictedClass
-                                    ? AppColors.primary
-                                    : AppColors.muted.withValues(alpha: 0.45),
+                                    ? p.brand
+                                    : p.muted.withValues(alpha: 0.45),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         SizedBox(
-                          width: 42,
+                          width: 46,
                           child: Text(
-                            '${(entry.value * 100).toStringAsFixed(0)}%',
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.muted,
-                            ),
+                            '${formatPercent(context, entry.value, decimals: 0)}%',
+                            textAlign: TextAlign.end,
+                            style: TextStyle(fontSize: 11, color: p.muted),
                           ),
                         ),
                       ],
@@ -369,56 +385,44 @@ class _DiagnosisCard extends StatelessWidget {
                 ),
           ],
           if (diagnosis.advice.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Row(
-                  children: <Widget>[
-                    Icon(Icons.medical_information_outlined,
-                        size: 15, color: AppColors.primary),
-                    SizedBox(width: 6),
-                    Text(
-                      'Advisory',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: p.brand.withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(Icons.medical_information_outlined, size: 15, color: p.brand),
+                      const SizedBox(width: 6),
+                      Text(
+                        l.advisory,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.brand),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  diagnosis.advice,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.ink,
-                    height: 1.45,
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  Text(
+                    diagnosis.advice,
+                    style: TextStyle(fontSize: 12.5, color: p.ink, height: 1.45),
+                  ),
+                ],
+              ),
             ),
-          ),
           ],
           if (diagnosis.modelVersion != null) ...<Widget>[
             const SizedBox(height: 10),
             Text(
-              'Model ${diagnosis.modelVersion}',
-              style: const TextStyle(fontSize: 10.5, color: AppColors.muted),
+              l.modelVersion(diagnosis.modelVersion!),
+              style: TextStyle(fontSize: 10.5, color: p.muted),
             ),
           ],
           const SizedBox(height: 6),
-          const Text(
-            'AI output is decision support. An agronomist can confirm or correct it.',
-            style: TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.35),
-          ),
+          Text(l.aiDisclaimer, style: TextStyle(fontSize: 10.5, color: p.muted, height: 1.35)),
         ],
       ),
     );
@@ -426,53 +430,38 @@ class _DiagnosisCard extends StatelessWidget {
 }
 
 class _PendingCard extends StatelessWidget {
-  const _PendingCard({required this.submission});
+  const _PendingCard({super.key, required this.submission});
 
   final Submission submission;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
     final bool failed = submission.modelFailed;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    return _Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
               if (failed)
-                const Icon(Icons.schedule_rounded, size: 18, color: AppColors.warning)
+                Icon(Icons.schedule_rounded, size: 18, color: p.warning)
               else
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+                const LeafAnimation(size: 34),
               const SizedBox(width: 8),
-              Text(
-                failed ? 'Analysis delayed' : 'Analysing your photo…',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.ink,
+              Expanded(
+                child: Text(
+                  failed ? l.analysisDelayed : l.analysingPhoto,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            failed
-                ? 'The diagnosis model could not process this photo yet. The server '
-                    'keeps retrying for a few minutes, and an agronomist can run it '
-                    'again or review the photo directly. You can ask them about it below.'
-                : 'The AI model is diagnosing this leaf on the AgriSense server. '
-                    'The result appears here automatically, usually within seconds.',
-            style: const TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.45),
+            failed ? l.analysisDelayedBody : l.analysingBody,
+            style: TextStyle(fontSize: 12.5, color: p.muted, height: 1.45),
           ),
         ],
       ),
@@ -487,46 +476,41 @@ class _VerdictCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.success.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
-      ),
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
+    final String name =
+        correction.agronomistName.isEmpty ? l.anAgronomist : correction.agronomistName;
+    return _Panel(
+      color: p.success.withValues(alpha: 0.07),
+      borderColor: p.success.withValues(alpha: 0.3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
-              Icon(Icons.verified_rounded, size: 18, color: AppColors.success),
-              SizedBox(width: 6),
+              Icon(Icons.verified_rounded, size: 18, color: p.success),
+              const SizedBox(width: 6),
               Text(
-                'Agronomist review',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink),
+                l.agronomistReview,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
             correction.confirmsPrediction
-                ? '${correction.agronomistName} confirmed the diagnosis: '
-                    '${correction.correctedClassName}.'
-                : '${correction.agronomistName} corrected the diagnosis to '
-                    '${correction.correctedClassName}.',
-            style: const TextStyle(fontSize: 13, color: AppColors.ink, height: 1.45),
+                ? l.verdictConfirmed(name, correction.correctedClassName)
+                : l.verdictCorrected(name, correction.correctedClassName),
+            style: TextStyle(fontSize: 13, color: p.ink, height: 1.45),
           ),
           if (correction.notes.isNotEmpty) ...<Widget>[
             const SizedBox(height: 10),
-            Text(
-              correction.notes,
-              style: const TextStyle(fontSize: 13, color: AppColors.ink, height: 1.45),
-            ),
+            Text(correction.notes, style: TextStyle(fontSize: 13, color: p.ink, height: 1.45)),
           ],
           const SizedBox(height: 8),
           Text(
-            formatDateTime(correction.createdAt),
-            style: const TextStyle(fontSize: 11, color: AppColors.muted),
+            formatDateTime(context, correction.createdAt),
+            style: TextStyle(fontSize: 11, color: p.muted),
           ),
         ],
       ),
@@ -535,11 +519,7 @@ class _VerdictCard extends StatelessWidget {
 }
 
 class _InfoBlock extends StatelessWidget {
-  const _InfoBlock({
-    required this.icon,
-    required this.title,
-    required this.child,
-  });
+  const _InfoBlock({required this.icon, required this.title, required this.child});
 
   final IconData icon;
   final String title;
@@ -547,27 +527,24 @@ class _InfoBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: p.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(icon, size: 16, color: AppColors.muted),
+              Icon(icon, size: 16, color: p.muted),
               const SizedBox(width: 6),
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted,
-                ),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.muted),
               ),
             ],
           ),

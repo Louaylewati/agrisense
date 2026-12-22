@@ -1,20 +1,31 @@
-\chapter{Sprint 2: Automatic Diagnosis and Review Dashboard}
+\chapter{Release 2: Mobile Application and Quality}
 
-\section{Introduction}
-After the foundations of Sprint 1, the second sprint (28 October -- 10 November 2026) connects the model to the API and gives agronomists and administrators their working tool. At the end of this sprint, the complete loop \textit{Submit $\rightarrow$ Diagnose $\rightarrow$ Review $\rightarrow$ Close} works on the web. The functionalities included in this sprint are:
+\unnumsection{Introduction}
+
+The second release brings AgriSense to the farmer's phone and verifies the quality of the whole platform. It is made of three sprints: the Flutter application, then the chat and push notifications that connect the farmer and the agronomist, and finally the quality verification and the preparation of the delivery.
+
+% ---------------------------------------------------------------------------
+\section{Sprint 3: Farmer Mobile Application}
+
+\subsection{Sprint Objective}
+
+The third sprint (29 September -- 12 October 2026) gives the farmer a mobile application that uses the same REST API as the dashboard, following the contract of Appendix~B. Sign-in goes through Firebase Authentication, so that farmers can use their Google account. The functionalities included in this sprint are:
 \begin{itemize}
-    \item Automatic diagnosis of every new submission by a background worker
-    \item The review queue, the confirmation or correction of a diagnosis and the closing of a case
-    \item Trends, map, model performance and training-set export
-    \item User management and audit log for the administrator
-    \item English and Arabic interface
-    \item Containers and continuous integration
+    \item Account creation and sign-in with e-mail or Google, and password reset
+    \item Checking a crop: photo, crop, region and symptoms
+    \item Following a case: diagnosis, confidence, advice and agronomist verdict
+    \item The farmer's dashboard and history by status
 \end{itemize}
 
-\section{Sprint 2 Backlog}
+\subsection{Sprint Backlog}
+
+Table~\ref{tab:sprint3_backlog} breaks the user stories of Sprint 3 down into implementation tasks.
+
 \begin{center}
 \small
 \begin{longtable}{|p{4.6cm}|p{10cm}|}
+\caption{Sprint 3 backlog}
+\label{tab:sprint3_backlog} \\
 \hline
 \rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
 \hline
@@ -23,143 +34,312 @@ After the foundations of Sprint 1, the second sprint (28 October -- 10 November 
 \rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
 \hline
 \endhead
-US7 -- As a farmer, my submission is diagnosed automatically &
+US17 -- As a farmer, I can create an account and sign in on my phone &
 \begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Wrap the model in \texttt{core/inference.py} behind the \texttt{predict\_api} facade, loaded once and cached
-    \item Write the \texttt{predict\_submission} task with the Django tasks framework and a database queue
-    \item Enqueue the task when a submission is created; run the \texttt{db\_worker} process
-    \item Lock the submission row so that the worker and a manual re-run cannot both diagnose it
-    \item Retry with a growing delay while the checkpoint is missing; record the error on the submission
+    \item Set up the Flutter project in \texttt{apps/mobile} with Provider controllers and named routes
+    \item Sign in with e-mail/password or Google through Firebase Authentication; send the reset e-mail
+    \item Expose \texttt{POST /api/auth/token/firebase/}: verify the Firebase ID token with Google's public keys, find or create the farmer, return AgriSense tokens
+    \item Send the tokens in a Bearer header; keep them in the Android Keystore with flutter\_secure\_storage
+    \item Refresh the access token once on a 401 and replay the request; refuse agronomist and admin accounts
+    \item Validate the sign-up form on the phone before calling Firebase
 \end{itemize} \\
 \hline
-US8, US9 -- As an agronomist, I can review, correct and close &
+US18 -- As a farmer, I can check a crop from my phone &
 \begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Add filters (status, crop, region, disease, date range) and ordering with django-filter
-    \item Expose \texttt{POST /api/submissions/\{id\}/review/} creating the correction and advancing to \textit{Reviewed}
-    \item Expose \texttt{POST /api/submissions/\{id\}/close/}
-    \item Build the review queue page, the submission detail page and the status badges
+    \item Take a photo with the camera or pick one from the gallery (image\_picker)
+    \item Load crops and regions from the API; describe the symptoms
+    \item Send the multipart request to \texttt{POST /api/submissions/}
 \end{itemize} \\
 \hline
-US10 -- As an agronomist, I can re-run the model &
+US19 -- As a farmer, I can follow each case &
 \begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Expose \texttt{POST /api/submissions/\{id\}/prediction/}; answer 503 when the model is unavailable
+    \item Re-read the submission every 3 seconds while the model runs
+    \item Show the class, the confidence, the per-class scores, the advice and the agronomist's verdict
+    \item Download the private photos with the farmer's token and cache them for the session
 \end{itemize} \\
 \hline
-US11 to US14 -- As an agronomist, I can follow trends, the map and the model &
+US20 -- As a farmer, I can see my dashboard and history &
 \begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Expose \texttt{stats/} (counts per status, crop, disease and week, average confidence)
-    \item Expose \texttt{map/} with the located submissions; display them with Leaflet
-    \item Expose \texttt{model-performance/}: confusion matrix and agreement rate against verified labels, per confidence band and per model version
-    \item Expose \texttt{training-set/} as a CSV of closed cases with their verified label
-    \item Build the dashboard page with Chart.js and the shared filters
+    \item Build the signed-in shell: drawer, bottom bar (Dashboard, History, Chats, Profile), one navigator per tab
+    \item Show the counts and the latest cases on the dashboard; one history tab per status
 \end{itemize} \\
 \hline
-US15 -- As an admin, I can manage users and read the audit log &
-\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Expose \texttt{/api/users/} (list, change role, activate or deactivate)
-    \item Expose \texttt{/api/audit-log/} with the actor and the changed fields
-    \item Build the Users and Audit log pages
-\end{itemize} \\
-\hline
-US16 -- As a user, I can use the dashboard in English or Arabic &
-\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Write the \texttt{en.ts} and \texttt{ar.ts} dictionaries and a translate pipe
-    \item Switch to right-to-left layout in Arabic; fail the build when a key is missing
-\end{itemize} \\
-\hline
-TS1 -- Containers and continuous integration &
-\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
-    \item Write the Dockerfiles and the Compose file (PostgreSQL, API, worker, nginx dashboard)
-    \item Write the GitHub Actions workflow: Ruff, Bandit, migrations check, tests on PostgreSQL with an 80\% coverage gate, pip-audit, dashboard build and tests, npm audit, Docker build
-\end{itemize} \\
-\hline
-\caption{Sprint 2 backlog}
-\label{tab:sprint2_backlog}
 \end{longtable}
 \end{center}
 
-\umlfig{Sprint2_UseCase}{Sprint 2 use case diagram}{fig:sprint2_usecase}
+\subsection{Conception}
 
-\subsection{Textual Description of the ``Review a diagnosis'' Use Case}
+\paragraph{Use case diagram.} Figure~\ref{fig:sprint3_usecase} shows what the farmer can do from the phone in this sprint; Firebase Authentication takes part in the sign-in.
+
+\umlfig{Sprint3_UseCase}{Sprint 3 use case diagram}{fig:sprint3_usecase}
+
+\paragraph{Class diagram.} The application is organized in three layers, shown in Figure~\ref{fig:sprint3_class}: screens, controllers that hold the state and that the screens listen to, and services that hide Firebase, the REST calls and the secure token storage. The \texttt{ApiClient} is the only class that talks to the API.
+
+\umlfig{Sprint3_Class}{Sprint 3 class diagram (mobile application)}{fig:sprint3_class}
+
+\paragraph{Sign-in sequence.} Firebase checks the farmer's identity, and AgriSense then issues its own tokens, so every other API call is unchanged. Figure~\ref{fig:sprint3_signin} shows this exchange and the cases where it is refused.
+
+\umlfig{Sprint3_SignIn_Sequence}{Mobile sign-in sequence diagram}{fig:sprint3_signin}
+
+\paragraph{Check a crop sequence.} The upload is answered at once with the status \textit{Submitted}; the detail screen then re-reads the case until the worker has stored the diagnosis. If the access token has expired, the \texttt{ApiClient} refreshes it once and replays the request, so the farmer never sees the expiry. Figure~\ref{fig:sprint3_submit} shows this sequence.
+
+\umlfig{Sprint3_Submit_Sequence}{Check a crop sequence diagram (mobile application)}{fig:sprint3_submit}
+
+\subsection{Realization}
+
+This section presents the screens of the mobile application delivered in Sprint 3. While the session is restored, the application shows the splash screen; a signed-out farmer reaches the sign-in screen (Figure~\ref{fig:m_auth}).
+
+\phones{mobile_splash.png,mobile_login.png}{Mobile application: splash screen and sign-in}{fig:m_auth}
+
+A new farmer creates an account with a full name, an e-mail and a password; the form is checked on the phone and each error is shown under its field. A farmer who forgot the password receives a reset e-mail (Figure~\ref{fig:m_signup}).
+
+\phones{mobile_signup.png,mobile_signup_validation.png,mobile_forgot_password.png}{Mobile application: sign-up, its validation and password reset}{fig:m_signup}
+
+Once signed in, the farmer lands on the dashboard, with the ``Check a crop'' action, the counts per status and the latest cases. The drawer gives access to every page (Figure~\ref{fig:m_home}).
+
+\phones{mobile_dashboard.png,mobile_drawer.png}{Mobile application: dashboard and navigation drawer}{fig:m_home}
+
+To check a crop, the farmer adds a leaf photo, chooses the crop and the region and can describe the symptoms. The case then appears with the status \textit{Analysing} until the model's answer arrives (Figure~\ref{fig:m_check}).
+
+\phones{mobile_new_request.png,mobile_detail_analysing.png}{Mobile application: checking a crop and a case being analysed}{fig:m_check}
+
+When the diagnosis is ready, the case shows the predicted disease, the confidence, the per-class scores and the advice. Once an agronomist has reviewed it, the verdict appears above the model's answer (Figure~\ref{fig:m_result}).
+
+\phones{mobile_detail_diagnosed.png,mobile_detail_reviewed.png}{Mobile application: diagnosis result and agronomist review}{fig:m_result}
+
+The history lists every case with one tab per status, and the profile shows the account details (Figure~\ref{fig:m_history}).
+
+\phones{mobile_history.png,mobile_profile.png}{Mobile application: request history and profile}{fig:m_history}
+
+% ---------------------------------------------------------------------------
+\section{Sprint 4: Chat, Notifications and Languages}
+
+\subsection{Sprint Objective}
+
+The fourth sprint (13 October -- 26 October 2026) connects the farmer and the agronomist around each case. A farmer can ask questions about a diagnosis and gets an answer in the same thread, and the phone is notified at each step instead of being checked. The functionalities included in this sprint are:
+\begin{itemize}
+    \item A chat per case, on the mobile application and on the dashboard
+    \item Push notifications at each step of a case and for each reply
+    \item The application in English, French and Arabic, and a light or dark theme
+\end{itemize}
+
+\subsection{Sprint Backlog}
+
+Table~\ref{tab:sprint4_backlog} breaks the user stories of Sprint 4 down into implementation tasks.
+
+\begin{center}
+\small
+\begin{longtable}{|p{4.6cm}|p{10cm}|}
+\caption{Sprint 4 backlog}
+\label{tab:sprint4_backlog} \\
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{User Story} & \textbf{Implementation Tasks} \\
+\hline
+\endhead
+US21 -- As a farmer or an agronomist, I can discuss a case &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Create the \texttt{Message} model (submission, sender, body of at most 2\,000 characters)
+    \item Expose \texttt{GET/POST /api/submissions/\{id\}/messages/}, with only the new messages after a given one; refuse new messages on a closed case
+    \item Add the last message and the message count to each submission for the inbox
+    \item Build the chat screen (new replies within 5 seconds) and the conversations inbox on the phone, and the chat panel on the dashboard
+\end{itemize} \\
+\hline
+US22 -- As a farmer, I receive push notifications &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Create the \texttt{DeviceToken} model with the language of the device
+    \item Expose \texttt{POST /api/auth/devices/} and \texttt{devices/unregister/}; register after sign-in, unregister at sign-out
+    \item Send the notifications from the worker with Firebase Cloud Messaging, after the database commit, for four events: request received, diagnosis ready, case reviewed, new reply
+    \item Write each text in English, French and Arabic
+    \item Open the case or its chat when the farmer taps a notification, whether the application is open, in the background or closed
+\end{itemize} \\
+\hline
+US23 -- As a farmer, I can choose the language and the theme &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Translate the application with \texttt{app\_en.arb}, \texttt{app\_fr.arb} and \texttt{app\_ar.arb}; mirror the layout in Arabic
+    \item Add a dark palette; save the theme and the language with shared\_preferences
+    \item Tell the server the new language so that the next notifications follow it
+\end{itemize} \\
+\hline
+\end{longtable}
+\end{center}
+
+\subsection{Conception}
+
+\paragraph{Use case diagram.} Figure~\ref{fig:sprint4_usecase} shows the communication use cases added in this sprint and the role of the prediction worker, which sends the notifications.
+
+\umlfig{Sprint4_UseCase}{Sprint 4 use case diagram}{fig:sprint4_usecase}
+
+\paragraph{Class diagram.} On the server, the messages view stores each message and asks the \texttt{notifications} module to warn the farmer once the transaction is committed; that module reads the farmer's devices and calls Firebase. On the phone, the \texttt{NotificationService} registers the device and routes the taps, and the \texttt{SettingsController} holds the theme and the language. Figure~\ref{fig:sprint4_class} shows these classes.
+
+\umlfig{Sprint4_Class}{Sprint 4 class diagram}{fig:sprint4_class}
+
+\paragraph{Notification sequence.} The notification is sent from the worker, so a slow or unreachable Firebase never delays an API request. Figure~\ref{fig:sprint4_notify} follows a reply from an agronomist until it reaches the farmer's phone.
+
+\umlfig{Sprint4_Notify_Sequence}{Chat reply and push notification sequence diagram}{fig:sprint4_notify}
+
+\subsection{Realization}
+
+The conversations inbox lists one row per case with its last message, latest activity first; each row opens the chat of the case, where the farmer and the agronomist exchange messages (Figure~\ref{fig:m_chat}).
+
+\phones{mobile_conversations.png,mobile_chat.png}{Mobile application: conversations inbox and case chat}{fig:m_chat}
+
+The farmer can switch to a dark theme in the settings; Figure~\ref{fig:m_dark} shows the dashboard in this theme. The application also follows the language chosen in the settings, and an unknown address leads to a clear page instead of an error.
+
+\phones{mobile_dashboard_dark.png,mobile_not_found.png}{Mobile application: dark theme and page not found}{fig:m_dark}
+
+The increment was demonstrated end to end: a farmer sends a photo and is notified when the diagnosis is ready, asks a question in the chat, and receives the agronomist's reply and review as notifications that open the right case.
+
+% ---------------------------------------------------------------------------
+\section{Sprint 5: Quality Verification and Delivery}
+
+\subsection{Sprint Objective}
+
+The last sprint (27 October -- 9 November 2026) completes the management features and measures the platform against the quality requirements of Table~\ref{tab:iso25010}. Every result reported here comes from a real run. The functionalities included in this sprint are:
+\begin{itemize}
+    \item Reference data management and editing or deleting a pending request
+    \item Automated test layers for every part of the platform
+    \item Performance, reliability and security verification
+    \item Production-ready images and Kubernetes manifests
+\end{itemize}
+
+\subsection{Sprint Backlog}
+
+Table~\ref{tab:sprint5_backlog} breaks the stories of Sprint 5 down into implementation tasks.
+
+\begin{center}
+\small
+\begin{longtable}{|p{4.6cm}|p{10cm}|}
+\caption{Sprint 5 backlog}
+\label{tab:sprint5_backlog} \\
+\hline
+\rowcolor[gray]{0.85}\textbf{Story} & \textbf{Implementation Tasks} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.85}\textbf{Story} & \textbf{Implementation Tasks} \\
+\hline
+\endhead
+US24 -- Reference data and pending requests &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Create, edit and delete crops, regions and diseases; refuse to delete data in use with a 409 answer (BR7)
+    \item Let a farmer edit or delete a request while it is \textit{Submitted}, with the row locked against the worker (BR8)
+    \item Build the Reference data page of the dashboard
+\end{itemize} \\
+\hline
+TS2 -- Automated test layers &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Write a Postman collection run by Newman: a rights matrix of the protected endpoints for every role, workflow, uploads, JSON schemas
+    \item Write the Playwright end-to-end tests with an axe-core accessibility audit, on Chromium and Firefox
+    \item Write a runner that executes each layer with one command and saves its report
+\end{itemize} \\
+\hline
+TS3 -- Load test &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Seed a production-like stack with 5\,000 submissions; run a Locust scenario with 15 farmers and 5 agronomists for 3 minutes
+\end{itemize} \\
+\hline
+TS4 -- Reliability scenarios &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Write the scenarios REL-1 to REL-10: model down, double run, invalid output, failed upload, rollback, restart, expired token, server unreachable, no internet
+\end{itemize} \\
+\hline
+TS5 -- Security and dependencies &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Run Bandit, Ruff, Django's deployment check, pip-audit and npm audit; upgrade the vulnerable packages
+\end{itemize} \\
+\hline
+TS6 -- Delivery &
+\begin{itemize}[leftmargin=*, itemsep=0pt, parsep=2pt, topsep=2pt]
+    \item Split runtime and development requirements so that test tools stay out of the production image
+    \item Write the Kubernetes manifests: non-root containers, read-only filesystem, migrations as a Job, liveness and readiness probes
+\end{itemize} \\
+\hline
+\end{longtable}
+\end{center}
+
+\subsection{Conception}
+
+Sprint 5 adds no new domain class: the reference data and the pending-request rules work on the classes of Figure~\ref{fig:global_class_diagram}. Its design is the test architecture shown in Figure~\ref{fig:sprint5_tests}: functional layers from unit tests up to end-to-end tests, and non-functional checks. The layers that need a server start their own throwaway stack, with its database, its worker and the real model, so that they never touch development data.
+
+\umlfig{Sprint5_TestLayers}{Test architecture}{fig:sprint5_tests}
+
+\subsection{Realization and Results}
+
+\paragraph{Quality results.} Table~\ref{tab:quality_results} compares each requirement of Table~\ref{tab:iso25010} with the result measured at the end of the sprint.
+
 \begin{table}[H]
 \centering
+\caption{Quality verification results}
+\label{tab:quality_results}
 \small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{|p{3.5cm}|p{11cm}|}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|p{3.1cm}|p{4.2cm}|p{7.1cm}|}
 \hline
-\textbf{Use case} & Review a diagnosis \\ \hline
-\textbf{Actor} & Agronomist (or Admin) \\ \hline
-\textbf{Pre-condition} & The agronomist is authenticated; the submission has the status \textit{Diagnosed} \\ \hline
-\textbf{Post-condition} & A correction is stored, the submission has the status \textit{Reviewed}, and the change is in the audit log \\ \hline
-\textbf{Main scenario} &
-1. The agronomist opens a submission from the review queue. \newline
-2. The system shows the photo, the location, the predicted class, the confidence and the per-class scores. \newline
-3. The agronomist selects the verified disease (the predicted one to confirm, another one to correct) and adds notes. \newline
-4. The system stores the correction and advances the status. \\ \hline
-\textbf{Alternative scenarios} &
-4a. The submission is not \textit{Diagnosed} (not yet diagnosed, or already reviewed): the system refuses the transition (BR4). \newline
-4b. The diagnosis already has a correction: the system refuses a second one (BR3). \newline
-4c. The user is a farmer: the system answers 403 (BR2). \\ \hline
+\rowcolor[gray]{0.85}\textbf{Characteristic} & \textbf{Requirement} & \textbf{Measured result} \\
+\hline
+Functional suitability & Every feature, rule and right works & Backend 100/100, dashboard 15/15, mobile 34, ML 23/23 tests passed; API contract 240/240 assertions over 162 requests; end-to-end 56/56 \\ \hline
+Performance efficiency & p95 under 500 ms with 20 users & 1\,790 requests, 0 failed; every read endpoint p95 $\leq$ 130 ms; 104/104 uploads diagnosed during the test \\ \hline
+Compatibility & Several browsers, one API & Same 28 end-to-end tests pass on Chromium and Firefox; both sign-in methods covered \\ \hline
+Usability & No serious WCAG 2.1 A/AA violation & 0 serious or critical violations on 8 pages, including the Arabic interface \\ \hline
+Reliability & No data lost, failures roll back & REL-1 to REL-10 pass; restart scenario 9/9 checks \\ \hline
+Security & No known flaw & 0 Bandit issues, 0 Ruff errors, no deployment warnings, 0 known vulnerabilities after upgrades \\ \hline
+Maintainability & Coverage $\geq$ 80\%, lint clean & Coverage 92.26\%; average cyclomatic complexity 2.0, maximum 10 \\ \hline
+Portability & Runs from containers & Compose stack built and run by the test layers; Kubernetes manifests 0 errors; image checks 13/13 \\ \hline
 \end{tabular}
-\caption{Textual description of the ``Review a diagnosis'' use case}
-\label{tab:uc_review}
 \end{table}
 
-\newpage
-\section{Conception}
+\paragraph{Load test.} Table~\ref{tab:perf} details the response times of the main endpoints under the load of 20 simultaneous users. Sign-in is slower by design: Argon2 makes guessing passwords expensive, and it happens once per session.
 
-\subsection{Class Diagram}
-Figure~\ref{fig:sprint2_class} shows the classes added in this sprint around the domain model: the workflow views protected by \texttt{IsAgronomist}, the analytics views, the prediction task with the inference module and the model facade, and the administration views protected by \texttt{IsAdmin}.
+\begin{table}[H]
+\centering
+\caption{Load test: response times with 20 simultaneous users}
+\label{tab:perf}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{7.4cm}|c|c|c|}
+\hline
+\rowcolor[gray]{0.85}\textbf{Endpoint} & \textbf{Requests} & \textbf{Median (ms)} & \textbf{p95 (ms)} \\
+\hline
+GET /api/submissions/ (farmer history) & 620 & 36 & 76 \\ \hline
+GET /api/submissions/\{id\}/ & 431 & 12 & 20 \\ \hline
+GET /api/submissions/\{id\}/messages/ & 237 & 12 & 19 \\ \hline
+GET /api/stats/ & 70 & 36 & 53 \\ \hline
+GET /api/map/ & 37 & 44 & 120 \\ \hline
+GET /api/model-performance/ & 39 & 59 & 97 \\ \hline
+POST /api/submissions/ (upload) & 104 & 40 & 75 \\ \hline
+POST /api/auth/token/ (sign-in) & 20 & 300 & 730 \\ \hline
+\end{tabular}
+\end{table}
 
-\umlfig[90]{Sprint2_Class}{Sprint 2 class diagram}{fig:sprint2_class}
+\paragraph{Defects found and fixed.} The tests found eight defects, all fixed and tested again; Table~\ref{tab:defects} lists them.
 
-\subsection{Sequence Diagrams}
+\begin{table}[H]
+\centering
+\caption{Defects found by the tests}
+\label{tab:defects}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|p{2.3cm}|p{6.2cm}|p{4.9cm}|}
+\hline
+\rowcolor[gray]{0.85}\textbf{N\textsuperscript{o}} & \textbf{Found by} & \textbf{Defect} & \textbf{Fix} \\
+\hline
+1 & End-to-end & The chat Send button reloaded the page and lost the message & The chat form handles the submit event itself \\ \hline
+2 & axe-core & Text contrast below WCAG AA on labels, hints and table headers & Darker colors (4.5:1 or more) \\ \hline
+3 & End-to-end & The ``low confidence'' warning never showed & A more specific style rule \\ \hline
+4 & pip-audit, npm audit & Known vulnerabilities in Pillow, DRF and other packages & Upgraded, scan clean \\ \hline
+5 & Load test & A fresh worker downloaded ImageNet weights and could not start without internet & The checkpoint provides the weights (REL-10) \\ \hline
+6 & REL-5 & A failed save left the farmer's private photo on disk & The photo is deleted if the save fails \\ \hline
+7 & REL-5 & A submission could be kept without its diagnosis task & Submission and task saved in one transaction \\ \hline
+8 & Image review & Test and audit tools were installed in the production image & Separate runtime and development requirements \\ \hline
+\end{tabular}
+\end{table}
 
-\subsubsection{Automatic Diagnosis Sequence}
-The diagnosis is decoupled from the upload:
-\begin{enumerate}
-    \item The API stores the submission and enqueues \texttt{predict\_submission} in the same transaction, then answers 201 at once.
-    \item The worker picks the task, reads the photo and calls \texttt{predict\_leaf\_image()}, which delegates to the model.
-    \item The result is validated, matched to a \texttt{Disease} to copy its advice text, and stored as a \texttt{Diagnosis} inside a transaction that locks the submission row.
-    \item If the submission is no longer \textit{Submitted} (an agronomist re-ran the model first), the worker stops without creating a second diagnosis.
-    \item If the model is unavailable, the error is recorded on the submission and the task is enqueued again later, up to a maximum number of attempts.
-\end{enumerate}
+At the end of the sprint, every test layer was run on the final version and its report saved in the repository, and the backend image was checked against the requirements of the Kubernetes manifests.
 
-\umlfig{Sprint2_Predict_Sequence}{Automatic diagnosis sequence diagram}{fig:sprint2_predict}
+\unnumsection{Conclusion}
 
-\subsubsection{Review Diagnosis Sequence}
-The review endpoint checks the role, loads the submission with its diagnosis, creates the correction and advances the status in one transaction. The audit log records both changes with the agronomist as actor.
-
-\umlfig{Sprint2_Review_Sequence}{Review diagnosis sequence diagram}{fig:sprint2_review}
-
-\section{Realization}
-This section presents the interfaces delivered at the end of Sprint 2.
-
-\subsection{Authentication}
-\screenshot[0.85]{login.png}{Sign-in interface}
-\screenshot[0.85]{signup.png}{Sign-up interface}
-
-\subsection{Farmer Pages}
-Until the mobile application is available, farmers can also use the web dashboard.
-\screenshot{request.png}{New request: photo, crop, region and location}
-\screenshot{history.png}{My submissions}
-
-\subsection{Agronomist Pages}
-\screenshot{dashboard.png}{Dashboard: trends and filters}
-\screenshot{review_queue.png}{Review queue}
-\screenshot{submission_detail.png}{Submission review: diagnosis and correction}
-\screenshot{map.png}{Map of submissions}
-\screenshot{model_performance.png}{Model performance against verified labels}
-
-\subsection{Administration}
-\screenshot{users.png}{User management}
-\screenshot{audit_log.png}{Audit log}
-
-\subsection{Arabic Interface}
-\screenshot{dashboard_ar.png}{Dashboard in Arabic (right to left)}
-
-\section{Sprint Review}
-The increment was demonstrated through the complete loop on the web: a farmer submits a photo, the worker diagnoses it within seconds, an agronomist corrects the diagnosis and closes the case, and the case appears in the training-set export. The test suite covers each business rule, the workflow, the statistics, the audit log and the permissions, and the continuous integration runs on every pull request. \todo{add the problems met during the sprint and how they were solved}
-
-\section{Conclusion}
-Sprint 2 delivered the automatic diagnosis and the review dashboard, so that the full diagnosis loop works end to end on the web. In the next chapter, we focus on Sprint 3, dedicated to the farmer mobile application.
+The second release brought the platform to the farmer's phone, connected the farmer and the agronomist through the chat and the notifications, and verified the quality of the whole platform against the ISO/IEC 25010 requirements, with every target met.

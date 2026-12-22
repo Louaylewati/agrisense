@@ -1,9 +1,13 @@
+import re
+
 from decouple import config
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError, transaction
 from django.middleware.csrf import get_token
+from django.utils import timezone
 from rest_framework import generics, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -11,7 +15,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
-from .models import User
+from .firebase import FirebaseNotConfigured, InvalidFirebaseToken, verify_id_token
+from .models import DeviceToken, User
 from .permissions import IsAdmin
 
 
@@ -224,6 +229,163 @@ class TokenRegistrationView(APIView):
             {**token_pair(user), "user": PublicUserSerializer(user).data},
             status=status.HTTP_201_CREATED,
         )
+
+
+class FirebaseSignInSerializer(serializers.Serializer):
+    id_token = serializers.CharField(max_length=4096, trim_whitespace=True)
+    # Sent by the app's sign-up form; Google accounts carry their name in the token instead.
+    full_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+
+
+class FirebaseAccountConflict(Exception):
+    pass
+
+
+def _username_from_email(email):
+    """A free Django username derived from the email's local part (letters, digits, @.+-_)."""
+    base = re.sub(r"[^\w.@+-]", "", email.split("@")[0])[:140] or "farmer"
+    candidate, suffix = base, 1
+    while User.objects.filter(username__iexact=candidate).exists():
+        suffix += 1
+        candidate = f"{base}{suffix}"
+    return candidate
+
+
+def user_for_firebase(claims, full_name=""):
+    """Finds or creates the AgriSense account behind a verified Firebase identity.
+
+    Returns (user, created). An existing account with the same email is linked only when
+    Firebase has verified that the person owns the address (always true for Google). An
+    unverified email/password sign-up must not take over somebody else's account.
+    """
+    uid = claims["uid"]
+    email = (claims.get("email") or "").strip().lower()
+    email_verified = bool(claims.get("email_verified"))
+    name = (full_name or claims.get("name") or "").strip()[:150]
+
+    linked = User.objects.filter(firebase_uid=uid).first()
+    if linked is not None:
+        return linked, False
+    if not email:
+        raise FirebaseAccountConflict("Your Firebase account has no email address.")
+
+    existing = User.objects.filter(email__iexact=email).first()
+    if existing is not None:
+        if existing.firebase_uid or not email_verified:
+            raise FirebaseAccountConflict(
+                "An AgriSense account already uses this email. Sign in with Google using "
+                "this address to link it."
+            )
+        existing.firebase_uid = uid
+        update_fields = ["firebase_uid"]
+        if name and not existing.first_name:
+            existing.first_name = name
+            update_fields.append("first_name")
+        existing.save(update_fields=update_fields)
+        return existing, False
+
+    try:
+        with transaction.atomic():
+            user = User(
+                username=_username_from_email(email),
+                email=email,
+                first_name=name,
+                role=User.Role.FARMER,
+                firebase_uid=uid,
+            )
+            # Firebase holds the credentials; this account cannot sign in with a password here.
+            user.set_unusable_password()
+            user.save()
+    except IntegrityError:
+        # Two first sign-ins of the same account raced; the other one created it.
+        return User.objects.get(firebase_uid=uid), False
+    return user, True
+
+
+class FirebaseTokenView(APIView):
+    """Mobile sign-in through Firebase Authentication (email/password or Google).
+
+    The app signs in with Firebase, then sends the Firebase ID token here. The token is verified
+    with Google's public keys; the matching AgriSense account is found or created (farmer), and
+    the usual AgriSense token pair comes back, so every other API call is unchanged.
+    """
+
+    permission_classes = (AllowAny,)
+    throttle_scope = "login"
+    authentication_classes = ()
+
+    def post(self, request):
+        serializer = FirebaseSignInSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            claims = verify_id_token(serializer.validated_data["id_token"])
+        except FirebaseNotConfigured:
+            return Response(
+                {"detail": "Firebase sign-in is not available on this server yet."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except InvalidFirebaseToken:
+            return Response(
+                {"detail": "Your sign-in could not be verified. Please sign in again."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        try:
+            user, created = user_for_firebase(
+                claims, serializer.validated_data.get("full_name", "")
+            )
+        except FirebaseAccountConflict as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        if not user.is_active:
+            return Response(
+                {"detail": "This account is disabled. Contact an AgriSense administrator."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        user.last_login = timezone.now()
+        user.save(update_fields=["last_login"])
+        return Response(
+            {**token_pair(user), "user": PublicUserSerializer(user).data, "created": created},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class DeviceTokenSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=512)
+    language = serializers.ChoiceField(
+        choices=DeviceToken.Language.choices, required=False, default="en"
+    )
+
+
+class DeviceRegistrationView(APIView):
+    """Registers this phone for push notifications, or updates its language.
+
+    A token belongs to one device; if another account used the phone before, the token moves to
+    the account signed in now, so notifications never reach the previous user.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        serializer = DeviceTokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        DeviceToken.objects.update_or_create(
+            token=serializer.validated_data["token"],
+            defaults={"user": request.user, "language": serializer.validated_data["language"]},
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeviceUnregistrationView(APIView):
+    """Stops notifications to this phone, e.g. when the farmer signs out."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        token = request.data.get("token") if isinstance(request.data, dict) else None
+        if token:
+            DeviceToken.objects.filter(user=request.user, token=token).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class RefreshTokenField(serializers.Serializer):

@@ -3,34 +3,34 @@
 \markboth{General Conclusion and Perspectives}{General Conclusion and Perspectives}
 
 \section*{Summary}
-This report presented the design and development of AgriSense, a crop disease diagnosis platform that combines a deep learning model with the judgment of human experts. Following the Scrum methodology, the work was organized in five two-week sprints, each delivering a usable increment:
+This report presented the design and development of AgriSense, a crop disease diagnosis platform that combines a deep learning model with the judgment of human experts. Following the Scrum methodology, the work was organized in two releases and five two-week sprints, each delivering a usable increment:
 
 \begin{itemize}
     \item \textbf{Sprint 1} established the foundations: the domain model, cookie-based JWT authentication with lockout and throttling, the submission endpoints and a baseline classifier reaching 97.3\% accuracy on the test set.
     \item \textbf{Sprint 2} closed the loop on the web: automatic diagnosis by a background worker, the review dashboard with trends, map and model performance, user management, the audit log, the Arabic interface, containers and continuous integration.
-    \item \textbf{Sprint 3} brought the platform to the farmer's phone with the Flutter application. \todo{update}
-    \item \textbf{Sprint 4} added the offline queue and measured the product against the ISO/IEC 25010 requirements. \todo{update}
-    \item \textbf{Sprint 5} validated the platform with real users and checked that the installation reproduces on another machine. \todo{update}
+    \item \textbf{Sprint 3} brought the platform to the farmer's phone with the Flutter application: sign-in with e-mail or Google through Firebase, crop checks, diagnosis results and history.
+    \item \textbf{Sprint 4} connected the farmer and the agronomist with a chat per case and push notifications, and offered the application in English, French and Arabic, in a light or dark theme.
+    \item \textbf{Sprint 5} completed the management features and verified the platform against the ISO/IEC 25010 requirements: every target was met, and the eight defects found by the tests were fixed.
 \end{itemize}
 
 \section*{Technical Achievements}
 \begin{itemize}
-    \item Six business rules enforced in the API and each covered by automated tests.
-    \item A layered security design: HttpOnly cookies, rotating refresh tokens, CSRF protection, Argon2, lockout, throttling and security headers.
+    \item Eight business rules enforced in the API and each covered by automated tests.
+    \item A layered security design: HttpOnly cookies for the dashboard and Bearer tokens obtained through Firebase for the mobile application, rotating refresh tokens, CSRF protection, Argon2, lockout, throttling and security headers.
     \item An asynchronous prediction pipeline that keeps uploads fast and is safe against concurrent runs.
     \item A model isolated behind a stable inference contract, so that it can be retrained or replaced without changing the API.
-    \item A continuous integration pipeline running linting, security scans, tests with a coverage gate and container builds on every pull request.
+    \item A continuous integration pipeline running linting, security scans, tests with a coverage gate and container builds on every pull request, and test layers from unit tests to load and reliability tests, with a backend coverage of 92.26\%.
+    \item Containers ready for Kubernetes: non-root, read-only filesystem, health probes and migrations as a separate job.
 \end{itemize}
 
 \section*{Perspectives}
 The same architecture can grow in several directions:
 \begin{itemize}
+    \item \textbf{Offline mode:} queue the photos taken without network coverage and send them when the phone reconnects.
+    \item \textbf{Kubernetes deployment:} deploy the prepared manifests on a cluster with continuous delivery.
     \item \textbf{More classes and crops:} extend the model beyond the three current classes using the verified labels collected by the platform.
     \item \textbf{Periodic retraining:} retrain the model on the exported training set and compare versions with the model performance page.
     \item \textbf{Active learning:} send low-confidence cases to agronomists first.
     \item \textbf{Severity estimation:} estimate how much of the leaf is affected, not only which disease.
     \item \textbf{Outbreak prediction:} combine the map of cases with weather data to warn farmers of a region before a disease spreads.
 \end{itemize}
-
-\section*{Personal Assessment}
-\todo{each team member's personal assessment}

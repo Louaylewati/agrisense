@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Cloud Firestore rules for the AgriSense farmer app.
+//
+// The app keeps one profile per Firebase user in users/{uid}. Only that user
+// can read or write it. The AgriSense server never reads Firestore: it trusts
+// the verified Firebase ID token only, so nothing here (role included) can
+// grant access to the AgriSense API.
+//
+// Deploy with:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(uid);
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validProfile(uid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+               'uid', 'email', 'fullName', 'provider', 'role',
+               'agrisenseUserId', 'createdAt', 'lastSignInAt', 'syncedAt'
+             ])
+          && data.uid == uid
+          && data.email is string && data.email.size() <= 254
+          && (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 150))
+          && (!('provider' in data) || (data.provider is string && data.provider.size() <= 40))
+          && (!('role' in data) || data.role == 'farmer')
+          && (!('agrisenseUserId' in data) || data.agrisenseUserId is int);
+    }
+  }
+}

@@ -80,15 +80,45 @@ class DiagnosisSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class LastMessageSerializer(serializers.ModelSerializer):
+    """The newest message of a case, for the conversation list's preview line."""
+
+    sender_name = serializers.SerializerMethodField()
+    sender_role = serializers.CharField(source="sender.role", read_only=True)
+
+    class Meta:
+        model = Message
+        fields = ("id", "sender", "sender_name", "sender_role", "body", "created_at")
+        read_only_fields = fields
+
+    def get_sender_name(self, message):
+        return message.sender.get_full_name() or message.sender.username
+
+
+class SubmissionListSerializer(serializers.ListSerializer):
+    """Loads the latest message of every case on the page in one query."""
+
+    def to_representation(self, data):
+        submissions = list(data.all() if hasattr(data, "all") else data)
+        ids = [getattr(s, "last_message_id", None) for s in submissions]
+        self.context["last_messages"] = Message.objects.select_related("sender").in_bulk(
+            [pk for pk in ids if pk]
+        )
+        return super().to_representation(submissions)
+
+
 class SubmissionSerializer(serializers.ModelSerializer):
     farmer_name = serializers.SerializerMethodField()
     crop_name = serializers.CharField(source="crop.name", read_only=True)
     region_name = serializers.SerializerMethodField()
     diagnosis = serializers.SerializerMethodField()
     verified_label = serializers.SerializerMethodField()
+    message_count = serializers.SerializerMethodField()
+    last_message = serializers.SerializerMethodField()
 
     class Meta:
         model = Submission
+        list_serializer_class = SubmissionListSerializer
         fields = (
             "id",
             "farmer",
@@ -105,6 +135,8 @@ class SubmissionSerializer(serializers.ModelSerializer):
             "prediction_error",
             "diagnosis",
             "verified_label",
+            "message_count",
+            "last_message",
             "submitted_at",
             "updated_at",
             "closed_at",
@@ -119,6 +151,8 @@ class SubmissionSerializer(serializers.ModelSerializer):
             "prediction_error",
             "diagnosis",
             "verified_label",
+            "message_count",
+            "last_message",
             "submitted_at",
             "updated_at",
             "closed_at",
@@ -139,6 +173,22 @@ class SubmissionSerializer(serializers.ModelSerializer):
         diagnosis = getattr(submission, "diagnosis", None)
         correction = getattr(diagnosis, "correction", None) if diagnosis else None
         return correction.corrected_class.name if correction else None
+
+    def get_message_count(self, submission):
+        count = getattr(submission, "message_count", None)
+        return submission.messages.count() if count is None else count
+
+    def get_last_message(self, submission):
+        if hasattr(submission, "last_message_id"):
+            pk = submission.last_message_id
+            if pk is None:
+                return None
+            message = self.context.get("last_messages", {}).get(pk)
+            if message is None:
+                message = Message.objects.select_related("sender").filter(pk=pk).first()
+        else:
+            message = submission.messages.select_related("sender").order_by("-created_at", "-id").first()
+        return LastMessageSerializer(message).data if message else None
 
     def to_representation(self, submission):
         data = super().to_representation(submission)

@@ -51,8 +51,12 @@ Map<String, dynamic> userJson({int id = 1, String role = 'farmer'}) => <String, 
       'role': role,
     };
 
-Map<String, dynamic> tokenResponse({String access = 'access-1', String refresh = 'refresh-1'}) =>
-    <String, dynamic>{'access': access, 'refresh': refresh, 'user': userJson()};
+Map<String, dynamic> tokenResponse({
+  String access = 'access-1',
+  String refresh = 'refresh-1',
+  String role = 'farmer',
+}) =>
+    <String, dynamic>{'access': access, 'refresh': refresh, 'user': userJson(role: role)};
 
 Map<String, dynamic> submissionJson({
   int id = 7,
@@ -61,6 +65,8 @@ Map<String, dynamic> submissionJson({
   bool diagnosed = true,
   Map<String, dynamic>? correction,
   String? verifiedLabel,
+  Map<String, dynamic>? lastMessage,
+  String submittedAt = '2026-11-10T09:59:00Z',
 }) =>
     <String, dynamic>{
       'id': id,
@@ -91,9 +97,11 @@ Map<String, dynamic> submissionJson({
             }
           : null,
       'verified_label': verifiedLabel,
-      'submitted_at': '2026-11-10T09:59:00Z',
+      'submitted_at': submittedAt,
       'updated_at': '2026-11-10T10:00:00Z',
       'closed_at': null,
+      'message_count': lastMessage == null ? 0 : 1,
+      'last_message': lastMessage,
     };
 
 Map<String, dynamic> messageJson(int id, {int sender = 1, String role = 'farmer', String body = 'Hello'}) =>

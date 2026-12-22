@@ -1,7 +1,10 @@
 import 'package:agrisense/core/validators.dart';
+import 'package:agrisense/l10n/app_localizations.dart';
 import 'package:agrisense/models/app_user.dart';
 import 'package:agrisense/models/chat_message.dart';
 import 'package:agrisense/models/submission.dart';
+import 'package:agrisense/services/notification_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_backend.dart';
@@ -56,13 +59,47 @@ void main() {
     expect(ChatMessage.fromJson(messageJson(3, role: 'admin')).isExpert, isTrue);
   });
 
-  test('sign-up validators mirror the server rules', () {
-    expect(validateNewPassword('short'), isNotNull);
-    expect(validateNewPassword('123456789012'), 'Do not use only numbers');
-    expect(validateNewPassword('FieldNotes!2026'), isNull);
-    expect(validateUsername('ab'), isNotNull);
-    expect(validateUsername('field grower'), isNotNull);
-    expect(validateUsername('field.grower'), isNull);
-    expect(validateIdentifier(' '), isNotNull);
+  test('form validators explain each problem in the chosen language', () {
+    final AppLocalizations l = lookupAppLocalizations(const Locale('en'));
+    final Validators en = Validators(l);
+    expect(en.newPassword('short1'), l.validationPasswordShort(8));
+    expect(en.newPassword('12345678'), l.validationPasswordWeak);
+    expect(en.newPassword('FieldNotes2026'), isNull);
+    expect(en.email('grower@'), l.validationEmailInvalid);
+    expect(en.email('grower@example.com'), isNull);
+    expect(en.name(' '), l.validationNameRequired);
+    expect(en.confirmPassword(() => 'abc')('abd'), l.validationPasswordMismatch);
+    expect(en.message(5)('   '), l.validationMessageRequired);
+    expect(en.message(5)('too long'), l.validationTooLong(5));
+
+    // The same rule speaks French and Arabic when the app does.
+    final AppLocalizations fr = lookupAppLocalizations(const Locale('fr'));
+    final AppLocalizations ar = lookupAppLocalizations(const Locale('ar'));
+    expect(Validators(fr).email(''), fr.validationEmailRequired);
+    expect(Validators(ar).passwordPresent(''), ar.validationPasswordRequired);
+    expect(fr.validationEmailRequired, isNot(l.validationEmailRequired));
+    expect(ar.validationPasswordRequired, isNot(l.validationPasswordRequired));
+  });
+
+  test('Submission reads its conversation summary', () {
+    final Submission submission = Submission.fromJson(
+      submissionJson(lastMessage: messageJson(4, role: 'agronomist', body: 'Spray at dusk.')),
+    );
+    expect(submission.messageCount, 1);
+    expect(submission.lastMessage?.body, 'Spray at dusk.');
+    expect(submission.lastMessage?.isExpert, isTrue);
+    expect(submission.lastActivity, submission.lastMessage?.createdAt);
+    expect(Submission.fromJson(submissionJson()).lastActivity, isNotNull);
+  });
+
+  test('notification data opens the right screen', () {
+    final NotificationTarget? chat = NotificationTarget.fromData(
+      <String, dynamic>{'type': 'new_message', 'submission_id': '7', 'message_id': '3'},
+    );
+    expect(chat?.submissionId, 7);
+    expect(chat?.opensChat, isTrue);
+    expect(NotificationTarget.fromPayload(chat!.toPayload())?.submissionId, 7);
+    expect(NotificationTarget.fromData(<String, dynamic>{'type': 'diagnosis_ready', 'submission_id': '9'})?.opensChat, isFalse);
+    expect(NotificationTarget.fromData(<String, dynamic>{'type': 'x'}), isNull);
   });
 }

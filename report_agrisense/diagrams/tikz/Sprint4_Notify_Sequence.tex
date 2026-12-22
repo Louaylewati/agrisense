@@ -1,0 +1,22 @@
+\begin{tikzpicture}
+\seqpart[actor]{AG}{0}{Agronomist}
+\seqpart{API}{2.9}{AgriSense API}
+\seqpart[db]{DB}{5.8}{PostgreSQL}
+\seqpart{W}{8.6}{Prediction\\worker}
+\seqpart{FCM}{11.6}{Firebase Cloud\\Messaging}
+\seqpart{PH}{14.6}{Farmer's phone}
+\seqstart
+\msg{AG}{API}{POST /api/submissions/\{id\}/messages/}
+\msg{API}{DB}{save Message}
+\selfmsg{API}{on commit: enqueue notify\_farmer}
+\ret{API}{AG}{201 message}
+\msg{W}{DB}{read the farmer's DeviceTokens}
+\ret{DB}{W}{tokens + language}
+\selfmsg{W}{build title and body in\\each device's language}
+\msg{W}{FCM}{send\_to\_tokens()}
+\msg{FCM}{PH}{push notification}
+\fragopen{t}
+\selfmsg{PH}{open the case's chat}
+\fragclose{t}{13.2}{17.6}{opt}{[farmer taps it]}
+\seqlifelines{AG,API,DB,W,FCM,PH}
+\end{tikzpicture}

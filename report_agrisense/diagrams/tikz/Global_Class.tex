@@ -28,4 +28,10 @@
 \draw[link] (User.west) -- ++(-0.6,0) |- node[pos=0.75, below, mult]{agronomist} (6.5,-8.6) -- (Correction.south);
 \node[mult, above left] at (User.west) {1};
 \node[mult, right] at ([yshift=-0.35cm]Correction.south) {0..*};
+\umlclass[3.6cm]{Message}{(-6.7,5.6)}{Message}{body : text\\created\_at : datetime}{}
+\umlclass[3.6cm]{Device}{(-11.6,5.6)}{DeviceToken}{token : string\\language : en $|$ fr $|$ ar}{}
+\draw[link] (Message) -- node[pos=0.15, right, mult]{0..*} node[pos=0.85, right, mult]{1}
+                         node[midway, left, mult]{sender} (User);
+\draw[link] (Message) -- node[pos=0.12, above, mult]{0..*} node[pos=0.88, above, mult]{1} (Submission);
+\draw[link] (Device) -- node[pos=0.15, left, mult]{0..*} node[pos=0.85, left, mult]{1} (User);
 \end{tikzpicture}

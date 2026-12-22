@@ -1,21 +1,31 @@
 \begin{tikzpicture}
-\umlclass{CA}{(0,0)}{CaptureScreen}{}{send()}
-\umlclass{QS}{(7.8,0)}{OfflineQueueScreen}{}{retry(item)\\remove(item)}
-\umlclass[3.6cm]{SR}{(0,-3.8)}{SubmissionRepository}{}{submit(draft)\\upload(item) : Submission}
-\umlclass[3.6cm]{OQ}{(7.8,-3.8)}{OfflineQueue}{}{enqueue(draft)\\pending() : List\\markSent(item)\\markFailed(item, error)}
-\umlclass{LD}{(12.2,-3.8)}{LocalDatabase}{file : sqlite}{insert(row)\\update(row)\\query(table)}
-\umlclass{AC}{(0,-8.4)}{ApiClient}{}{postMultipart(path, fields)}
-\umlclass[3.6cm]{SY}{(3.95,-8.4)}{SyncService}{running : boolean}{start()\\syncAll()\\scheduleRetry(item)}
-\umlclass[3.8cm]{PS}{(8.6,-8.8)}{PendingSubmission}{localId : string\\imagePath : string\\cropId, regionId : int\\latitude, longitude : double\\createdAt : DateTime\\attempts : int\\state : pending $|$ sending\\\hspace*{1em}$|$ failed}{}
-\umlclass{CM}{(3.95,-12.4)}{ConnectivityMonitor}{}{onStatusChanged() :\\\hspace*{1em}Stream$<$bool$>$}
+% Backend
+\umlclass[3.6cm]{MV}{(0,0)}{SubmissionMessagesView}{}{get(after)\\post(body)}
+\umlclass[3.6cm]{DV}{(4.4,0)}{DeviceRegistrationView}{}{post(token, language)\\unregister(token)}
+\umlclass[3.9cm]{NM}{(9.0,0)}{notifications}{TEXTS : event $\times$ language}{notify\_farmer\_on\_commit()\\notify\_farmer(id, event)}
+\umlclass[3.6cm]{FBM}{(9.0,-4.2)}{firebase}{}{send\_to\_tokens(messages)}
+\umlclass[3.2cm]{MS}{(0,-4.2)}{Message}{body : text\\created\_at : datetime}{}
+\umlclass[3.2cm]{DT}{(4.4,-4.2)}{DeviceToken}{token : string\\language : en $|$ fr $|$ ar}{}
+\umlclass[3.2cm]{SU}{(0,-8.0)}{Submission}{status : string}{}
+\umlclass[3.2cm]{US}{(4.4,-8.0)}{User}{role : string}{}
+% Mobile
+\umlclass[3.6cm]{CS}{(14.4,0)}{ChatScreen}{submissionId : int}{pollEvery5s()\\send(body)}
+\umlclass[3.9cm]{NS}{(14.4,-4.2)}{NotificationService}{}{start()\\onSignedIn()\\onSigningOut()\\languageChanged()}
+\umlclass[3.6cm]{CV}{(18.8,0)}{ConversationsScreen}{}{latestActivityFirst()}
+\umlclass[3.6cm]{SE}{(14.4,-8.2)}{SettingsController}{themeMode\\locale : en $|$ fr $|$ ar}{setTheme()\\setLocale()}
 
-\draw[dep] (CA) -- (SR);
-\draw[dep] (QS) -- (OQ);
-\draw[dep] (SR) -- node[above]{enqueue when offline} (OQ);
-\draw[dep] (SR) -- (AC);
-\draw[dep] (OQ) -- (LD);
-\draw[compose] (OQ) -- node[pos=0.2, right, mult]{1} node[pos=0.85, right, mult]{0..*} (PS);
-\draw[dep] (SY) -- node[above, sloped]{upload(item)} (SR);
-\draw[dep] (SY) -- node[above, sloped]{pending()} (OQ);
-\draw[dep] (SY) -- node[right]{listens} (CM);
+\node[pkg, fit=(MV)(NM)(FBM)(SU)(US), inner sep=0.45cm, label={[anchor=south west, font=\scriptsize\bfseries]north west:Backend (Django)}] (BK) {};
+\node[pkg, fit=(CS)(CV)(NS)(SE), inner sep=0.45cm, label={[anchor=south west, font=\scriptsize\bfseries]north west:Mobile application (Flutter)}] (MB) {};
+\draw[dep] (MV) -- (MS);
+\draw[dep] (MV) -- (NM);
+\draw[dep] (DV) -- (DT);
+\draw[dep] (NM) -- (FBM);
+\draw[dep] (NM.south west) -- (DT.north east);
+\draw[link] (MS) -- node[pos=0.15, right, mult]{0..*} node[pos=0.85, right, mult]{1} (SU);
+\draw[link] (DT) -- node[pos=0.15, right, mult]{0..*} node[pos=0.85, right, mult]{1} (US);
+\draw[link] (MS) -- node[pos=0.1, above, mult]{0..*} node[pos=0.9, above, mult]{1} node[midway, below, mult]{sender} (US);
+\draw[dep] (CS.north) -- ++(0,0.9) -| node[pos=0.25, above, font=\scriptsize]{REST} (MV.north);
+\draw[dep] (NS.north west) -- node[pos=0.3, above, sloped, font=\scriptsize]{REST} (DV.south east);
+\draw[dep] (CV) -- (CS);
+\draw[dep] (SE) -- (NS);
 \end{tikzpicture}

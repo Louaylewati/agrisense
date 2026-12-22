@@ -88,8 +88,9 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
     return Container(
-      color: AppColors.primary.withValues(alpha: 0.07),
+      color: p.brand.withValues(alpha: 0.08),
       alignment: Alignment.center,
       child: loading
           ? const SizedBox(
@@ -97,7 +98,7 @@ class _Placeholder extends StatelessWidget {
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Icon(icon, color: AppColors.primary),
+          : Icon(icon, color: p.brand),
     );
   }
 }

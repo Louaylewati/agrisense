@@ -1,52 +1,57 @@
+import 'package:flutter/widgets.dart';
+
+import '../l10n/app_localizations.dart';
 import 'app_config.dart';
 
-final RegExp _emailPattern = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$');
+final RegExp _emailPattern = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$');
 
-/// Django usernames: letters, digits and @ . + - _ only.
-final RegExp _usernamePattern = RegExp(r'^[\w.@+-]+$');
+/// Form validators. Each takes the screen's [AppLocalizations] so the error
+/// appears in the app's language, under the field it concerns.
+class Validators {
+  const Validators(this.l);
 
-String? validateName(String? value) {
-  if (value == null || value.trim().length < 2) {
-    return 'Enter your full name';
-  }
-  return null;
-}
+  final AppLocalizations l;
 
-String? validateUsername(String? value) {
-  final String username = (value ?? '').trim();
-  if (username.length < 3) return 'Use at least 3 characters';
-  if (username.length > 150) return 'Use at most 150 characters';
-  if (!_usernamePattern.hasMatch(username)) {
-    return 'Use letters, numbers and @ . + - _ only';
-  }
-  return null;
-}
+  FormFieldValidator<String> get name => (String? value) =>
+      (value ?? '').trim().length < 2 ? l.validationNameRequired : null;
 
-String? validateEmail(String? value) {
-  final String email = (value ?? '').trim();
-  if (email.isEmpty) return 'Enter your email';
-  if (!_emailPattern.hasMatch(email)) return 'Enter a valid email address';
-  return null;
-}
+  FormFieldValidator<String> get email => (String? value) {
+        final String email = (value ?? '').trim();
+        if (email.isEmpty) return l.validationEmailRequired;
+        if (!_emailPattern.hasMatch(email)) return l.validationEmailInvalid;
+        return null;
+      };
 
-/// Sign-in accepts a username or an email address.
-String? validateIdentifier(String? value) {
-  if ((value ?? '').trim().isEmpty) return 'Enter your username or email';
-  return null;
-}
+  /// For sign-in: Firebase checks the password itself.
+  FormFieldValidator<String> get passwordPresent => (String? value) =>
+      (value == null || value.isEmpty) ? l.validationPasswordRequired : null;
 
-/// For sign-in: the server checks the password itself.
-String? validatePasswordPresent(String? value) {
-  if (value == null || value.isEmpty) return 'Enter your password';
-  return null;
-}
+  /// For sign-up: long enough, with at least a letter and a digit.
+  FormFieldValidator<String> get newPassword => (String? value) {
+        if (value == null || value.isEmpty) return l.validationPasswordRequired;
+        if (value.length < AppConfig.minPasswordLength) {
+          return l.validationPasswordShort(AppConfig.minPasswordLength);
+        }
+        if (!RegExp(r'[A-Za-zÀ-ɏ؀-ۿ]').hasMatch(value) ||
+            !RegExp(r'\d').hasMatch(value)) {
+          return l.validationPasswordWeak;
+        }
+        return null;
+      };
 
-/// For sign-up: mirrors the server's length and all-digits rules.
-String? validateNewPassword(String? value) {
-  if (value == null || value.isEmpty) return 'Enter a password';
-  if (value.length < AppConfig.minPasswordLength) {
-    return 'Use at least ${AppConfig.minPasswordLength} characters';
-  }
-  if (RegExp(r'^\d+$').hasMatch(value)) return 'Do not use only numbers';
-  return null;
+  FormFieldValidator<String> confirmPassword(String Function() password) =>
+      (String? value) => value != password() ? l.validationPasswordMismatch : null;
+
+  FormFieldValidator<String> maxLength(int max) =>
+      (String? value) => (value ?? '').trim().length > max ? l.validationTooLong(max) : null;
+
+  FormFieldValidator<String> message(int max) => (String? value) {
+        final String text = (value ?? '').trim();
+        if (text.isEmpty) return l.validationMessageRequired;
+        if (text.length > max) return l.validationTooLong(max);
+        return null;
+      };
+
+  FormFieldValidator<T> required<T>(String message) =>
+      (T? value) => value == null ? message : null;
 }

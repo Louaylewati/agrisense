@@ -37,6 +37,20 @@ the trained `apps/ml/artifacts/best_model.pt` (committed) is mounted read-only i
 and the worker. Data lives in the `postgres` and `media` volumes; `docker compose down -v`
 deletes it.
 
+**Firebase (mobile sign-in and push).** Add to `.env`:
+
+```dotenv
+FIREBASE_PROJECT_ID=agrisense-262ea
+# Push notifications only: the service-account key, mounted into the containers
+FIREBASE_CREDENTIALS=/run/secrets/firebase-service-account.json
+```
+
+Put the key at `secrets/firebase-service-account.json` (git-ignored; see
+`apps/mobile/README.md` for where to get it) and copy `docker-compose.override.example.yml` to
+`docker-compose.override.yml`, which mounts it. Without the override and key the stack still
+starts; push notifications are simply skipped. After changing `.env` or Python dependencies,
+rebuild with `docker compose up -d --build backend worker` (migrations run on start).
+
 ## First-time setup
 
 Install the JavaScript dependencies from the repository root:
@@ -74,6 +88,10 @@ FARMER_PASSWORD=choose-a-password-of-12-or-more-characters
 AGRONOMIST_USERNAME=agronomist
 AGRONOMIST_EMAIL=agronomist@example.com
 AGRONOMIST_PASSWORD=choose-a-password-of-12-or-more-characters
+
+# Optional: mobile app sign-in (Firebase) and push notifications
+FIREBASE_PROJECT_ID=agrisense-262ea
+FIREBASE_CREDENTIALS=/absolute/path/to/agrisense/secrets/firebase-service-account.json
 ```
 
 ## Run it locally
@@ -104,7 +122,7 @@ Stop them all with `Ctrl+C`.
 
 ## Accounts and roles
 
-Sign-up offers the farmer and agronomist roles. The admin account comes from the `ADMIN_*`
+Sign-up creates farmer accounts (on the dashboard with a password, in the mobile app through Firebase); an admin promotes accounts to agronomist from the Users page. The admin account comes from the `ADMIN_*`
 variables in `apps/backend/.env`, and optional demo farmer and agronomist accounts from the `FARMER_*` and `AGRONOMIST_*` variables:
 `npm run dev` runs `manage.py bootstrap_admin`, which creates them the first time and leaves them
 alone afterwards (changing `ADMIN_PASSWORD` later does not
@@ -141,9 +159,17 @@ crop and disease names are translated with the `name.*` keys. Messages that come
 
 ## Mobile app (Flutter)
 
-The farmer app lives in `apps/mobile` and talks to the same Django API as the dashboard (it signs
-in with Bearer tokens instead of cookies). It is for farmers only; agronomists and admins use the
-dashboard.
+The farmer app lives in `apps/mobile` and talks to the same Django API as the dashboard. It is
+for farmers only; agronomists and admins use the dashboard.
+
+- **Sign-in:** Firebase Authentication (email/password or Google, project `agrisense-262ea`).
+  The app trades the Firebase ID token for AgriSense tokens at `/api/auth/token/firebase/`;
+  Django finds or creates the farmer in its own database, and the app then uses Bearer tokens.
+  The dashboard keeps its cookie sign-in, and mobile accounts have no AgriSense password.
+- **Push notifications** (Firebase Cloud Messaging) when a photo is received, the diagnosis is
+  ready, a case is reviewed, and an agronomist replies. Needs `FIREBASE_CREDENTIALS`.
+- **Also:** English, French and Arabic (right to left), light and dark theme, both chosen in
+  Settings and remembered; a Conversations inbox with one chat per case.
 
 **In the browser.** `npm run dev:all` starts everything `npm run dev` does plus the app at
 <http://localhost:5000> (it needs `flutter` on your `PATH`, which is why plain `npm run dev`
@@ -153,6 +179,9 @@ leaves it out). The browser app calls Django from another origin, so allow it on
 ```dotenv
 CORS_EXTRA_ORIGINS=http://localhost:5000,http://127.0.0.1:5000
 ```
+
+Firebase is configured for Android only so far, so in the browser the app opens but cannot sign
+in yet (see `apps/mobile/README.md`, "In the browser").
 
 `npm run test` and `npm run build` include the app (`flutter test`, `flutter build web`).
 
@@ -165,8 +194,10 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
-Add `10.0.2.2` (or your computer's LAN IP, for a physical phone) to `ALLOWED_HOSTS` in
-`apps/backend/.env`. See `apps/mobile/README.md` for details.
+Against the Docker stack, use the dashboard port instead (`http://10.0.2.2:8080`, or your
+`DASHBOARD_PORT`). Add `10.0.2.2` (or your computer's LAN IP, for a physical phone) to
+`ALLOWED_HOSTS`. Google sign-in only works for builds signed with a key registered in Firebase.
+See `apps/mobile/README.md` for the Firebase details.
 
 ## API
 

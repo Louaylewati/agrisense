@@ -21,6 +21,12 @@
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
 \usepackage{pgfgantt}
 \usepackage{adjustbox}
+\usepackage{xurl}
+\usepackage{caption}
+% Table titles go above the table, figure titles under the figure.
+\captionsetup{labelsep=colon, font=small, labelfont=bf}
+\captionsetup[table]{position=top, skip=6pt}
+\captionsetup[figure]{position=bottom, skip=6pt}
 \input{diagrams/uml}
 
 \IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
@@ -33,9 +39,6 @@
 %	PLACEHOLDERS: replace before submitting
 %----------------------------------------------------------------------------------------
 \newcommand{\teammate}{Rayen Dakhli}
-
-% Red note for parts still to write. Remove every \todo before the final version.
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
 
 %----------------------------------------------------------------------------------------
 %	RECURRENT HELPERS
@@ -52,6 +55,18 @@
   \end{figure}}
 
 % UML diagram from img; draws a placeholder box until diagrams/render.sh has produced the PNG.
+% Unnumbered "Introduction" / "Conclusion" sections that still appear in the table of contents.
+\newcommand{\unnumsection}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+
+% \phones{file1,file2[,file3]}{caption}{label}: phone screens side by side, one caption.
+\newcommand{\phones}[3]{%
+  \begin{figure}[H]
+  \centering
+  \foreach \f [count=\n] in {#1} {\ifnum\n>1\hspace{0.6cm}\fi\fbox{\includegraphics[width=0.27\textwidth]{screens/\f}}}%
+  \caption{#2}
+  \label{#3}
+  \end{figure}}
+
 \newcommand{\diagram}[4][\textwidth]{%
   \begin{figure}[H]
   \centering
@@ -92,9 +107,6 @@
 \include{Chapitre2}
 \include{Chapitre3}
 \include{Chapitre4}
-\include{Chapitre5}
-\include{Chapitre6}
-\include{Chapitre7}
 \include{Conclusion}
 \include{Bib}
 \include{Annexe1}

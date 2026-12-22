@@ -3,23 +3,30 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_config.dart';
+import '../../core/error_text.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../core/validators.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/chat_message.dart';
 import '../../models/submission.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_controller.dart';
+import '../../services/notification_service.dart';
 import '../../services/submission_controller.dart';
+import '../../widgets/error_banner.dart';
 import '../../widgets/status_chip.dart';
 
 /// The conversation between the farmer and the agronomists about one case.
 ///
-/// Messages live on the server, so agronomists answer from the web dashboard
-/// and their replies appear here within a few seconds.
+/// Messages live on the server, so agronomists answer from the web dashboard.
+/// Their replies appear here at once when a push notification announces them,
+/// and within a few seconds otherwise (the screen polls while it is visible).
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.submission});
+  const ChatScreen({super.key, required this.submissionId});
 
-  final Submission submission;
+  final int submissionId;
 
   /// How often to ask the server for new messages while the chat is open.
   static const Duration pollInterval = Duration(seconds: 5);
@@ -28,70 +35,122 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _input = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
   final ScrollController _scroll = ScrollController();
   final List<ChatMessage> _messages = <ChatMessage>[];
 
+  /// Messages already on screen when the thread first loaded: they do not fade in.
+  final Set<int> _initialIds = <int>{};
+
   Timer? _poll;
+  StreamSubscription<NotificationTarget>? _pushes;
   bool _loaded = false;
   bool _fetching = false;
   bool _sending = false;
-  String? _error;
+  Object? _loadError;
 
   @override
   void initState() {
     super.initState();
-    _fetch();
-    _poll = Timer.periodic(ChatScreen.pollInterval, (_) => _fetch());
+    WidgetsBinding.instance.addObserver(this);
+    _pushes = context.read<NotificationService>().updates.listen((NotificationTarget target) {
+      if (target.submissionId == widget.submissionId) _fetch();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _ensureSubmission();
+      _fetch();
+    });
+    _startPolling();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
+    _pushes?.cancel();
     _input.dispose();
+    _inputFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // No polling while the phone is locked or the app is in the background.
+    if (state == AppLifecycleState.resumed) {
+      _fetch();
+      _startPolling();
+    } else if (state == AppLifecycleState.paused) {
+      _poll?.cancel();
+    }
+  }
+
+  void _startPolling() {
+    _poll?.cancel();
+    _poll = Timer.periodic(ChatScreen.pollInterval, (_) => _fetch());
+  }
+
+  /// Opened from a notification before the list loaded: fetch the case itself.
+  Future<void> _ensureSubmission() async {
+    final SubmissionController controller = context.read<SubmissionController>();
+    if (controller.findById(widget.submissionId) != null) return;
+    try {
+      await controller.refresh(widget.submissionId);
+    } on ApiException {
+      // The thread request below reports the problem.
+    }
+  }
+
   /// Loads the thread the first time, then only messages newer than the last one.
   Future<void> _fetch() async {
-    if (_fetching) return;
+    if (_fetching || !mounted) return;
     _fetching = true;
     try {
       final List<ChatMessage> incoming = await context.read<SubmissionController>().messages(
-            widget.submission.id,
+            widget.submissionId,
             after: _messages.isEmpty ? null : _messages.last.id,
           );
       if (!mounted) return;
+      if (!_loaded) _initialIds.addAll(incoming.map((ChatMessage m) => m.id));
       setState(() {
         _loaded = true;
-        _error = null;
+        _loadError = null;
       });
       _append(incoming);
     } on ApiException catch (error) {
       // Keep what is on screen; the next poll retries.
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _loadError = error);
     } finally {
       _fetching = false;
     }
   }
 
   Future<void> _send([String? preset]) async {
-    final String text = (preset ?? _input.text).trim();
-    if (text.isEmpty || _sending) return;
+    if (_sending) return;
+    if (preset != null) _input.text = preset;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final String text = _input.text.trim();
 
     setState(() => _sending = true);
     try {
       final ChatMessage sent =
-          await context.read<SubmissionController>().sendMessage(widget.submission.id, text);
+          await context.read<SubmissionController>().sendMessage(widget.submissionId, text);
       if (!mounted) return;
       _input.clear();
-      setState(() => _error = null);
+      _formKey.currentState?.reset();
       _append(<ChatMessage>[sent]);
     } on ApiException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+        final AppLocalizations l = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(apiErrorText(l, error)),
+            action: SnackBarAction(label: l.retry, onPressed: _send),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -124,61 +183,80 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
     final int? myId = context.watch<AuthController>().user?.id;
-    final bool closed = widget.submission.isClosed;
+    // Watched, so the banner follows status changes (e.g. the case gets closed).
+    final Submission? submission =
+        context.watch<SubmissionController>().findById(widget.submissionId);
+    final bool closed = submission?.isClosed ?? false;
+
+    final Widget thread;
+    if (!_loaded && _loadError == null) {
+      thread = const Center(child: CircularProgressIndicator());
+    } else if (!_loaded) {
+      thread = _LoadFailed(message: apiErrorText(l, _loadError!), onRetry: _fetch);
+    } else if (_messages.isEmpty) {
+      thread = _EmptyChat(onSuggestion: closed ? null : (String text) => _send(text));
+    } else {
+      thread = ListView.builder(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
+        itemCount: _messages.length,
+        itemBuilder: (BuildContext context, int index) {
+          final ChatMessage message = _messages[index];
+          return _MessageBubble(
+            key: ValueKey<int>(message.id),
+            message: message,
+            mine: message.senderId == myId,
+            animate: !_initialIds.contains(message.id),
+          );
+        },
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Case conversation'),
+        title: Text(l.chatTitle),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.border),
+          child: Container(height: 1, color: p.border),
         ),
       ),
       body: Column(
         children: <Widget>[
-          _CaseBanner(submission: widget.submission),
-          if (_error != null)
-            Container(
-              width: double.infinity,
-              color: AppColors.danger.withValues(alpha: 0.08),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              child: Text(_error!, style: const TextStyle(fontSize: 11.5, color: AppColors.danger)),
+          if (submission != null) _CaseBanner(submission: submission),
+          if (_loaded && _loadError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: ErrorBanner(message: apiErrorText(l, _loadError!), onRetry: _fetch),
             ),
-          Expanded(
-            child: !_loaded && _error == null
-                ? const Center(child: CircularProgressIndicator())
-                : _messages.isEmpty
-                    ? _EmptyChat(onSuggestion: closed ? null : _send)
-                    : ListView.builder(
-                        controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
-                        itemCount: _messages.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final ChatMessage message = _messages[index];
-                          return _MessageBubble(message: message, mine: message.senderId == myId);
-                        },
-                      ),
-          ),
+          Expanded(child: thread),
           if (closed)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border(top: BorderSide(color: p.border)),
               ),
-              child: const SafeArea(
+              child: SafeArea(
                 top: false,
                 child: Text(
-                  'This case is closed, so the conversation is read-only.',
+                  l.chatClosed,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12.5, color: p.muted),
                 ),
               ),
             )
           else
-            _Composer(controller: _input, enabled: !_sending, onSend: _send),
+            _Composer(
+              formKey: _formKey,
+              controller: _input,
+              focusNode: _inputFocus,
+              sending: _sending,
+              onSend: () => _send(),
+            ),
         ],
       ),
     );
@@ -192,27 +270,24 @@ class _CaseBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
     final String? label = submission.label;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(bottom: BorderSide(color: p.border)),
       ),
       child: Row(
         children: <Widget>[
-          const Icon(Icons.eco_rounded, color: AppColors.primary, size: 18),
+          Icon(Icons.eco_rounded, color: p.brand, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               '#${submission.id} · ${submission.title}${label == null ? '' : ' · $label'}',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.ink,
-              ),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.ink),
             ),
           ),
           const SizedBox(width: 8),
@@ -223,89 +298,152 @@ class _CaseBanner extends StatelessWidget {
   }
 }
 
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.mine});
+class _MessageBubble extends StatefulWidget {
+  const _MessageBubble({
+    super.key,
+    required this.message,
+    required this.mine,
+    required this.animate,
+  });
 
   final ChatMessage message;
 
-  /// Sent by the signed-in user: drawn on the right, in the brand colour.
+  /// Sent by the signed-in user: drawn at the end side, in the brand colour.
   final bool mine;
+
+  /// A new message: fades in instead of appearing abruptly.
+  final bool animate;
+
+  @override
+  State<_MessageBubble> createState() => _MessageBubbleState();
+}
+
+class _MessageBubbleState extends State<_MessageBubble> {
+  late bool _visible = !widget.animate;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_visible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _visible = true);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final bool expert = !mine;
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
+    final ChatMessage message = widget.message;
+    final bool mine = widget.mine;
+    const Radius round = Radius.circular(14);
+    const Radius tail = Radius.circular(4);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment:
-            expert ? MainAxisAlignment.start : MainAxisAlignment.end,
-        children: <Widget>[
-          if (expert) ...<Widget>[
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-              child: Icon(
-                message.isExpert ? Icons.support_agent_rounded : Icons.person_outline_rounded,
-                size: 17,
-                color: AppColors.primary,
+    final Widget avatar = CircleAvatar(
+      radius: 16,
+      backgroundColor: p.brand.withValues(alpha: 0.14),
+      child: mine
+          ? Text(
+              context.read<AuthController>().user?.initials ?? '?',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: p.brand),
+            )
+          : Icon(
+              message.isExpert ? Icons.support_agent_rounded : Icons.person_outline_rounded,
+              size: 17,
+              color: p.brand,
+            ),
+    );
+
+    return AnimatedOpacity(
+      opacity: _visible ? 1 : 0,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOut,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: <Widget>[
+            if (!mine) ...<Widget>[avatar, const SizedBox(width: 8)],
+            Flexible(
+              child: Column(
+                crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: mine ? AppColors.primary : p.surface,
+                      // Directional, so the tail sits on the correct side in Arabic too.
+                      borderRadius: BorderRadiusDirectional.only(
+                        topStart: round,
+                        topEnd: round,
+                        bottomStart: mine ? round : tail,
+                        bottomEnd: mine ? tail : round,
+                      ),
+                      border: mine ? null : Border.all(color: p.border),
+                    ),
+                    child: Text(
+                      message.body,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        height: 1.4,
+                        color: mine ? Colors.white : p.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${mine ? l.you : message.senderName}'
+                    '${message.isExpert && !mine ? ' · ${l.agronomist}' : ''}'
+                    ' · ${formatTime(context, message.createdAt)}',
+                    style: TextStyle(fontSize: 10.5, color: p.muted),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 8),
+            if (mine) ...<Widget>[const SizedBox(width: 8), avatar],
           ],
-          Flexible(
-            child: Column(
-              crossAxisAlignment:
-                  expert ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: expert ? Colors.white : AppColors.primary,
-                    borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(14),
-                      topRight: const Radius.circular(14),
-                      bottomLeft: Radius.circular(expert ? 4 : 14),
-                      bottomRight: Radius.circular(expert ? 14 : 4),
-                    ),
-                    border: expert ? Border.all(color: AppColors.border) : null,
-                  ),
-                  child: Text(
-                    message.body,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: expert ? AppColors.ink : Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '${mine ? 'You' : message.senderName}'
-                  '${message.isExpert && !mine ? ' · Agronomist' : ''}'
-                  ' · ${formatTime(message.createdAt)}',
-                  style: const TextStyle(fontSize: 10, color: AppColors.muted),
-                ),
-              ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.cloud_off_rounded, size: 40, color: p.muted),
+            const SizedBox(height: 12),
+            Text(
+              l.chatLoadFailed,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.ink),
             ),
-          ),
-          if (!expert) ...<Widget>[
-            const SizedBox(width: 8),
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-              child: Text(
-                (context.read<AuthController>().user?.initials ?? 'F'),
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
+            const SizedBox(height: 6),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(color: p.muted)),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(160, 44)),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(l.retry),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -319,10 +457,12 @@ class _EmptyChat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const List<String> suggestions = <String>[
-      'Is the diagnosis certain?',
-      'How should I treat this?',
-      'Should I remove the affected leaves?',
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
+    final List<String> suggestions = <String>[
+      l.chatSuggestion1,
+      l.chatSuggestion2,
+      l.chatSuggestion3,
     ];
 
     return ListView(
@@ -334,24 +474,23 @@ class _EmptyChat extends StatelessWidget {
             width: 66,
             height: 66,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: p.brand.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.support_agent_rounded, size: 32, color: AppColors.primary),
+            child: Icon(Icons.support_agent_rounded, size: 32, color: p.brand),
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Ask an agronomist',
+        Text(
+          l.chatEmptyTitle,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: p.ink),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'The agronomists reviewing this case see your messages on their '
-          'dashboard and reply here, usually within a working day.',
+        Text(
+          l.chatEmptyBody,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.45),
+          style: TextStyle(fontSize: 12.5, color: p.muted, height: 1.45),
         ),
         if (onSuggestion != null) ...<Widget>[
           const SizedBox(height: 22),
@@ -362,7 +501,7 @@ class _EmptyChat extends StatelessWidget {
                 onPressed: () => onSuggestion!(text),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                 ),
                 child: Row(
@@ -383,65 +522,80 @@ class _EmptyChat extends StatelessWidget {
 
 class _Composer extends StatelessWidget {
   const _Composer({
+    required this.formKey,
     required this.controller,
-    required this.enabled,
+    required this.focusNode,
+    required this.sending,
     required this.onSend,
   });
 
+  final GlobalKey<FormState> formKey;
   final TextEditingController controller;
-  final bool enabled;
-  final ValueChanged<String?> onSend;
+  final FocusNode focusNode;
+  final bool sending;
+  final VoidCallback onSend;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final AppPalette p = context.palette;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(top: BorderSide(color: p.border)),
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Expanded(
-              child: TextField(
-                controller: controller,
-                enabled: enabled,
-                minLines: 1,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: 2000,
-                textInputAction: TextInputAction.send,
-                onSubmitted: enabled ? onSend : null,
-                decoration: InputDecoration(
-                  hintText: enabled ? 'Write a message…' : 'Sending…',
-                  isDense: true,
-                  counterText: '',
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Tooltip(
-              message: 'Send message',
-              child: SizedBox(
-                width: 46,
-                height: 46,
-                child: FilledButton(
-                  onPressed: enabled ? () => onSend(null) : null,
-                  style: FilledButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(46, 46),
-                    shape: const CircleBorder(),
+        child: Form(
+          key: formKey,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                // Stays enabled while sending, so the keyboard does not close after each message.
+                child: TextFormField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  minLines: 1,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.send,
+                  onFieldSubmitted: (_) => onSend(),
+                  validator: Validators(l).message(AppConfig.maxMessageLength),
+                  decoration: InputDecoration(
+                    hintText: l.chatHint,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
-                  child: const Icon(Icons.send_rounded, size: 20),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Tooltip(
+                message: l.sendMessage,
+                child: SizedBox(
+                  width: 46,
+                  height: 46,
+                  child: FilledButton(
+                    onPressed: sending ? null : onSend,
+                    style: FilledButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(46, 46),
+                      shape: const CircleBorder(),
+                    ),
+                    child: sending
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        // Mirrors itself in right-to-left languages.
+                        : const Icon(Icons.send_rounded, size: 20),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,0 +1,12 @@
+# Local additions to docker-compose.yml. Copy to docker-compose.override.yml (git-ignored);
+# `docker compose` reads it automatically.
+#
+# Push notifications: mount the Firebase service-account key (kept in the git-ignored
+# secrets/ folder) and set FIREBASE_CREDENTIALS=/run/secrets/firebase-service-account.json in .env.
+services:
+  backend:
+    volumes:
+      - ./secrets/firebase-service-account.json:/run/secrets/firebase-service-account.json:ro
+  worker:
+    volumes:
+      - ./secrets/firebase-service-account.json:/run/secrets/firebase-service-account.json:ro
